@@ -24,6 +24,7 @@ class AyahCard extends StatelessWidget {
   final bool showVerseNumber;
   final VoidCallback? onAddNote;
   final VoidCallback? onAddToCollection;
+  final VoidCallback? onShareAsImage;
 
   const AyahCard({
     super.key,
@@ -40,6 +41,7 @@ class AyahCard extends StatelessWidget {
     this.showVerseNumber = true,
     this.onAddNote,
     this.onAddToCollection,
+    this.onShareAsImage,
   });
 
   String get _shareText => '${ayah.arabicText}\n\n${ayah.translationText}\n\n— $surahNameEnglish : ${ayah.numberInSurah}';
@@ -96,7 +98,7 @@ class AyahCard extends StatelessWidget {
                 onPressed: onTafsir,
                 icon: const Icon(Icons.menu_book_outlined),
               ),
-              if (onAddNote != null || onAddToCollection != null)
+              if (onAddNote != null || onAddToCollection != null || onShareAsImage != null)
                 PopupMenuButton<VoidCallback>(
                   tooltip: 'More',
                   icon: const Icon(Icons.more_vert),
@@ -121,6 +123,17 @@ class AyahCard extends StatelessWidget {
                             Icon(Icons.folder_open_outlined, size: 20),
                             SizedBox(width: 12),
                             Text('Add to Collection'),
+                          ],
+                        ),
+                      ),
+                    if (onShareAsImage != null)
+                      PopupMenuItem(
+                        value: onShareAsImage,
+                        child: const Row(
+                          children: [
+                            Icon(Icons.image_outlined, size: 20),
+                            SizedBox(width: 12),
+                            Text('Share as Image'),
                           ],
                         ),
                       ),

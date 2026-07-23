@@ -13,6 +13,7 @@ import '../../../collections/domain/entities/collection.dart';
 import '../../../collections/presentation/widgets/collection_picker_sheet.dart';
 import '../../../notes/presentation/screens/note_editor_sheet.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
+import '../../../sharing/presentation/screens/verse_share_screen.dart';
 import '../providers/juz_providers.dart';
 
 /// Reads through an entire Juz's Ayahs, with a Surah-name header inserted
@@ -116,6 +117,16 @@ class JuzReaderScreen extends ConsumerWidget {
                       arabicText: juzAyah.ayah.arabicText,
                       translationText: juzAyah.ayah.translationText,
                       addedAt: DateTime.now(),
+                    ),
+                  ),
+                  onShareAsImage: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => VerseShareScreen(
+                        arabicText: juzAyah.ayah.arabicText,
+                        translationText: juzAyah.ayah.translationText,
+                        surahNameEnglish: juzAyah.surahNameEnglish,
+                        ayahNumberInSurah: juzAyah.ayah.numberInSurah,
+                      ),
                     ),
                   ),
                 ),

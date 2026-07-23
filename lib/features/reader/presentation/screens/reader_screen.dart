@@ -14,6 +14,7 @@ import '../../../collections/domain/entities/collection.dart';
 import '../../../collections/presentation/widgets/collection_picker_sheet.dart';
 import '../../../notes/presentation/screens/note_editor_sheet.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
+import '../../../sharing/presentation/screens/verse_share_screen.dart';
 import '../providers/reader_providers.dart';
 
 /// The Surah reader: Arabic text + translation for every Ayah, with
@@ -117,6 +118,16 @@ class ReaderScreen extends ConsumerWidget {
                         arabicText: ayah.arabicText,
                         translationText: ayah.translationText,
                         addedAt: DateTime.now(),
+                      ),
+                    ),
+                    onShareAsImage: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => VerseShareScreen(
+                          arabicText: ayah.arabicText,
+                          translationText: ayah.translationText,
+                          surahNameEnglish: d.nameEnglish,
+                          ayahNumberInSurah: ayah.numberInSurah,
+                        ),
                       ),
                     ),
                   );
