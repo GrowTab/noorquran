@@ -22,4 +22,5 @@ class HiveBoxes {
   static const String prayerLocation = 'prayer_location_box';
   static const String achievements = 'achievements_box';
   static const String learnQuran = 'learn_quran_box';
+  static const String voiceCommands = 'voice_commands_box';
 }

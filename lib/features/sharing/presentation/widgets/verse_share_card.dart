@@ -52,34 +52,52 @@ class VerseShareCard extends StatelessWidget {
           children: [
             if (options.backgroundStyle == ShareBackgroundStyle.pattern)
               Positioned.fill(child: CustomPaint(painter: _IslamicPatternPainter())),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const Icon(Icons.format_quote, color: AppColors.accentGold, size: 28),
-                const SizedBox(height: 16),
-                Text(
-                  arabicText,
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                  style: AppTextStyles.arabicAyah(fontSize: 26, color: Colors.white, height: 1.7),
-                ),
-                if (options.showTranslation) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    translationText,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.5),
-                  ),
-                ],
-                const SizedBox(height: 20),
-                Container(height: 1, width: 48, color: AppColors.accentGold),
-                const SizedBox(height: 12),
-                Text(
-                  '$surahNameEnglish : $ayahNumberInSurah',
-                  style: const TextStyle(color: AppColors.accentGold, fontSize: 13, fontWeight: FontWeight.w600),
-                ),
-              ],
+            Positioned.fill(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: constraints.maxWidth,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.format_quote, color: AppColors.accentGold, size: 28),
+                            const SizedBox(height: 16),
+                            Text(
+                              arabicText,
+                              textAlign: TextAlign.center,
+                              textDirection: TextDirection.rtl,
+                              style: AppTextStyles.arabicAyah(fontSize: 26, color: Colors.white, height: 1.7),
+                            ),
+                            if (options.showTranslation) ...[
+                              const SizedBox(height: 16),
+                              Text(
+                                translationText,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.5),
+                              ),
+                            ],
+                            const SizedBox(height: 20),
+                            Container(height: 1, width: 48, color: AppColors.accentGold),
+                            const SizedBox(height: 12),
+                            Text(
+                              '$surahNameEnglish : $ayahNumberInSurah',
+                              style: const TextStyle(
+                                color: AppColors.accentGold,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
           ],
         ),

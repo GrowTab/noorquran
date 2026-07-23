@@ -29,3 +29,11 @@ class ParsingFailure extends Failure {
 class UnexpectedFailure extends Failure {
   const UnexpectedFailure([super.message = 'An unexpected error occurred.']);
 }
+
+class MicrophonePermissionFailure extends Failure {
+  const MicrophonePermissionFailure([super.message = 'Microphone permission was denied.']);
+}
+
+class SpeechRecognitionUnavailableFailure extends Failure {
+  const SpeechRecognitionUnavailableFailure([super.message = 'Speech recognition is not available on this device.']);
+}

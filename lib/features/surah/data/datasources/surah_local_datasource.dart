@@ -15,7 +15,7 @@ abstract class SurahLocalDataSource {
 
 class SurahLocalDataSourceImpl implements SurahLocalDataSource {
   static const String _surahListKey = 'surah_list_cache';
-  static const String _favoritesKey = 'favorite_surah_numbers';
+  static const String favoritesKey = 'favorite_surah_numbers';
 
   final Box surahCacheBox;
   final Box favoritesBox;
@@ -36,7 +36,7 @@ class SurahLocalDataSourceImpl implements SurahLocalDataSource {
 
   @override
   List<int> getFavoriteSurahNumbers() {
-    final raw = favoritesBox.get(_favoritesKey) as List<dynamic>?;
+    final raw = favoritesBox.get(favoritesKey) as List<dynamic>?;
     if (raw == null) return [];
     return raw.cast<int>();
   }
@@ -49,6 +49,6 @@ class SurahLocalDataSourceImpl implements SurahLocalDataSource {
     } else {
       current.add(surahNumber);
     }
-    await favoritesBox.put(_favoritesKey, current);
+    await favoritesBox.put(favoritesKey, current);
   }
 }

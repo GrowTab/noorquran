@@ -2,9 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor_quran/features/home/domain/entities/daily_verse.dart';
+import 'package:noor_quran/features/home/domain/entities/last_read.dart';
 import 'package:noor_quran/features/home/domain/entities/surah_summary.dart';
 import 'package:noor_quran/features/home/presentation/providers/home_providers.dart';
 import 'package:noor_quran/features/home/presentation/screens/home_screen.dart';
+
+class _FakeLastReadNotifier extends LastReadNotifier {
+  @override
+  Future<LastRead?> build() async => null;
+}
 
 const _tSurahs = [
   SurahSummary(
@@ -32,7 +38,7 @@ void main() {
         overrides: [
           surahListProvider.overrideWith((ref) async => _tSurahs),
           dailyVerseProvider.overrideWith((ref) async => _tVerse),
-          lastReadProvider.overrideWith((ref) async => null),
+          lastReadNotifierProvider.overrideWith(_FakeLastReadNotifier.new),
           recentlyPlayedProvider.overrideWith((ref) async => []),
         ],
         child: const MaterialApp(home: HomeScreen()),
@@ -43,6 +49,10 @@ void main() {
 
     expect(find.text('Start Reading'), findsOneWidget);
     expect(find.textContaining('In the name of Allah'), findsOneWidget);
+    // ignore: avoid_print
+    print(tester.takeException());
+    // ignore: avoid_print
+    print(tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).toList());
     expect(find.text('Quick Actions'), findsOneWidget);
 
     await tester.dragUntilVisible(

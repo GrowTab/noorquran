@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../common/widgets/ayah_card.dart';
 import '../../../../common/widgets/error_retry_view.dart';
 import '../../../../common/widgets/shimmer_box.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../audio/presentation/providers/audio_player_controller.dart';
 import '../../../audio/presentation/providers/reciter_providers.dart';
@@ -12,11 +13,14 @@ import '../../../bookmark/domain/entities/bookmarked_ayah.dart';
 import '../../../bookmark/presentation/providers/bookmark_providers.dart';
 import '../../../collections/domain/entities/collection.dart';
 import '../../../collections/presentation/widgets/collection_picker_sheet.dart';
+import '../../../home/presentation/providers/home_providers.dart';
 import '../../../notes/presentation/screens/note_editor_sheet.dart';
 import '../../../reading_progress/presentation/providers/reading_progress_providers.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../../sharing/presentation/screens/verse_share_screen.dart';
 import '../providers/reader_providers.dart';
+
+const _totalSurahs = 114;
 
 /// The Surah reader: Arabic text + translation for every Ayah, with
 /// per-Ayah play/bookmark/copy/share/tafsir actions and a font-size control.
@@ -32,6 +36,22 @@ class ReaderScreen extends ConsumerWidget {
     final playerState = ref.watch(audioPlayerControllerProvider);
     final currentTrack = playerState.currentTrack;
     final settings = ref.watch(settingsNotifierProvider);
+
+    detail.whenData((d) {
+      // Deferred past the build phase (idempotent — updatePosition no-ops
+      // when the position hasn't actually changed) since providers can't be
+      // mutated synchronously while another widget is building.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final firstAyah = d.ayahs.first;
+        ref.read(lastReadNotifierProvider.notifier).updatePosition(
+              surahNumber: d.number,
+              surahNameArabic: d.nameArabic,
+              surahNameEnglish: d.nameEnglish,
+              ayahNumber: firstAyah.numberInSurah,
+              page: firstAyah.page,
+            );
+      });
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -56,9 +76,18 @@ class ReaderScreen extends ConsumerWidget {
           IconButton(
             tooltip: 'Mark Surah as read',
             onPressed: detail.maybeWhen(
-              data: (d) => () => ref
-                  .read(readingProgressNotifierProvider.notifier)
-                  .logAyahsRead(d.ayahs.map((a) => a.globalNumber).toList()),
+              data: (d) => () {
+                ref
+                    .read(readingProgressNotifierProvider.notifier)
+                    .logAyahsRead(d.ayahs.map((a) => a.globalNumber).toList());
+
+                final nextSurah = d.number + 1;
+                if (nextSurah > _totalSurahs) return;
+
+                // The next Surah's ReaderScreen records its own position
+                // (with the correct name/page) once it loads.
+                context.replaceSurah(nextSurah);
+              },
               orElse: () => null,
             ),
             icon: const Icon(Icons.check_circle_outline),

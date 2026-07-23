@@ -100,3 +100,7 @@ final achievementsBoxProvider = Provider<Box>((ref) {
 final learnQuranBoxProvider = Provider<Box>((ref) {
   throw UnimplementedError('learnQuranBoxProvider must be overridden in main()');
 });
+
+final voiceCommandsBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('voiceCommandsBoxProvider must be overridden in main()');
+});

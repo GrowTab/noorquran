@@ -46,6 +46,15 @@ import '../../features/learn_quran/presentation/screens/joining_letters_screen.d
 import '../../features/learn_quran/presentation/screens/tajweed_list_screen.dart';
 import '../../features/learn_quran/presentation/screens/tajweed_rule_detail_screen.dart';
 import '../../features/learn_quran/presentation/screens/pronunciation_practice_screen.dart';
+import '../../features/learn_quran/presentation/screens/reading_passage_list_screen.dart';
+import '../../features/learn_quran/presentation/screens/reading_passage_screen.dart';
+import '../../features/learn_quran/presentation/screens/surah_lessons_list_screen.dart';
+import '../../features/learn_quran/presentation/screens/surah_lesson_detail_screen.dart';
+import '../../features/learn_quran/presentation/screens/practice_mode_screen.dart';
+import '../../features/learn_quran/presentation/screens/daily_lessons_screen.dart';
+import '../../features/learn_quran/presentation/screens/quiz_home_screen.dart';
+import '../../features/learn_quran/presentation/screens/quiz_session_screen.dart';
+import '../../features/learn_quran/domain/entities/quiz_result.dart';
 
 part 'app_routes.dart';
 
@@ -249,6 +258,47 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.learnQuranPronunciation,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const PronunciationPracticeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranReading,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const ReadingPassageListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranReadingDetailPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => ReadingPassageScreen(passageId: state.pathParameters['passageId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranSurahs,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const SurahLessonsListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranSurahDetailPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => SurahLessonDetailScreen(surahId: state.pathParameters['surahId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranPractice,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const PracticeModeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranDailyLessons,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const DailyLessonsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranQuiz,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const QuizHomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranQuizSessionPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) =>
+            QuizSessionScreen(quizType: QuizType.values.byName(state.pathParameters['quizType']!)),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),

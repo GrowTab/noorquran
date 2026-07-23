@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../common/widgets/error_retry_view.dart';
 import '../../../../common/widgets/shimmer_box.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../prayer_times/presentation/providers/prayer_times_providers.dart';
+import '../../../prayer_times/presentation/widgets/next_prayer_countdown_card.dart';
 import '../providers/home_providers.dart';
 import '../widgets/continue_reading_card.dart';
 import '../widgets/daily_verse_card.dart';
@@ -20,10 +22,11 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lastRead = ref.watch(lastReadProvider);
+    final lastRead = ref.watch(lastReadNotifierProvider);
     final dailyVerse = ref.watch(dailyVerseProvider);
     final popularSurahs = ref.watch(popularSurahsProvider);
     final recentlyPlayed = ref.watch(recentlyPlayedProvider);
+    final prayerCountdown = ref.watch(prayerCountdownProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -31,18 +34,42 @@ class HomeScreen extends ConsumerWidget {
           onRefresh: () async {
             ref.invalidate(surahListProvider);
             ref.invalidate(dailyVerseProvider);
-            ref.invalidate(lastReadProvider);
+            ref.invalidate(lastReadNotifierProvider);
             ref.invalidate(recentlyPlayedProvider);
+            ref.invalidate(todayTimingsProvider);
+            ref.invalidate(tomorrowTimingsProvider);
           },
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
             children: [
               const HomeGreetingHeader(),
               const SizedBox(height: 20),
+              prayerCountdown.when(
+                data: (countdown) => NextPrayerCountdownCard(countdown: countdown),
+                loading: () => const ShimmerBox(height: 140),
+                error: (error, _) => ErrorRetryView(
+                  message: 'Could not load prayer times.',
+                  onRetry: () {
+                    ref.invalidate(todayTimingsProvider);
+                    ref.invalidate(tomorrowTimingsProvider);
+                  },
+                ),
+              ),
+              const SizedBox(height: 20),
               lastRead.when(
-                data: (value) => ContinueReadingCard(lastRead: value, onTap: () {}),
+                data: (value) => ContinueReadingCard(
+                  lastRead: value,
+                  onTap: () => context.pushSurah(value?.surahNumber ?? 1),
+                  onTogglePause: value == null
+                      ? null
+                      : () => ref.read(lastReadNotifierProvider.notifier).togglePause(),
+                ),
                 loading: () => const ShimmerBox(height: 110),
-                error: (error, stack) => ContinueReadingCard(lastRead: null, onTap: () {}),
+                error: (error, stack) => ContinueReadingCard(
+                  lastRead: null,
+                  onTap: () => context.pushSurah(1),
+                  onTogglePause: null,
+                ),
               ),
               const SizedBox(height: 20),
               dailyVerse.when(
@@ -120,7 +147,10 @@ class _HorizontalSurahList extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         itemCount: surahs.length,
         separatorBuilder: (context, index) => const SizedBox(width: 12),
-        itemBuilder: (context, index) => SurahTileCard(surah: surahs[index], onTap: () {}),
+        itemBuilder: (context, index) => SurahTileCard(
+          surah: surahs[index],
+          onTap: () => context.pushSurah(surahs[index].number),
+        ),
       ),
     );
   }

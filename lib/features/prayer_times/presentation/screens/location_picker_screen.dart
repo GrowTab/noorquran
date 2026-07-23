@@ -72,20 +72,21 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
             ),
             const SizedBox(height: 16),
             OutlinedButton(
-              onPressed: () {
+              onPressed: () async {
                 final lat = double.tryParse(_latController.text);
                 final lng = double.tryParse(_lngController.text);
                 if (lat == null || lng == null) return;
-                ref.read(prayerLocationNotifierProvider.notifier).setManualLocation(
-                      PrayerLocation(
-                        mode: LocationMode.manual,
-                        latitude: lat,
-                        longitude: lng,
-                        city: _cityController.text.isEmpty ? null : _cityController.text,
-                        country: _countryController.text.isEmpty ? null : _countryController.text,
-                      ),
+                var city = _cityController.text.isEmpty ? null : _cityController.text;
+                var country = _countryController.text.isEmpty ? null : _countryController.text;
+                if (city == null && country == null) {
+                  final placemark = await ref.read(prayerLocationServiceProvider).reverseGeocode(lat, lng);
+                  city = placemark?.$1;
+                  country = placemark?.$2;
+                }
+                await ref.read(prayerLocationNotifierProvider.notifier).setManualLocation(
+                      PrayerLocation(mode: LocationMode.manual, latitude: lat, longitude: lng, city: city, country: country),
                     );
-                Navigator.of(context).pop();
+                if (context.mounted) Navigator.of(context).pop();
               },
               child: const Text('Save Location'),
             ),

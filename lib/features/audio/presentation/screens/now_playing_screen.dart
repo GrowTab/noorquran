@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/entities/repeat_mode.dart';
 import '../providers/audio_player_controller.dart';
+import '../widgets/cast_button.dart';
 
 /// Full-screen "Now Playing" experience: large Ayah context, seek bar,
 /// playback speed, repeat toggle, and next/previous — per the Audio Player
@@ -40,6 +41,7 @@ class NowPlayingScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Now Playing'),
         actions: [
+          const CastButton(),
           PopupMenuButton<Duration?>(
             tooltip: 'Sleep timer',
             onSelected: controller.setSleepTimer,
@@ -68,6 +70,20 @@ class NowPlayingScreen extends ConsumerWidget {
               'Ayah ${track.ayahNumberInSurah} of ${playerState.queue.length}',
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.outline),
             ),
+            if (playerState.isCasting) ...[
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.cast_connected, size: 16, color: AppColors.accentGold),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Casting to ${playerState.castDeviceName ?? 'device'}',
+                    style: theme.textTheme.bodySmall?.copyWith(color: AppColors.accentGold),
+                  ),
+                ],
+              ),
+            ],
             const Spacer(),
             Slider(
               value: position.inMilliseconds.toDouble().clamp(0, duration.inMilliseconds.toDouble().clamp(1, double.infinity)),

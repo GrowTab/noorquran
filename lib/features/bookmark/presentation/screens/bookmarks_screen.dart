@@ -17,7 +17,7 @@ class BookmarksScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bookmarks = ref.watch(bookmarksNotifierProvider);
     final surahs = ref.watch(filteredSurahListProvider);
-    final lastRead = ref.watch(lastReadProvider);
+    final lastRead = ref.watch(lastReadNotifierProvider);
     final theme = Theme.of(context);
 
     return Scaffold(

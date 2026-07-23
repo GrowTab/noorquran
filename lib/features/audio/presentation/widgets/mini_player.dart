@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../providers/audio_player_controller.dart';
 import '../screens/now_playing_screen.dart';
+import 'cast_button.dart';
 
 /// Persistent playback bar shown above the bottom navigation whenever a
 /// queue is loaded, per the spec's "Mini Player" requirement. Tapping it
@@ -73,6 +74,7 @@ class MiniPlayer extends ConsumerWidget {
                     onPressed: controller.seekToNext,
                     icon: const Icon(Icons.skip_next_rounded),
                   ),
+                  const CastButton(),
                 ],
               ),
             ),

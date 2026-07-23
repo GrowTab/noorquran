@@ -18,6 +18,8 @@ class AudioPlayerState extends Equatable {
   final int? abRepeatStartIndex;
   final int? abRepeatEndIndex;
   final DateTime? sleepTimerEndAt;
+  final bool isCasting;
+  final String? castDeviceName;
 
   const AudioPlayerState({
     this.queue = const [],
@@ -31,6 +33,8 @@ class AudioPlayerState extends Equatable {
     this.abRepeatStartIndex,
     this.abRepeatEndIndex,
     this.sleepTimerEndAt,
+    this.isCasting = false,
+    this.castDeviceName,
   });
 
   AudioTrack? get currentTrack => queue.isEmpty ? null : queue[currentIndex.clamp(0, queue.length - 1)];
@@ -55,6 +59,9 @@ class AudioPlayerState extends Equatable {
     bool clearAbRepeat = false,
     DateTime? sleepTimerEndAt,
     bool clearSleepTimer = false,
+    bool? isCasting,
+    String? castDeviceName,
+    bool clearCastDeviceName = false,
   }) =>
       AudioPlayerState(
         queue: queue ?? this.queue,
@@ -68,6 +75,8 @@ class AudioPlayerState extends Equatable {
         abRepeatStartIndex: clearAbRepeat ? null : (abRepeatStartIndex ?? this.abRepeatStartIndex),
         abRepeatEndIndex: clearAbRepeat ? null : (abRepeatEndIndex ?? this.abRepeatEndIndex),
         sleepTimerEndAt: clearSleepTimer ? null : (sleepTimerEndAt ?? this.sleepTimerEndAt),
+        isCasting: isCasting ?? this.isCasting,
+        castDeviceName: clearCastDeviceName ? null : (castDeviceName ?? this.castDeviceName),
       );
 
   @override
@@ -83,6 +92,8 @@ class AudioPlayerState extends Equatable {
         abRepeatStartIndex,
         abRepeatEndIndex,
         sleepTimerEndAt,
+        isCasting,
+        castDeviceName,
       ];
 }
 

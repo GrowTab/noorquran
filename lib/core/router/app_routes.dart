@@ -70,11 +70,42 @@ class AppRoutes {
   static const String learnQuranTajweedDetailPattern = '/learn-quran/tajweed/:ruleId';
   static String learnQuranTajweedDetail(String ruleId) => '/learn-quran/tajweed/$ruleId';
   static const String learnQuranPronunciation = '/learn-quran/pronunciation';
+  static const String learnQuranReading = '/learn-quran/reading';
+  static const String learnQuranReadingDetailPattern = '/learn-quran/reading/:passageId';
+  static String learnQuranReadingDetail(String passageId) => '/learn-quran/reading/$passageId';
+  static const String learnQuranSurahs = '/learn-quran/surahs';
+  static const String learnQuranSurahDetailPattern = '/learn-quran/surahs/:surahId';
+  static String learnQuranSurahDetail(String surahId) => '/learn-quran/surahs/$surahId';
+  static const String learnQuranPractice = '/learn-quran/practice';
+  static const String learnQuranDailyLessons = '/learn-quran/daily-lessons';
+  static const String learnQuranQuiz = '/learn-quran/quiz';
+  static const String learnQuranQuizSessionPattern = '/learn-quran/quiz/:quizType';
+  static String learnQuranQuizSession(String quizType) => '/learn-quran/quiz/$quizType';
 }
 
 extension AppRoutesNavigation on BuildContext {
+  /// Switches to the Home tab.
+  void goHome() => GoRouter.of(this).go(AppRoutes.home);
+
+  /// Switches to the Quran (Surah list) tab.
+  void goQuran() => GoRouter.of(this).go(AppRoutes.quran);
+
+  /// Switches to the Search tab.
+  void goSearch() => GoRouter.of(this).go(AppRoutes.search);
+
+  /// Switches to the Bookmarks tab.
+  void goBookmarksTab() => GoRouter.of(this).go(AppRoutes.bookmarks);
+
+  /// Switches to the Settings tab.
+  void goSettingsTab() => GoRouter.of(this).go(AppRoutes.settings);
+
   /// Opens the Reader screen for the given Surah number (1-114).
   void pushSurah(int surahNumber) => GoRouter.of(this).push(AppRoutes.reader(surahNumber));
+
+  /// Replaces the current Reader screen with the given Surah number, so
+  /// advancing to the next Surah after finishing one doesn't pile up on the
+  /// back stack.
+  void replaceSurah(int surahNumber) => GoRouter.of(this).pushReplacement(AppRoutes.reader(surahNumber));
 
   /// Opens the Juz list screen.
   void pushJuzList() => GoRouter.of(this).push(AppRoutes.juzList);
@@ -183,4 +214,31 @@ extension AppRoutesNavigation on BuildContext {
 
     /// Opens pronunciation practice.
     void pushLearnQuranPronunciation() => GoRouter.of(this).push(AppRoutes.learnQuranPronunciation);
+
+    /// Opens the Interactive Reading passage list.
+    void pushLearnQuranReading() => GoRouter.of(this).push(AppRoutes.learnQuranReading);
+
+    /// Opens a single reading passage.
+    void pushLearnQuranReadingDetail(String passageId) =>
+      GoRouter.of(this).push(AppRoutes.learnQuranReadingDetail(passageId));
+
+    /// Opens the Short Surahs list.
+    void pushLearnQuranSurahs() => GoRouter.of(this).push(AppRoutes.learnQuranSurahs);
+
+    /// Opens a single short Surah's line-by-line lessons.
+    void pushLearnQuranSurahDetail(String surahId) =>
+      GoRouter.of(this).push(AppRoutes.learnQuranSurahDetail(surahId));
+
+    /// Opens free Practice Mode.
+    void pushLearnQuranPractice() => GoRouter.of(this).push(AppRoutes.learnQuranPractice);
+
+    /// Opens today's Daily Lesson pick.
+    void pushLearnQuranDailyLessons() => GoRouter.of(this).push(AppRoutes.learnQuranDailyLessons);
+
+    /// Opens the Quiz hub.
+    void pushLearnQuranQuiz() => GoRouter.of(this).push(AppRoutes.learnQuranQuiz);
+
+    /// Opens a Quiz session for the given quiz type.
+    void pushLearnQuranQuizSession(QuizType quizType) =>
+      GoRouter.of(this).push(AppRoutes.learnQuranQuizSession(quizType.name));
 }

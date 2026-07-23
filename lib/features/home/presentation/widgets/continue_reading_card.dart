@@ -11,11 +11,21 @@ class ContinueReadingCard extends StatelessWidget {
   final LastRead? lastRead;
   final VoidCallback onTap;
 
-  const ContinueReadingCard({super.key, required this.lastRead, required this.onTap});
+  /// Toggles whether reading progress keeps auto-updating from the Reader
+  /// screen. Null when there's no saved position yet (nothing to pause).
+  final VoidCallback? onTogglePause;
+
+  const ContinueReadingCard({
+    super.key,
+    required this.lastRead,
+    required this.onTap,
+    this.onTogglePause,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isPaused = lastRead?.isPaused ?? false;
     return InkWell(
       borderRadius: BorderRadius.circular(24),
       onTap: onTap,
@@ -37,7 +47,7 @@ class ContinueReadingCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    lastRead == null ? 'Start Reading' : 'Continue Reading',
+                    lastRead == null ? 'Start Reading' : (isPaused ? 'Paused' : 'Continue Reading'),
                     style: theme.textTheme.labelLarge?.copyWith(color: Colors.white70),
                   ),
                   const SizedBox(height: 6),
@@ -60,7 +70,18 @@ class ContinueReadingCard extends StatelessWidget {
               style: AppTextStyles.arabicAyah(fontSize: 28, color: AppColors.accentGold, height: 1),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 40),
+            if (onTogglePause != null)
+              IconButton(
+                tooltip: isPaused ? 'Resume tracking progress' : 'Pause tracking progress',
+                onPressed: onTogglePause,
+                icon: Icon(
+                  isPaused ? Icons.play_circle_fill_rounded : Icons.pause_circle_filled_rounded,
+                  color: Colors.white,
+                  size: 40,
+                ),
+              )
+            else
+              const Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 40),
           ],
         ),
       ),

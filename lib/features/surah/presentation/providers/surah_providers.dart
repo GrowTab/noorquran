@@ -1,5 +1,10 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+
+import '../../../../core/di/core_providers.dart';
+import '../../data/datasources/surah_local_datasource.dart';
 import '../../data/surah_di.dart';
 import '../../domain/entities/surah.dart';
 
@@ -33,6 +38,29 @@ class SurahListNotifier extends AsyncNotifier<List<Surah>> {
 }
 
 final surahListNotifierProvider = AsyncNotifierProvider<SurahListNotifier, List<Surah>>(SurahListNotifier.new);
+
+/// Reactive stream of favorite Surah numbers, sourced directly from the Hive
+/// box so other features (e.g. Home's "Popular Surahs") can react instantly
+/// to favorite toggles without depending on [surahListNotifierProvider].
+final favoriteSurahNumbersProvider = StreamProvider<List<int>>((ref) {
+  final box = ref.watch(favoriteSurahsBoxProvider);
+  final controller = StreamController<List<int>>();
+
+  void emit() {
+    final raw = box.get(SurahLocalDataSourceImpl.favoritesKey) as List<dynamic>?;
+    controller.add(raw?.cast<int>() ?? const []);
+  }
+
+  emit();
+  final listenable = box.listenable();
+  listenable.addListener(emit);
+  ref.onDispose(() {
+    listenable.removeListener(emit);
+    controller.close();
+  });
+
+  return controller.stream;
+});
 
 /// Search query typed into the Surah list search bar.
 final surahSearchQueryProvider = StateProvider<String>((ref) => '');

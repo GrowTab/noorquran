@@ -23,7 +23,14 @@ class PrayerLocationNotifier extends AsyncNotifier<PrayerLocation> {
     if (hasPermission) {
       final position = await service.getCurrentPosition();
       if (position != null) {
-        final location = PrayerLocation(mode: LocationMode.gps, latitude: position.latitude, longitude: position.longitude);
+        final placemark = await service.reverseGeocode(position.latitude, position.longitude);
+        final location = PrayerLocation(
+          mode: LocationMode.gps,
+          latitude: position.latitude,
+          longitude: position.longitude,
+          city: placemark?.$1,
+          country: placemark?.$2,
+        );
         await ref.read(savePrayerLocationProvider).call(location);
         return location;
       }

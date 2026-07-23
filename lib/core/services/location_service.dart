@@ -1,3 +1,4 @@
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
 /// Thin wrapper over `geolocator` for GPS location used by Prayer Times
@@ -30,6 +31,24 @@ class LocationService {
       );
     } catch (_) {
       return Geolocator.getLastKnownPosition();
+    }
+  }
+
+  /// Reverse-geocodes coordinates into a (city, country) pair.
+  /// Returns `null` if geocoding fails (e.g. no network, unsupported platform).
+  Future<(String?, String?)?> reverseGeocode(double latitude, double longitude) async {
+    try {
+      final placemarks = await placemarkFromCoordinates(latitude, longitude);
+      if (placemarks.isEmpty) return null;
+      final placemark = placemarks.first;
+      final city = placemark.locality?.isNotEmpty == true
+          ? placemark.locality
+          : placemark.subAdministrativeArea?.isNotEmpty == true
+              ? placemark.subAdministrativeArea
+              : placemark.administrativeArea;
+      return (city, placemark.country);
+    } catch (_) {
+      return null;
     }
   }
 }

@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/audio/presentation/widgets/mini_player.dart';
+import '../../features/voice_navigation/presentation/widgets/mic_fab.dart';
 
 /// Hosts the five bottom-navigation destinations (Home, Quran, Search,
 /// Bookmarks, Settings) required by the spec, backed by a
 /// [StatefulShellRoute] so each tab keeps its own navigation stack and state.
-/// A [MiniPlayer] floats above the bottom nav whenever audio is loaded.
+/// A [MiniPlayer] floats above the bottom nav whenever audio is loaded, and
+/// a [MicFab] gives every tab access to voice commands.
 class AppShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
@@ -16,6 +18,7 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
+      floatingActionButton: const MicFab(),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

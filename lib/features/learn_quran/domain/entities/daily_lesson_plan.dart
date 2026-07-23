@@ -20,6 +20,14 @@ class DailyLessonPlan extends Equatable {
     this.completed = false,
   });
 
+  DailyLessonPlan copyWith({bool? completed}) => DailyLessonPlan(
+        date: date,
+        moduleType: moduleType,
+        lessonRefId: lessonRefId,
+        estimatedMinutes: estimatedMinutes,
+        completed: completed ?? this.completed,
+      );
+
   @override
   List<Object?> get props => [date, moduleType, lessonRefId, estimatedMinutes, completed];
 }

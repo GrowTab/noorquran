@@ -10,6 +10,7 @@ class LastRead extends Equatable {
   final int ayahNumber;
   final int page;
   final DateTime updatedAt;
+  final bool isPaused;
 
   const LastRead({
     required this.surahNumber,
@@ -18,7 +19,27 @@ class LastRead extends Equatable {
     required this.ayahNumber,
     required this.page,
     required this.updatedAt,
+    this.isPaused = false,
   });
+
+  LastRead copyWith({
+    int? surahNumber,
+    String? surahNameArabic,
+    String? surahNameEnglish,
+    int? ayahNumber,
+    int? page,
+    DateTime? updatedAt,
+    bool? isPaused,
+  }) =>
+      LastRead(
+        surahNumber: surahNumber ?? this.surahNumber,
+        surahNameArabic: surahNameArabic ?? this.surahNameArabic,
+        surahNameEnglish: surahNameEnglish ?? this.surahNameEnglish,
+        ayahNumber: ayahNumber ?? this.ayahNumber,
+        page: page ?? this.page,
+        updatedAt: updatedAt ?? this.updatedAt,
+        isPaused: isPaused ?? this.isPaused,
+      );
 
   factory LastRead.fromMap(Map<dynamic, dynamic> map) => LastRead(
         surahNumber: map['surahNumber'] as int,
@@ -27,6 +48,7 @@ class LastRead extends Equatable {
         ayahNumber: map['ayahNumber'] as int,
         page: map['page'] as int,
         updatedAt: DateTime.parse(map['updatedAt'] as String),
+        isPaused: map['isPaused'] as bool? ?? false,
       );
 
   Map<String, dynamic> toMap() => {
@@ -36,8 +58,10 @@ class LastRead extends Equatable {
         'ayahNumber': ayahNumber,
         'page': page,
         'updatedAt': updatedAt.toIso8601String(),
+        'isPaused': isPaused,
       };
 
   @override
-  List<Object?> get props => [surahNumber, surahNameArabic, surahNameEnglish, ayahNumber, page, updatedAt];
+  List<Object?> get props =>
+      [surahNumber, surahNameArabic, surahNameEnglish, ayahNumber, page, updatedAt, isPaused];
 }

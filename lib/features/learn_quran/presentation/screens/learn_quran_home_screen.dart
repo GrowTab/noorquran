@@ -35,11 +35,11 @@ const List<_ModuleInfo> _kModules = [
   _ModuleInfo(type: LearnQuranModuleType.joiningLetters, title: 'Joining Letters', icon: Icons.link_rounded, color: Color(0xFF2E86AB), isAvailable: true),
   _ModuleInfo(type: LearnQuranModuleType.tajweed, title: 'Tajweed', icon: Icons.graphic_eq_rounded, color: Color(0xFFE07A5F), isAvailable: true),
   _ModuleInfo(type: LearnQuranModuleType.pronunciation, title: 'Pronunciation', icon: Icons.record_voice_over_rounded, color: Color(0xFF3D9683), isAvailable: true),
-  _ModuleInfo(type: LearnQuranModuleType.interactiveReading, title: 'Interactive Reading', icon: Icons.menu_book_rounded, color: Color(0xFF9C6644)),
-  _ModuleInfo(type: LearnQuranModuleType.surahs, title: 'Short Surahs', icon: Icons.auto_stories_rounded, color: Color(0xFF457B9D)),
-  _ModuleInfo(type: LearnQuranModuleType.practice, title: 'Practice Mode', icon: Icons.mic_rounded, color: Color(0xFFB5838D)),
-  _ModuleInfo(type: LearnQuranModuleType.dailyLessons, title: 'Daily Lessons', icon: Icons.calendar_today_rounded, color: Color(0xFF6A994E)),
-  _ModuleInfo(type: LearnQuranModuleType.quiz, title: 'Quiz', icon: Icons.quiz_rounded, color: Color(0xFFBC6C25)),
+  _ModuleInfo(type: LearnQuranModuleType.interactiveReading, title: 'Interactive Reading', icon: Icons.menu_book_rounded, color: Color(0xFF9C6644), isAvailable: true),
+  _ModuleInfo(type: LearnQuranModuleType.surahs, title: 'Short Surahs', icon: Icons.auto_stories_rounded, color: Color(0xFF457B9D), isAvailable: true),
+  _ModuleInfo(type: LearnQuranModuleType.practice, title: 'Practice Mode', icon: Icons.mic_rounded, color: Color(0xFFB5838D), isAvailable: true),
+  _ModuleInfo(type: LearnQuranModuleType.dailyLessons, title: 'Daily Lessons', icon: Icons.calendar_today_rounded, color: Color(0xFF6A994E), isAvailable: true),
+  _ModuleInfo(type: LearnQuranModuleType.quiz, title: 'Quiz', icon: Icons.quiz_rounded, color: Color(0xFFBC6C25), isAvailable: true),
 ];
 
 void _openModule(BuildContext context, LearnQuranModuleType type) {
@@ -57,17 +57,20 @@ void _openModule(BuildContext context, LearnQuranModuleType type) {
     case LearnQuranModuleType.pronunciation:
       context.pushLearnQuranPronunciation();
     case LearnQuranModuleType.interactiveReading:
+      context.pushLearnQuranReading();
     case LearnQuranModuleType.surahs:
+      context.pushLearnQuranSurahs();
     case LearnQuranModuleType.practice:
+      context.pushLearnQuranPractice();
     case LearnQuranModuleType.dailyLessons:
+      context.pushLearnQuranDailyLessons();
     case LearnQuranModuleType.quiz:
-      break;
+      context.pushLearnQuranQuiz();
   }
 }
 
 /// Dashboard for the Learn Quran feature: learner stats header plus the
-/// 11-module map. Implemented modules open their lesson screens; future
-/// modules remain visible as locked roadmap items.
+/// 11-module map. Every module now opens a working screen.
 class LearnQuranHomeScreen extends ConsumerWidget {
   const LearnQuranHomeScreen({super.key});
 

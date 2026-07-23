@@ -1,5 +1,11 @@
+import 'dart:io';
+
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_chrome_cast/cast_context.dart';
+import 'package:flutter_chrome_cast/entities/discovery_criteria.dart';
+import 'package:flutter_chrome_cast/models/android/android_cast_options.dart';
+import 'package:flutter_chrome_cast/models/ios/ios_cast_options.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -19,6 +25,15 @@ Future<void> main() async {
     androidNotificationChannelId: 'com.noorquran.audio',
     androidNotificationChannelName: 'Noor Quran Playback',
     androidNotificationOngoing: true,
+  );
+
+  const castAppId = GoogleCastDiscoveryCriteria.kDefaultApplicationId;
+  GoogleCastContext.instance.setSharedInstanceWithOptions(
+    Platform.isIOS
+        ? IOSGoogleCastOptions(
+            GoogleCastDiscoveryCriteriaInitialize.initWithApplicationID(castAppId),
+          )
+        : GoogleCastOptionsAndroid(appId: castAppId),
   );
 
   tz.initializeTimeZones();
@@ -42,6 +57,7 @@ Future<void> main() async {
   final prayerMonthlyCacheBox = await Hive.openBox(HiveBoxes.prayerMonthlyCache);
   final prayerSettingsBox = await Hive.openBox(HiveBoxes.prayerSettings);
   final prayerLocationBox = await Hive.openBox(HiveBoxes.prayerLocation);
+  final voiceCommandsBox = await Hive.openBox(HiveBoxes.voiceCommands);
   final httpCacheStore = HiveCacheStore(null, hiveBoxName: HiveBoxes.httpCache);
 
   runApp(
@@ -65,6 +81,7 @@ Future<void> main() async {
         prayerMonthlyCacheBoxProvider.overrideWithValue(prayerMonthlyCacheBox),
         prayerSettingsBoxProvider.overrideWithValue(prayerSettingsBox),
         prayerLocationBoxProvider.overrideWithValue(prayerLocationBox),
+        voiceCommandsBoxProvider.overrideWithValue(voiceCommandsBox),
         httpCacheStoreProvider.overrideWithValue(httpCacheStore),
       ],
       child: const NoorQuranApp(),
