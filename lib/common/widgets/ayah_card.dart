@@ -84,61 +84,70 @@ class AyahCard extends StatelessWidget {
                 icon: Icon(isBookmarked ? Icons.bookmark : Icons.bookmark_border),
               ),
               IconButton(
-                tooltip: 'Copy',
-                onPressed: () => Clipboard.setData(ClipboardData(text: _shareText)),
-                icon: const Icon(Icons.copy_outlined),
-              ),
-              IconButton(
                 tooltip: 'Share',
                 onPressed: () => Share.share(_shareText),
                 icon: const Icon(Icons.share_outlined),
               ),
-              IconButton(
-                tooltip: 'Tafsir',
-                onPressed: onTafsir,
-                icon: const Icon(Icons.menu_book_outlined),
+              PopupMenuButton<VoidCallback>(
+                tooltip: 'More',
+                icon: const Icon(Icons.more_vert),
+                onSelected: (action) => action(),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: () => Clipboard.setData(ClipboardData(text: _shareText)),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.copy_outlined, size: 20),
+                        SizedBox(width: 12),
+                        Text('Copy'),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: onTafsir,
+                    child: const Row(
+                      children: [
+                        Icon(Icons.menu_book_outlined, size: 20),
+                        SizedBox(width: 12),
+                        Text('Tafsir'),
+                      ],
+                    ),
+                  ),
+                  if (onAddNote != null)
+                    PopupMenuItem(
+                      value: onAddNote,
+                      child: const Row(
+                        children: [
+                          Icon(Icons.note_add_outlined, size: 20),
+                          SizedBox(width: 12),
+                          Text('Add Note'),
+                        ],
+                      ),
+                    ),
+                  if (onAddToCollection != null)
+                    PopupMenuItem(
+                      value: onAddToCollection,
+                      child: const Row(
+                        children: [
+                          Icon(Icons.folder_open_outlined, size: 20),
+                          SizedBox(width: 12),
+                          Text('Add to Collection'),
+                        ],
+                      ),
+                    ),
+                  if (onShareAsImage != null)
+                    PopupMenuItem(
+                      value: onShareAsImage,
+                      child: const Row(
+                        children: [
+                          Icon(Icons.image_outlined, size: 20),
+                          SizedBox(width: 12),
+                          Text('Share as Image'),
+                        ],
+                      ),
+                    ),
+                ],
               ),
-              if (onAddNote != null || onAddToCollection != null || onShareAsImage != null)
-                PopupMenuButton<VoidCallback>(
-                  tooltip: 'More',
-                  icon: const Icon(Icons.more_vert),
-                  onSelected: (action) => action(),
-                  itemBuilder: (context) => [
-                    if (onAddNote != null)
-                      PopupMenuItem(
-                        value: onAddNote,
-                        child: const Row(
-                          children: [
-                            Icon(Icons.note_add_outlined, size: 20),
-                            SizedBox(width: 12),
-                            Text('Add Note'),
-                          ],
-                        ),
-                      ),
-                    if (onAddToCollection != null)
-                      PopupMenuItem(
-                        value: onAddToCollection,
-                        child: const Row(
-                          children: [
-                            Icon(Icons.folder_open_outlined, size: 20),
-                            SizedBox(width: 12),
-                            Text('Add to Collection'),
-                          ],
-                        ),
-                      ),
-                    if (onShareAsImage != null)
-                      PopupMenuItem(
-                        value: onShareAsImage,
-                        child: const Row(
-                          children: [
-                            Icon(Icons.image_outlined, size: 20),
-                            SizedBox(width: 12),
-                            Text('Share as Image'),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
             ],
           ),
           const SizedBox(height: 8),

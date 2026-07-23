@@ -15,6 +15,9 @@ class AudioPlayerState extends Equatable {
   final Duration? duration;
   final double speed;
   final RepeatMode repeatMode;
+  final int? abRepeatStartIndex;
+  final int? abRepeatEndIndex;
+  final DateTime? sleepTimerEndAt;
 
   const AudioPlayerState({
     this.queue = const [],
@@ -25,11 +28,18 @@ class AudioPlayerState extends Equatable {
     this.duration,
     this.speed = 1.0,
     this.repeatMode = RepeatMode.none,
+    this.abRepeatStartIndex,
+    this.abRepeatEndIndex,
+    this.sleepTimerEndAt,
   });
 
   AudioTrack? get currentTrack => queue.isEmpty ? null : queue[currentIndex.clamp(0, queue.length - 1)];
 
   bool get hasQueue => queue.isNotEmpty;
+
+  bool get hasAbRepeatRange => abRepeatStartIndex != null && abRepeatEndIndex != null;
+
+  bool get hasSleepTimer => sleepTimerEndAt != null;
 
   AudioPlayerState copyWith({
     List<AudioTrack>? queue,
@@ -40,6 +50,11 @@ class AudioPlayerState extends Equatable {
     Duration? duration,
     double? speed,
     RepeatMode? repeatMode,
+    int? abRepeatStartIndex,
+    int? abRepeatEndIndex,
+    bool clearAbRepeat = false,
+    DateTime? sleepTimerEndAt,
+    bool clearSleepTimer = false,
   }) =>
       AudioPlayerState(
         queue: queue ?? this.queue,
@@ -50,10 +65,25 @@ class AudioPlayerState extends Equatable {
         duration: duration ?? this.duration,
         speed: speed ?? this.speed,
         repeatMode: repeatMode ?? this.repeatMode,
+        abRepeatStartIndex: clearAbRepeat ? null : (abRepeatStartIndex ?? this.abRepeatStartIndex),
+        abRepeatEndIndex: clearAbRepeat ? null : (abRepeatEndIndex ?? this.abRepeatEndIndex),
+        sleepTimerEndAt: clearSleepTimer ? null : (sleepTimerEndAt ?? this.sleepTimerEndAt),
       );
 
   @override
-  List<Object?> get props => [queue, currentIndex, isPlaying, isBuffering, position, duration, speed, repeatMode];
+  List<Object?> get props => [
+        queue,
+        currentIndex,
+        isPlaying,
+        isBuffering,
+        position,
+        duration,
+        speed,
+        repeatMode,
+        abRepeatStartIndex,
+        abRepeatEndIndex,
+        sleepTimerEndAt,
+      ];
 }
 
 /// Maps `just_audio`'s [LoopMode] to our domain-facing [RepeatMode] and back,

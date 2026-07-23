@@ -68,6 +68,7 @@ class HomeScreen extends ConsumerWidget {
                   QuickAction(icon: Icons.topic_outlined, label: 'Topics', onTap: () => context.pushTopics()),
                   QuickAction(icon: Icons.auto_stories_outlined, label: 'Quran Index', onTap: () => context.pushQuranIndex()),
                   QuickAction(icon: Icons.spellcheck_outlined, label: 'Root Words', onTap: () => context.pushRootWords()),
+                  QuickAction(icon: Icons.school_outlined, label: 'Learn Quran', onTap: () => context.pushLearnQuranHome()),
                   QuickAction(icon: Icons.headphones_rounded, label: 'Listen', onTap: () => context.go(AppRoutes.quran)),
                   QuickAction(icon: Icons.settings_rounded, label: 'Settings', onTap: () => context.go(AppRoutes.settings)),
                 ],

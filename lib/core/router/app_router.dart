@@ -36,6 +36,9 @@ import '../../features/quran_index/presentation/screens/quran_index_categories_s
 import '../../features/quran_index/presentation/screens/quran_index_entries_screen.dart';
 import '../../features/root_words/presentation/screens/root_word_detail_screen.dart';
 import '../../features/root_words/presentation/screens/root_words_list_screen.dart';
+import '../../features/learn_quran/presentation/screens/learn_quran_home_screen.dart';
+import '../../features/learn_quran/presentation/screens/alphabet_list_screen.dart';
+import '../../features/learn_quran/presentation/screens/alphabet_lesson_screen.dart';
 
 part 'app_routes.dart';
 
@@ -189,6 +192,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.rootWordDetailPattern,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => RootWordDetailScreen(rootId: state.pathParameters['rootId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranHome,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const LearnQuranHomeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranAlphabet,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AlphabetListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranAlphabetLessonPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => AlphabetLessonScreen(letterId: state.pathParameters['letterId']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),

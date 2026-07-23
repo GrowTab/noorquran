@@ -65,6 +65,7 @@ dependencies:
   # Prayer Times + Qibla
   geolocator: ^13.0.2
   permission_handler: ^11.3.1
+  record: ^5.2.0
   flutter_local_notifications: ^18.0.1
   timezone: ^0.9.4
   flutter_compass: ^0.8.1
@@ -90,6 +91,9 @@ flutter:
   # NOTE: Arabic Mushaf font (Uthmanic Hafs) and Amiri fallback are declared
   # in AppTextStyles but the actual .ttf files are not yet bundled — add them
   # under assets/fonts/ and re-enable this `fonts:` block once available.
+  assets:
+    - assets/audio/learn_quran/letters/
+    - assets/data/learn_quran/
   # assets:
   #   - assets/images/
   #   - assets/icons/

@@ -96,3 +96,7 @@ final prayerLocationBoxProvider = Provider<Box>((ref) {
 final achievementsBoxProvider = Provider<Box>((ref) {
   throw UnimplementedError('achievementsBoxProvider must be overridden in main()');
 });
+
+final learnQuranBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('learnQuranBoxProvider must be overridden in main()');
+});

@@ -56,6 +56,11 @@ class AppRoutes {
   static const String rootWords = '/root-words';
   static const String rootWordDetailPattern = '/root-words/:rootId';
   static String rootWordDetail(String rootId) => '/root-words/$rootId';
+
+  static const String learnQuranHome = '/learn-quran';
+  static const String learnQuranAlphabet = '/learn-quran/alphabet';
+  static const String learnQuranAlphabetLessonPattern = '/learn-quran/alphabet/:letterId';
+  static String learnQuranAlphabetLesson(String letterId) => '/learn-quran/alphabet/$letterId';
 }
 
 extension AppRoutesNavigation on BuildContext {
@@ -136,4 +141,14 @@ extension AppRoutesNavigation on BuildContext {
 
   /// Opens a single root word's detail screen.
   void pushRootWord(String rootId) => GoRouter.of(this).push(AppRoutes.rootWordDetail(rootId));
+
+  /// Opens the Learn Quran dashboard.
+  void pushLearnQuranHome() => GoRouter.of(this).push(AppRoutes.learnQuranHome);
+
+  /// Opens the Arabic Alphabet letter grid.
+  void pushLearnQuranAlphabet() => GoRouter.of(this).push(AppRoutes.learnQuranAlphabet);
+
+  /// Opens a single letter's Alphabet lesson.
+  void pushLearnQuranAlphabetLesson(String letterId) =>
+      GoRouter.of(this).push(AppRoutes.learnQuranAlphabetLesson(letterId));
 }

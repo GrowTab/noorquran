@@ -37,6 +37,7 @@ Future<void> main() async {
   final hifzBox = await Hive.openBox(HiveBoxes.hifz);
   final islamicToolsBox = await Hive.openBox(HiveBoxes.islamicTools);
   final achievementsBox = await Hive.openBox(HiveBoxes.achievements);
+  final learnQuranBox = await Hive.openBox(HiveBoxes.learnQuran);
   final prayerTimesCacheBox = await Hive.openBox(HiveBoxes.prayerTimesCache);
   final prayerMonthlyCacheBox = await Hive.openBox(HiveBoxes.prayerMonthlyCache);
   final prayerSettingsBox = await Hive.openBox(HiveBoxes.prayerSettings);
@@ -59,6 +60,7 @@ Future<void> main() async {
         hifzBoxProvider.overrideWithValue(hifzBox),
         islamicToolsBoxProvider.overrideWithValue(islamicToolsBox),
         achievementsBoxProvider.overrideWithValue(achievementsBox),
+        learnQuranBoxProvider.overrideWithValue(learnQuranBox),
         prayerTimesCacheBoxProvider.overrideWithValue(prayerTimesCacheBox),
         prayerMonthlyCacheBoxProvider.overrideWithValue(prayerMonthlyCacheBox),
         prayerSettingsBoxProvider.overrideWithValue(prayerSettingsBox),

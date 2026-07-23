@@ -53,4 +53,27 @@ void main() {
     expect(RepeatMode.repeatAyah.toLoopMode(), LoopMode.one);
     expect(RepeatMode.repeatSurah.toLoopMode(), LoopMode.all);
   });
+
+  test('hasAbRepeatRange is true only when both bounds are set', () {
+    const state = AudioPlayerState();
+    expect(state.hasAbRepeatRange, isFalse);
+    expect(state.copyWith(abRepeatStartIndex: 0).hasAbRepeatRange, isFalse);
+    expect(state.copyWith(abRepeatStartIndex: 0, abRepeatEndIndex: 2).hasAbRepeatRange, isTrue);
+  });
+
+  test('copyWith(clearAbRepeat: true) resets both AB repeat bounds', () {
+    const state = AudioPlayerState(abRepeatStartIndex: 0, abRepeatEndIndex: 2);
+    final cleared = state.copyWith(clearAbRepeat: true);
+
+    expect(cleared.abRepeatStartIndex, isNull);
+    expect(cleared.abRepeatEndIndex, isNull);
+  });
+
+  test('hasSleepTimer and copyWith(clearSleepTimer: true)', () {
+    final endAt = DateTime.now().add(const Duration(minutes: 10));
+    final state = AudioPlayerState(sleepTimerEndAt: endAt);
+
+    expect(state.hasSleepTimer, isTrue);
+    expect(state.copyWith(clearSleepTimer: true).hasSleepTimer, isFalse);
+  });
 }

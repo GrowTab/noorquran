@@ -37,7 +37,24 @@ class NowPlayingScreen extends ConsumerWidget {
     final position = playerState.position > duration ? duration : playerState.position;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Now Playing')),
+      appBar: AppBar(
+        title: const Text('Now Playing'),
+        actions: [
+          PopupMenuButton<Duration?>(
+            tooltip: 'Sleep timer',
+            onSelected: controller.setSleepTimer,
+            itemBuilder: (context) => [
+              for (final minutes in const [5, 10, 15, 30, 45, 60])
+                PopupMenuItem(value: Duration(minutes: minutes), child: Text('$minutes minutes')),
+              if (playerState.hasSleepTimer) const PopupMenuItem(value: null, child: Text('Cancel timer')),
+            ],
+            icon: Icon(
+              playerState.hasSleepTimer ? Icons.bedtime : Icons.bedtime_outlined,
+              color: playerState.hasSleepTimer ? AppColors.accentGold : null,
+            ),
+          ),
+        ],
+      ),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         child: Column(
@@ -112,6 +129,36 @@ class NowPlayingScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: controller.setAbRepeatStart,
+                  icon: const Icon(Icons.looks_one_outlined, size: 18),
+                  label: const Text('Set A'),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  onPressed: playerState.abRepeatStartIndex == null ? null : controller.setAbRepeatEnd,
+                  icon: const Icon(Icons.looks_two_outlined, size: 18),
+                  label: const Text('Set B'),
+                ),
+                if (playerState.hasAbRepeatRange) ...[
+                  const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: 'Clear AB repeat',
+                    onPressed: controller.clearAbRepeat,
+                    icon: const Icon(Icons.close, color: AppColors.accentGold),
+                  ),
+                ],
+              ],
+            ),
+            if (playerState.hasAbRepeatRange)
+              Text(
+                'Repeating Ayah ${playerState.abRepeatStartIndex! + 1}–${playerState.abRepeatEndIndex! + 1}',
+                style: theme.textTheme.bodySmall?.copyWith(color: AppColors.accentGold),
+              ),
             const SizedBox(height: 24),
           ],
         ),
