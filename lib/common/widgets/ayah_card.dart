@@ -1,0 +1,146 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_text_styles.dart';
+import '../../features/reader/domain/entities/ayah.dart';
+
+/// A single Ayah, rendered identically wherever Quran text is shown: verse-
+/// number badge, Arabic text, translation, and a row of actions (play,
+/// bookmark, copy, share, tafsir). Shared by the Surah Reader and Juz
+/// Reader screens.
+class AyahCard extends StatelessWidget {
+  final Ayah ayah;
+  final String surahNameEnglish;
+  final double arabicFontSize;
+  final bool isBookmarked;
+  final bool isPlaying;
+  final VoidCallback onPlay;
+  final VoidCallback onBookmark;
+  final VoidCallback onTafsir;
+  final double lineHeight;
+  final bool showTranslation;
+  final bool showVerseNumber;
+  final VoidCallback? onAddNote;
+  final VoidCallback? onAddToCollection;
+
+  const AyahCard({
+    super.key,
+    required this.ayah,
+    required this.surahNameEnglish,
+    required this.arabicFontSize,
+    required this.isBookmarked,
+    required this.isPlaying,
+    required this.onPlay,
+    required this.onBookmark,
+    required this.onTafsir,
+    this.lineHeight = 1.9,
+    this.showTranslation = true,
+    this.showVerseNumber = true,
+    this.onAddNote,
+    this.onAddToCollection,
+  });
+
+  String get _shareText => '${ayah.arabicText}\n\n${ayah.translationText}\n\n— $surahNameEnglish : ${ayah.numberInSurah}';
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isPlaying ? theme.colorScheme.primaryContainer.withValues(alpha: 0.35) : theme.colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(20),
+        border: isPlaying ? Border.all(color: AppColors.accentGold, width: 1.5) : null,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (showVerseNumber)
+                CircleAvatar(
+                  radius: 14,
+                  backgroundColor: theme.colorScheme.primaryContainer,
+                  child: Text(
+                    '${ayah.numberInSurah}',
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(fontSize: 12, color: theme.colorScheme.onPrimaryContainer, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              const Spacer(),
+              IconButton(
+                tooltip: 'Play',
+                onPressed: onPlay,
+                icon: Icon(isPlaying ? Icons.pause_circle_filled : Icons.play_circle_outline),
+              ),
+              IconButton(
+                tooltip: 'Bookmark',
+                onPressed: onBookmark,
+                icon: Icon(isBookmarked ? Icons.bookmark : Icons.bookmark_border),
+              ),
+              IconButton(
+                tooltip: 'Copy',
+                onPressed: () => Clipboard.setData(ClipboardData(text: _shareText)),
+                icon: const Icon(Icons.copy_outlined),
+              ),
+              IconButton(
+                tooltip: 'Share',
+                onPressed: () => Share.share(_shareText),
+                icon: const Icon(Icons.share_outlined),
+              ),
+              IconButton(
+                tooltip: 'Tafsir',
+                onPressed: onTafsir,
+                icon: const Icon(Icons.menu_book_outlined),
+              ),
+              if (onAddNote != null || onAddToCollection != null)
+                PopupMenuButton<VoidCallback>(
+                  tooltip: 'More',
+                  icon: const Icon(Icons.more_vert),
+                  onSelected: (action) => action(),
+                  itemBuilder: (context) => [
+                    if (onAddNote != null)
+                      PopupMenuItem(
+                        value: onAddNote,
+                        child: const Row(
+                          children: [
+                            Icon(Icons.note_add_outlined, size: 20),
+                            SizedBox(width: 12),
+                            Text('Add Note'),
+                          ],
+                        ),
+                      ),
+                    if (onAddToCollection != null)
+                      PopupMenuItem(
+                        value: onAddToCollection,
+                        child: const Row(
+                          children: [
+                            Icon(Icons.folder_open_outlined, size: 20),
+                            SizedBox(width: 12),
+                            Text('Add to Collection'),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            ayah.arabicText,
+            textAlign: TextAlign.right,
+            textDirection: TextDirection.rtl,
+            style: AppTextStyles.arabicAyah(fontSize: arabicFontSize, height: lineHeight),
+          ),
+          if (showTranslation) ...[
+            const SizedBox(height: 12),
+            Text(ayah.translationText, style: theme.textTheme.bodyMedium),
+          ],
+        ],
+      ),
+    );
+  }
+}

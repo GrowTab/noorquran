@@ -1,0 +1,38 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/downloads_di.dart';
+import '../../domain/entities/download_status.dart';
+
+class DownloadsNotifier extends Notifier<DownloadStatus> {
+  @override
+  DownloadStatus build() => ref.watch(downloadsRepositoryProvider).getStatus();
+
+  Future<void> startDownload(String translationEdition) async {
+    state = state.copyWith(isDownloading: true, completedSurahs: 0);
+
+    final result = await ref.read(downloadEntireQuranProvider).call(
+          translationEdition: translationEdition,
+          onProgress: (completed, total) {
+            state = state.copyWith(isDownloading: true, completedSurahs: completed, totalSurahs: total);
+          },
+        );
+
+    result.fold(
+      (failure) => state = state.copyWith(isDownloading: false),
+      (_) => state = DownloadStatus(
+        isComplete: true,
+        completedSurahs: 114,
+        totalSurahs: 114,
+        downloadedTranslationEdition: translationEdition,
+        completedAt: DateTime.now(),
+      ),
+    );
+  }
+
+  Future<void> clearDownloads() async {
+    await ref.read(clearDownloadsProvider).call();
+    state = const DownloadStatus();
+  }
+}
+
+final downloadsNotifierProvider = NotifierProvider<DownloadsNotifier, DownloadStatus>(DownloadsNotifier.new);
