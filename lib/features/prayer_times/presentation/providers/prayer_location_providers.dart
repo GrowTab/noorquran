@@ -13,8 +13,23 @@ class PrayerLocationNotifier extends AsyncNotifier<PrayerLocation> {
   @override
   Future<PrayerLocation> build() async {
     final saved = ref.watch(getPrayerLocationProvider).call();
-    if (saved != null) return saved;
+    if (saved != null) {
+      if (saved.city == null || saved.city!.isEmpty) return _backfillCityCountry(saved);
+      return saved;
+    }
     return _resolveFromGps();
+  }
+
+  /// Older saved locations were persisted before reverse geocoding was
+  /// added, so they only carry coordinates. Fill in city/country once and
+  /// re-save, falling back to the coordinates unchanged if geocoding fails.
+  Future<PrayerLocation> _backfillCityCountry(PrayerLocation saved) async {
+    final service = ref.watch(prayerLocationServiceProvider);
+    final placemark = await service.reverseGeocode(saved.latitude, saved.longitude);
+    if (placemark == null || (placemark.$1 == null && placemark.$2 == null)) return saved;
+    final updated = saved.copyWith(city: placemark.$1, country: placemark.$2);
+    await ref.read(savePrayerLocationProvider).call(updated);
+    return updated;
   }
 
   Future<PrayerLocation> _resolveFromGps() async {

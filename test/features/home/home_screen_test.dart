@@ -6,6 +6,7 @@ import 'package:noor_quran/features/home/domain/entities/last_read.dart';
 import 'package:noor_quran/features/home/domain/entities/surah_summary.dart';
 import 'package:noor_quran/features/home/presentation/providers/home_providers.dart';
 import 'package:noor_quran/features/home/presentation/screens/home_screen.dart';
+import 'package:noor_quran/features/prayer_times/presentation/providers/prayer_times_providers.dart';
 
 class _FakeLastReadNotifier extends LastReadNotifier {
   @override
@@ -40,6 +41,7 @@ void main() {
           dailyVerseProvider.overrideWith((ref) async => _tVerse),
           lastReadNotifierProvider.overrideWith(_FakeLastReadNotifier.new),
           recentlyPlayedProvider.overrideWith((ref) async => []),
+          clockTickProvider.overrideWith((ref) => const Stream.empty()),
         ],
         child: const MaterialApp(home: HomeScreen()),
       ),
@@ -49,10 +51,13 @@ void main() {
 
     expect(find.text('Start Reading'), findsOneWidget);
     expect(find.textContaining('In the name of Allah'), findsOneWidget);
-    // ignore: avoid_print
-    print(tester.takeException());
-    // ignore: avoid_print
-    print(tester.widgetList<Text>(find.byType(Text)).map((t) => t.data).toList());
+
+    await tester.dragUntilVisible(
+      find.text('Quick Actions'),
+      find.byType(ListView).first,
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Quick Actions'), findsOneWidget);
 
     await tester.dragUntilVisible(
