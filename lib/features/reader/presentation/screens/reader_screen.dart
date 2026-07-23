@@ -13,6 +13,7 @@ import '../../../bookmark/presentation/providers/bookmark_providers.dart';
 import '../../../collections/domain/entities/collection.dart';
 import '../../../collections/presentation/widgets/collection_picker_sheet.dart';
 import '../../../notes/presentation/screens/note_editor_sheet.dart';
+import '../../../reading_progress/presentation/providers/reading_progress_providers.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../../sharing/presentation/screens/verse_share_screen.dart';
 import '../providers/reader_providers.dart';
@@ -51,6 +52,16 @@ class ReaderScreen extends ConsumerWidget {
             onPressed: () => ref.read(readerFontSizeProvider.notifier).state =
                 (fontSize + 2).clamp(16, 40),
             icon: const Icon(Icons.text_increase),
+          ),
+          IconButton(
+            tooltip: 'Mark Surah as read',
+            onPressed: detail.maybeWhen(
+              data: (d) => () => ref
+                  .read(readingProgressNotifierProvider.notifier)
+                  .logAyahsRead(d.ayahs.map((a) => a.globalNumber).toList()),
+              orElse: () => null,
+            ),
+            icon: const Icon(Icons.check_circle_outline),
           ),
         ],
       ),

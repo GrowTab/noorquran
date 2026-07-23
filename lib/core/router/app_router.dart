@@ -15,6 +15,27 @@ import '../../features/notes/presentation/screens/notes_screen.dart';
 import '../../features/collections/presentation/screens/collections_screen.dart';
 import '../../features/collections/presentation/screens/collection_detail_screen.dart';
 import '../../features/downloads/presentation/screens/downloads_screen.dart';
+import '../../features/reading_progress/presentation/screens/reading_progress_screen.dart';
+import '../../features/hifz/presentation/screens/hifz_dashboard_screen.dart';
+import '../../features/hifz/presentation/screens/hifz_plan_route.dart';
+import '../../features/islamic_tools/domain/entities/azkar_item.dart';
+import '../../features/islamic_tools/presentation/screens/azkar_list_screen.dart';
+import '../../features/islamic_tools/presentation/screens/divine_names_screen.dart';
+import '../../features/islamic_tools/presentation/screens/islamic_tools_hub_screen.dart';
+import '../../features/islamic_tools/presentation/screens/tasbih_counter_screen.dart';
+import '../../features/achievements/presentation/screens/achievements_screen.dart';
+import '../../features/topics/presentation/screens/topic_detail_screen.dart';
+import '../../features/topics/presentation/screens/topics_list_screen.dart';
+import '../../features/prayer_times/presentation/screens/prayer_times_screen.dart';
+import '../../features/prayer_times/presentation/screens/prayer_settings_screen.dart';
+import '../../features/prayer_times/presentation/screens/monthly_calendar_screen.dart';
+import '../../features/prayer_times/presentation/screens/location_picker_screen.dart';
+import '../../features/qibla/presentation/screens/qibla_screen.dart';
+import '../../features/quran_index/domain/entities/index_entry.dart';
+import '../../features/quran_index/presentation/screens/quran_index_categories_screen.dart';
+import '../../features/quran_index/presentation/screens/quran_index_entries_screen.dart';
+import '../../features/root_words/presentation/screens/root_word_detail_screen.dart';
+import '../../features/root_words/presentation/screens/root_words_list_screen.dart';
 
 part 'app_routes.dart';
 
@@ -69,6 +90,105 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.downloads,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const DownloadsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.readingProgress,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const ReadingProgressScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.hifz,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const HifzDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.hifzPlanPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => HifzPlanRoute(planId: state.pathParameters['planId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.islamicTools,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const IslamicToolsHubScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.divineNames,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const DivineNamesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.tasbih,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const TasbihCounterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.azkarPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => AzkarListScreen(
+          category: AzkarCategory.values.byName(state.pathParameters['category']!),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.achievements,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AchievementsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.topics,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const TopicsListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.topicDetailPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => TopicDetailScreen(topicId: state.pathParameters['topicId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.prayerTimes,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const PrayerTimesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.prayerSettings,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const PrayerSettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.prayerCalendar,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const MonthlyCalendarScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.prayerLocation,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const LocationPickerScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.qibla,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const QiblaScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.quranIndex,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const QuranIndexCategoriesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.quranIndexCategoryPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => QuranIndexEntriesScreen(
+          category: QuranIndexCategory.values.byName(state.pathParameters['category']!),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.rootWords,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const RootWordsListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.rootWordDetailPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => RootWordDetailScreen(rootId: state.pathParameters['rootId']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),

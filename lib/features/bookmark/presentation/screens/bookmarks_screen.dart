@@ -44,6 +44,35 @@ class BookmarksScreen extends ConsumerWidget {
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => context.pushReadingProgress(),
+                  icon: const Icon(Icons.local_fire_department_outlined),
+                  label: const Text('Progress'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => context.pushHifz(),
+                  icon: const Icon(Icons.school_outlined),
+                  label: const Text('Hifz'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => context.pushAchievements(),
+              icon: const Icon(Icons.emoji_events_outlined),
+              label: const Text('Achievements'),
+            ),
+          ),
           const SizedBox(height: 16),
           lastRead.when(
             data: (value) => value == null

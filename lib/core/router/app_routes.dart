@@ -25,6 +25,37 @@ class AppRoutes {
   static String collectionDetail(String collectionId) => '/collections/$collectionId';
 
   static const String downloads = '/downloads';
+  static const String readingProgress = '/reading-progress';
+
+  static const String hifz = '/hifz';
+  static const String hifzPlanPattern = '/hifz/:planId';
+  static String hifzPlan(String planId) => '/hifz/$planId';
+
+  static const String islamicTools = '/islamic-tools';
+  static const String divineNames = '/islamic-tools/names';
+  static const String tasbih = '/islamic-tools/tasbih';
+  static const String azkarPattern = '/islamic-tools/azkar/:category';
+  static String azkar(String category) => '/islamic-tools/azkar/$category';
+
+  static const String achievements = '/achievements';
+
+  static const String topics = '/topics';
+  static const String topicDetailPattern = '/topics/:topicId';
+  static String topicDetail(String topicId) => '/topics/$topicId';
+
+  static const String prayerTimes = '/prayer-times';
+  static const String prayerSettings = '/prayer-times/settings';
+  static const String prayerCalendar = '/prayer-times/calendar';
+  static const String prayerLocation = '/prayer-times/location';
+  static const String qibla = '/qibla';
+
+  static const String quranIndex = '/quran-index';
+  static const String quranIndexCategoryPattern = '/quran-index/:category';
+  static String quranIndexCategory(String category) => '/quran-index/$category';
+
+  static const String rootWords = '/root-words';
+  static const String rootWordDetailPattern = '/root-words/:rootId';
+  static String rootWordDetail(String rootId) => '/root-words/$rootId';
 }
 
 extension AppRoutesNavigation on BuildContext {
@@ -48,4 +79,61 @@ extension AppRoutesNavigation on BuildContext {
 
   /// Opens the Downloads screen.
   void pushDownloads() => GoRouter.of(this).push(AppRoutes.downloads);
+
+  /// Opens the Reading Progress dashboard.
+  void pushReadingProgress() => GoRouter.of(this).push(AppRoutes.readingProgress);
+
+  /// Opens the Hifz (memorization) dashboard.
+  void pushHifz() => GoRouter.of(this).push(AppRoutes.hifz);
+
+  /// Opens recall practice for a single Memorization Plan.
+  void pushHifzPlan(String planId) => GoRouter.of(this).push(AppRoutes.hifzPlan(planId));
+
+  /// Opens the Islamic Tools hub.
+  void pushIslamicTools() => GoRouter.of(this).push(AppRoutes.islamicTools);
+
+  /// Opens the 99 Names of Allah screen.
+  void pushDivineNames() => GoRouter.of(this).push(AppRoutes.divineNames);
+
+  /// Opens the Tasbih Counter screen.
+  void pushTasbih() => GoRouter.of(this).push(AppRoutes.tasbih);
+
+  /// Opens an Azkar list ("morning", "evening", or "dailyDua").
+  void pushAzkar(String category) => GoRouter.of(this).push(AppRoutes.azkar(category));
+
+  /// Opens the Achievements screen.
+  void pushAchievements() => GoRouter.of(this).push(AppRoutes.achievements);
+
+  /// Opens the Topic Explorer.
+  void pushTopics() => GoRouter.of(this).push(AppRoutes.topics);
+
+  /// Opens a single Topic's detail screen.
+  void pushTopic(String topicId) => GoRouter.of(this).push(AppRoutes.topicDetail(topicId));
+
+  /// Opens the Prayer Times screen.
+  void pushPrayerTimes() => GoRouter.of(this).push(AppRoutes.prayerTimes);
+
+  /// Opens Prayer Times settings (calculation method, madhab, notifications).
+  void pushPrayerSettings() => GoRouter.of(this).push(AppRoutes.prayerSettings);
+
+  /// Opens the monthly prayer calendar (with PDF export/share).
+  void pushPrayerCalendar() => GoRouter.of(this).push(AppRoutes.prayerCalendar);
+
+  /// Opens the manual location picker for Prayer Times.
+  void pushPrayerLocation() => GoRouter.of(this).push(AppRoutes.prayerLocation);
+
+  /// Opens the Qibla compass screen.
+  void pushQibla() => GoRouter.of(this).push(AppRoutes.qibla);
+
+  /// Opens the Quran Index category hub.
+  void pushQuranIndex() => GoRouter.of(this).push(AppRoutes.quranIndex);
+
+  /// Opens one Quran Index category (e.g. "prophets", "places").
+  void pushQuranIndexCategory(String category) => GoRouter.of(this).push(AppRoutes.quranIndexCategory(category));
+
+  /// Opens the Root Word Explorer.
+  void pushRootWords() => GoRouter.of(this).push(AppRoutes.rootWords);
+
+  /// Opens a single root word's detail screen.
+  void pushRootWord(String rootId) => GoRouter.of(this).push(AppRoutes.rootWordDetail(rootId));
 }

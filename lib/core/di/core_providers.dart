@@ -64,3 +64,35 @@ final collectionsBoxProvider = Provider<Box>((ref) {
 final downloadsBoxProvider = Provider<Box>((ref) {
   throw UnimplementedError('downloadsBoxProvider must be overridden in main()');
 });
+
+final readingProgressBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('readingProgressBoxProvider must be overridden in main()');
+});
+
+final hifzBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('hifzBoxProvider must be overridden in main()');
+});
+
+final islamicToolsBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('islamicToolsBoxProvider must be overridden in main()');
+});
+
+final prayerTimesCacheBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('prayerTimesCacheBoxProvider must be overridden in main()');
+});
+
+final prayerMonthlyCacheBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('prayerMonthlyCacheBoxProvider must be overridden in main()');
+});
+
+final prayerSettingsBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('prayerSettingsBoxProvider must be overridden in main()');
+});
+
+final prayerLocationBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('prayerLocationBoxProvider must be overridden in main()');
+});
+
+final achievementsBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('achievementsBoxProvider must be overridden in main()');
+});

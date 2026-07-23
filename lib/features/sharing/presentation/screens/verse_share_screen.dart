@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/utils/widget_image_capture.dart';
+import '../../../achievements/presentation/providers/achievements_providers.dart';
 import '../../domain/entities/share_card_options.dart';
 import '../providers/share_providers.dart';
 import '../widgets/verse_share_card.dart';
@@ -49,6 +50,7 @@ class _VerseShareScreenState extends ConsumerState<VerseShareScreen> {
     try {
       final file = await _renderToFile();
       await Share.shareXFiles([XFile(file.path)]);
+      await ref.read(markVerseSharedActionProvider).call();
     } finally {
       if (mounted) setState(() => _isExporting = false);
     }

@@ -13,4 +13,12 @@ class HiveBoxes {
   static const String favoriteSurahs = 'favorite_surahs_box';
   static const String notes = 'notes_box';
   static const String collections = 'collections_box';
+  static const String readingProgress = 'reading_progress_box';
+  static const String hifz = 'hifz_box';
+  static const String islamicTools = 'islamic_tools_box';
+  static const String prayerTimesCache = 'prayer_times_cache_box';
+  static const String prayerMonthlyCache = 'prayer_monthly_cache_box';
+  static const String prayerSettings = 'prayer_settings_box';
+  static const String prayerLocation = 'prayer_location_box';
+  static const String achievements = 'achievements_box';
 }

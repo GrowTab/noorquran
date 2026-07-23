@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:timezone/data/latest.dart' as tz;
 
 import 'core/database/hive_boxes.dart';
 import 'core/di/core_providers.dart';
@@ -20,6 +21,8 @@ Future<void> main() async {
     androidNotificationOngoing: true,
   );
 
+  tz.initializeTimeZones();
+
   await Hive.initFlutter();
   final settingsBox = await Hive.openBox(HiveBoxes.settings);
   final lastReadBox = await Hive.openBox(HiveBoxes.lastRead);
@@ -30,6 +33,14 @@ Future<void> main() async {
   final notesBox = await Hive.openBox(HiveBoxes.notes);
   final collectionsBox = await Hive.openBox(HiveBoxes.collections);
   final downloadsBox = await Hive.openBox(HiveBoxes.downloadedSurahs);
+  final readingProgressBox = await Hive.openBox(HiveBoxes.readingProgress);
+  final hifzBox = await Hive.openBox(HiveBoxes.hifz);
+  final islamicToolsBox = await Hive.openBox(HiveBoxes.islamicTools);
+  final achievementsBox = await Hive.openBox(HiveBoxes.achievements);
+  final prayerTimesCacheBox = await Hive.openBox(HiveBoxes.prayerTimesCache);
+  final prayerMonthlyCacheBox = await Hive.openBox(HiveBoxes.prayerMonthlyCache);
+  final prayerSettingsBox = await Hive.openBox(HiveBoxes.prayerSettings);
+  final prayerLocationBox = await Hive.openBox(HiveBoxes.prayerLocation);
   final httpCacheStore = HiveCacheStore(null, hiveBoxName: HiveBoxes.httpCache);
 
   runApp(
@@ -44,6 +55,14 @@ Future<void> main() async {
         notesBoxProvider.overrideWithValue(notesBox),
         collectionsBoxProvider.overrideWithValue(collectionsBox),
         downloadsBoxProvider.overrideWithValue(downloadsBox),
+        readingProgressBoxProvider.overrideWithValue(readingProgressBox),
+        hifzBoxProvider.overrideWithValue(hifzBox),
+        islamicToolsBoxProvider.overrideWithValue(islamicToolsBox),
+        achievementsBoxProvider.overrideWithValue(achievementsBox),
+        prayerTimesCacheBoxProvider.overrideWithValue(prayerTimesCacheBox),
+        prayerMonthlyCacheBoxProvider.overrideWithValue(prayerMonthlyCacheBox),
+        prayerSettingsBoxProvider.overrideWithValue(prayerSettingsBox),
+        prayerLocationBoxProvider.overrideWithValue(prayerLocationBox),
         httpCacheStoreProvider.overrideWithValue(httpCacheStore),
       ],
       child: const NoorQuranApp(),
