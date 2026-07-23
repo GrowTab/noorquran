@@ -30,11 +30,11 @@ const List<_ModuleInfo> _kModules = [
     color: Color(0xFF0F6E5C),
     isAvailable: true,
   ),
-  _ModuleInfo(type: LearnQuranModuleType.letterShapes, title: 'Letter Shapes', icon: Icons.text_fields_rounded, color: Color(0xFF6D5DD3)),
-  _ModuleInfo(type: LearnQuranModuleType.harakat, title: 'Harakat', icon: Icons.stacked_line_chart_rounded, color: Color(0xFFC9A24B)),
-  _ModuleInfo(type: LearnQuranModuleType.joiningLetters, title: 'Joining Letters', icon: Icons.link_rounded, color: Color(0xFF2E86AB)),
-  _ModuleInfo(type: LearnQuranModuleType.tajweed, title: 'Tajweed', icon: Icons.graphic_eq_rounded, color: Color(0xFFE07A5F)),
-  _ModuleInfo(type: LearnQuranModuleType.pronunciation, title: 'Pronunciation', icon: Icons.record_voice_over_rounded, color: Color(0xFF3D9683)),
+  _ModuleInfo(type: LearnQuranModuleType.letterShapes, title: 'Letter Shapes', icon: Icons.text_fields_rounded, color: Color(0xFF6D5DD3), isAvailable: true),
+  _ModuleInfo(type: LearnQuranModuleType.harakat, title: 'Harakat', icon: Icons.stacked_line_chart_rounded, color: Color(0xFFC9A24B), isAvailable: true),
+  _ModuleInfo(type: LearnQuranModuleType.joiningLetters, title: 'Joining Letters', icon: Icons.link_rounded, color: Color(0xFF2E86AB), isAvailable: true),
+  _ModuleInfo(type: LearnQuranModuleType.tajweed, title: 'Tajweed', icon: Icons.graphic_eq_rounded, color: Color(0xFFE07A5F), isAvailable: true),
+  _ModuleInfo(type: LearnQuranModuleType.pronunciation, title: 'Pronunciation', icon: Icons.record_voice_over_rounded, color: Color(0xFF3D9683), isAvailable: true),
   _ModuleInfo(type: LearnQuranModuleType.interactiveReading, title: 'Interactive Reading', icon: Icons.menu_book_rounded, color: Color(0xFF9C6644)),
   _ModuleInfo(type: LearnQuranModuleType.surahs, title: 'Short Surahs', icon: Icons.auto_stories_rounded, color: Color(0xFF457B9D)),
   _ModuleInfo(type: LearnQuranModuleType.practice, title: 'Practice Mode', icon: Icons.mic_rounded, color: Color(0xFFB5838D)),
@@ -42,10 +42,32 @@ const List<_ModuleInfo> _kModules = [
   _ModuleInfo(type: LearnQuranModuleType.quiz, title: 'Quiz', icon: Icons.quiz_rounded, color: Color(0xFFBC6C25)),
 ];
 
+void _openModule(BuildContext context, LearnQuranModuleType type) {
+  switch (type) {
+    case LearnQuranModuleType.alphabet:
+      context.pushLearnQuranAlphabet();
+    case LearnQuranModuleType.letterShapes:
+      context.pushLearnQuranLetterShapes();
+    case LearnQuranModuleType.harakat:
+      context.pushLearnQuranHarakat();
+    case LearnQuranModuleType.joiningLetters:
+      context.pushLearnQuranJoiningLetters();
+    case LearnQuranModuleType.tajweed:
+      context.pushLearnQuranTajweed();
+    case LearnQuranModuleType.pronunciation:
+      context.pushLearnQuranPronunciation();
+    case LearnQuranModuleType.interactiveReading:
+    case LearnQuranModuleType.surahs:
+    case LearnQuranModuleType.practice:
+    case LearnQuranModuleType.dailyLessons:
+    case LearnQuranModuleType.quiz:
+      break;
+  }
+}
+
 /// Dashboard for the Learn Quran feature: learner stats header plus the
-/// 11-module map. Only Alphabet has a working screen today; every other
-/// module renders as a "Coming soon" locked card so the full roadmap is
-/// visible from day one.
+/// 11-module map. Implemented modules open their lesson screens; future
+/// modules remain visible as locked roadmap items.
 class LearnQuranHomeScreen extends ConsumerWidget {
   const LearnQuranHomeScreen({super.key});
 
@@ -86,7 +108,7 @@ class LearnQuranHomeScreen extends ConsumerWidget {
                 return _ModuleCard(
                   module: module,
                   completedCount: completedCount,
-                  onTap: module.isAvailable ? () => context.pushLearnQuranAlphabet() : null,
+                  onTap: module.isAvailable ? () => _openModule(context, module.type) : null,
                 ).animate().fadeIn(duration: 300.ms, delay: (40 * index).ms).scale(
                       begin: const Offset(0.92, 0.92),
                       end: const Offset(1, 1),

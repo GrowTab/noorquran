@@ -39,6 +39,13 @@ import '../../features/root_words/presentation/screens/root_words_list_screen.da
 import '../../features/learn_quran/presentation/screens/learn_quran_home_screen.dart';
 import '../../features/learn_quran/presentation/screens/alphabet_list_screen.dart';
 import '../../features/learn_quran/presentation/screens/alphabet_lesson_screen.dart';
+import '../../features/learn_quran/presentation/screens/letter_shapes_screen.dart';
+import '../../features/learn_quran/presentation/screens/harakat_list_screen.dart';
+import '../../features/learn_quran/presentation/screens/harakat_lesson_screen.dart';
+import '../../features/learn_quran/presentation/screens/joining_letters_screen.dart';
+import '../../features/learn_quran/presentation/screens/tajweed_list_screen.dart';
+import '../../features/learn_quran/presentation/screens/tajweed_rule_detail_screen.dart';
+import '../../features/learn_quran/presentation/screens/pronunciation_practice_screen.dart';
 
 part 'app_routes.dart';
 
@@ -207,6 +214,41 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.learnQuranAlphabetLessonPattern,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => AlphabetLessonScreen(letterId: state.pathParameters['letterId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranLetterShapes,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const LetterShapesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranHarakat,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const HarakatListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranHarakatLessonPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => HarakatLessonScreen(harakatId: state.pathParameters['harakatId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranJoiningLetters,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const JoiningLettersScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranTajweed,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const TajweedListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranTajweedDetailPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => TajweedRuleDetailScreen(ruleId: state.pathParameters['ruleId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.learnQuranPronunciation,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const PronunciationPracticeScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),

@@ -61,6 +61,15 @@ class AppRoutes {
   static const String learnQuranAlphabet = '/learn-quran/alphabet';
   static const String learnQuranAlphabetLessonPattern = '/learn-quran/alphabet/:letterId';
   static String learnQuranAlphabetLesson(String letterId) => '/learn-quran/alphabet/$letterId';
+  static const String learnQuranLetterShapes = '/learn-quran/letter-shapes';
+  static const String learnQuranHarakat = '/learn-quran/harakat';
+  static const String learnQuranHarakatLessonPattern = '/learn-quran/harakat/:harakatId';
+  static String learnQuranHarakatLesson(String harakatId) => '/learn-quran/harakat/$harakatId';
+  static const String learnQuranJoiningLetters = '/learn-quran/joining-letters';
+  static const String learnQuranTajweed = '/learn-quran/tajweed';
+  static const String learnQuranTajweedDetailPattern = '/learn-quran/tajweed/:ruleId';
+  static String learnQuranTajweedDetail(String ruleId) => '/learn-quran/tajweed/$ruleId';
+  static const String learnQuranPronunciation = '/learn-quran/pronunciation';
 }
 
 extension AppRoutesNavigation on BuildContext {
@@ -151,4 +160,27 @@ extension AppRoutesNavigation on BuildContext {
   /// Opens a single letter's Alphabet lesson.
   void pushLearnQuranAlphabetLesson(String letterId) =>
       GoRouter.of(this).push(AppRoutes.learnQuranAlphabetLesson(letterId));
+
+    /// Opens the positional letter-shapes lesson.
+    void pushLearnQuranLetterShapes() => GoRouter.of(this).push(AppRoutes.learnQuranLetterShapes);
+
+    /// Opens the Harakat lesson grid.
+    void pushLearnQuranHarakat() => GoRouter.of(this).push(AppRoutes.learnQuranHarakat);
+
+    /// Opens a single Harakat lesson.
+    void pushLearnQuranHarakatLesson(String harakatId) =>
+      GoRouter.of(this).push(AppRoutes.learnQuranHarakatLesson(harakatId));
+
+    /// Opens the joining-letters lesson.
+    void pushLearnQuranJoiningLetters() => GoRouter.of(this).push(AppRoutes.learnQuranJoiningLetters);
+
+    /// Opens the Tajweed rule list.
+    void pushLearnQuranTajweed() => GoRouter.of(this).push(AppRoutes.learnQuranTajweed);
+
+    /// Opens a single Tajweed rule.
+    void pushLearnQuranTajweedDetail(String ruleId) =>
+      GoRouter.of(this).push(AppRoutes.learnQuranTajweedDetail(ruleId));
+
+    /// Opens pronunciation practice.
+    void pushLearnQuranPronunciation() => GoRouter.of(this).push(AppRoutes.learnQuranPronunciation);
 }
