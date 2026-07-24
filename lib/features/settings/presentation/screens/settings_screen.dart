@@ -12,9 +12,6 @@ import '../../domain/entities/app_theme_mode.dart';
 import '../providers/settings_providers.dart';
 import '../widgets/profile_avatar_picker.dart';
 
-/// The Settings tab: theme, Arabic font/size/line-height, translation
-/// edition, audio reciter, and reading toggles — all persisted via
-/// [settingsNotifierProvider].
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 

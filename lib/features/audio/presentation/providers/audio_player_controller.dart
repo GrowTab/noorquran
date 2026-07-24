@@ -28,13 +28,8 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
   StreamSubscription<GoggleCastMediaStatus?>? _castMediaStatusSub;
   StreamSubscription<Duration>? _castPositionSub;
 
-  /// Whether the active queue is a full-surah playback session (started via
-  /// [playSurah]) as opposed to a one-off single-ayah play (e.g. Verse of the
-  /// Day) — gates both last-read persistence and surah-to-surah auto-advance.
   bool _isSurahSession = false;
 
-  /// Ayah page numbers by global Ayah number for the surah currently loaded
-  /// via [playSurah], so last-read position can carry a real page number.
   Map<int, int> _pageByGlobalAyah = const {};
 
   @override
@@ -143,12 +138,6 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
     await _player.processingStateStream.firstWhere((s) => s == ProcessingState.completed);
   }
 
-  /// Fetches [surahNumber]'s full text, builds its Ayah-by-Ayah audio queue
-  /// with the user's selected reciter, and plays it starting at
-  /// [startAyahNumber]. While this queue plays, the current Ayah is saved as
-  /// the user's last-read position (so the Home "Continue Reading" card
-  /// resumes here next session), and finishing the surah automatically
-  /// starts the next one.
   Future<void> playSurah(int surahNumber, {int startAyahNumber = 1}) async {
     final detail = await ref.read(surahDetailProvider(surahNumber).future);
     final reciter = ref.read(selectedReciterProvider);

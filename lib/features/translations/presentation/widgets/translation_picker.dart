@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/translation_edition.dart';
 
-/// Dropdown for choosing the active translation edition, grouped by
-/// language (English/Urdu/Arabic) per the spec.
 class TranslationPicker extends StatelessWidget {
   final String selectedIdentifier;
   final ValueChanged<String> onChanged;

@@ -10,8 +10,6 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../providers/topic_providers.dart';
 
-/// Browsable list of Islamic Topics (Patience, Prayer, Mercy, ...), each
-/// linking to a curated set of verses.
 class TopicsListScreen extends ConsumerWidget {
   const TopicsListScreen({super.key});
 

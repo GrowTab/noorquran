@@ -8,9 +8,6 @@ import '../models/prayer_location_model.dart';
 import '../models/prayer_settings_model.dart';
 import '../models/prayer_timings_model.dart';
 
-/// Hive-backed cache for today's timings, the current month's calendar,
-/// and the user's Prayer Times settings/location — mirrors the Settings
-/// feature's single-box-per-concern pattern.
 abstract class PrayerTimesLocalDataSource {
   PrayerTimingsModel? getCachedTimings(String dateKey);
   Future<void> cacheTimings(String dateKey, PrayerTimingsModel timings);
@@ -97,7 +94,6 @@ class PrayerTimesLocalDataSourceImpl implements PrayerTimesLocalDataSource {
   }
 }
 
-// Defaults kept local to avoid importing domain enums' defaults twice.
 const _defaultMethod = CalculationMethod.mwl;
 const _defaultMadhab = Madhab.shafi;
 const _defaultNotifications = <PrayerName, PrayerNotificationSetting>{

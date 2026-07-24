@@ -9,11 +9,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../providers/settings_providers.dart';
 
-/// Opens the pick-photo flow (gallery/camera/remove), gates any newly picked
-/// photo behind an explicit content-guideline confirmation (this app has no
-/// backend/moderation service, so there is no automated content check), then
-/// copies the chosen image into local app storage and saves its path via
-/// [settingsNotifierProvider] so every screen reflects it immediately.
 Future<void> showProfilePicturePicker(BuildContext context, WidgetRef ref) async {
   final hasPhoto = ref.read(settingsNotifierProvider).profileImagePath != null;
 
@@ -94,8 +89,6 @@ Future<String> _copyToAppStorage(XFile picked) async {
   final extension = picked.name.contains('.') ? picked.name.split('.').last : 'jpg';
   final destination = '${dir.path}/profile_picture.$extension';
 
-  // Clear any previous profile image file under a different extension so
-  // stale files don't accumulate.
   for (final ext in ['jpg', 'jpeg', 'png', 'heic']) {
     final f = File('${dir.path}/profile_picture.$ext');
     if (await f.exists() && f.path != destination) await f.delete();
@@ -107,8 +100,6 @@ Future<String> _copyToAppStorage(XFile picked) async {
   return destination;
 }
 
-/// Circular avatar showing the user's local profile photo, or a fallback
-/// icon when none is set.
 class ProfileAvatar extends StatelessWidget {
   final String? imagePath;
   final double size;

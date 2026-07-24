@@ -63,8 +63,6 @@ class HadithCollectionsCard extends ConsumerWidget {
   }
 }
 
-/// Favorites / Ramadan / Hifz — the closest real-data match to a
-/// Daily/Ramadan/Hifz grid, since this app has no "Daily" collection.
 class CollectionsGrid extends ConsumerWidget {
   const CollectionsGrid({super.key});
 

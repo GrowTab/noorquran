@@ -24,10 +24,6 @@ import '../providers/tafsir_providers.dart';
 import '../widgets/tafsir_source_dropdown.dart';
 import '../widgets/word_by_word_view.dart';
 
-/// Deep-dive Tafsir & study screen for a single Ayah: Arabic text,
-/// translation, word-by-word, audio, the selected Tafsir's commentary, and
-/// the full complement of reading-support actions (navigation, bookmark,
-/// share, copy, notes, font size, reader-mode dark toggle).
 class TafsirScreen extends ConsumerWidget {
   final int surahNumber;
   final int ayahNumberInSurah;
@@ -115,7 +111,6 @@ class TafsirScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
 
-                // Quoted ayah card with gold accent border.
                 Container(
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surface,
@@ -151,7 +146,6 @@ class TafsirScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.sm),
 
-                // Action bar.
                 PremiumCard(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,

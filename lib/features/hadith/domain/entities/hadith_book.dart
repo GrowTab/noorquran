@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// One "book"/section within a [HadithCollection] (the CDN edition's
-/// `metadata.sections` grouping), e.g. "Book of Revelation".
 class HadithBook extends Equatable {
   final String collectionId;
   final int bookNumber;

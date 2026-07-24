@@ -9,16 +9,10 @@ import '../../domain/entities/reflection_duration.dart';
 import '../../domain/entities/tts_narrator.dart';
 import '../providers/listening_settings_providers.dart';
 
-/// The available on-device voices for [languageCode], fetched fresh each
-/// time the family key (translation language) changes.
 final _narratorVoicesProvider = FutureProvider.family<List<Map<String, String>>, String>((ref, languageCode) {
   return ref.watch(translationSpeechDataSourceProvider).availableVoicesFor(languageCode);
 });
 
-/// Lets the user pick a Listening Mode and tune the pauses/reflection/
-/// translation-language settings that drive it. Every choice here is
-/// persisted immediately via [listeningSettingsProvider] and applied on the
-/// next Ayah played through the Listening Experience.
 class ListeningExperienceSettingsScreen extends ConsumerWidget {
   const ListeningExperienceSettingsScreen({super.key});
 
@@ -125,10 +119,6 @@ class ListeningExperienceSettingsScreen extends ConsumerWidget {
   }
 }
 
-/// Lists the male voices available on this device for [languageCode] (via
-/// [_narratorVoicesProvider] + the [kFemaleVoiceNameHints] heuristic, since
-/// `flutter_tts` doesn't reliably expose a gender field) and lets the user
-/// pick one to persist as [ListeningSettings.preferredNarratorVoiceId].
 class _NarratorVoicePicker extends ConsumerWidget {
   final String languageCode;
   final String? selectedVoiceId;

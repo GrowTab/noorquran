@@ -4,9 +4,6 @@ import '../../../../core/constants/api_constants.dart';
 import '../../../../core/error/exceptions.dart';
 import '../models/surah_detail_model.dart';
 
-/// Fetches a Surah's Arabic text and translation from
-/// `GET /surah/{n}/{edition}` on https://alquran.cloud/api, called once per
-/// edition and merged into a single [SurahDetailModel].
 abstract class ReaderRemoteDataSource {
   Future<SurahDetailModel> getSurahDetail({required int surahNumber, required String translationEdition});
 }

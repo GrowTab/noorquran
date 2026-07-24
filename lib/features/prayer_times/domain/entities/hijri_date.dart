@@ -1,9 +1,8 @@
 import 'package:equatable/equatable.dart';
 
-/// Hijri (Islamic) calendar date, as embedded in AlAdhan's timings response.
 class HijriDate extends Equatable {
   final int day;
-  final int month; // 1-12 (9 = Ramadan)
+  final int month;
   final String monthNameEn;
   final String monthNameAr;
   final int year;

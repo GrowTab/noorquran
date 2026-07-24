@@ -5,9 +5,6 @@ import '../../domain/entities/listening_mode.dart';
 import '../../domain/entities/listening_settings.dart';
 import '../../domain/entities/reflection_duration.dart';
 
-/// Global Premium Listening Experience preferences, persisted to Hive on
-/// every change and restored on app launch — mirrors [SettingsNotifier]'s
-/// pattern for the app's other persisted preferences.
 class ListeningSettingsNotifier extends Notifier<ListeningSettings> {
   @override
   ListeningSettings build() => ref.watch(getListeningSettingsProvider).call();

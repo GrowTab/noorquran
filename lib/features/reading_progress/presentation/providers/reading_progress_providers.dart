@@ -4,8 +4,6 @@ import '../../data/reading_progress_di.dart';
 import '../../domain/entities/reading_progress.dart';
 import '../../domain/reading_stats_calculator.dart';
 
-/// Holds the raw reading-progress log in memory so every screen reacts
-/// instantly to a new log entry without re-reading Hive on every build.
 class ReadingProgressNotifier extends Notifier<ReadingProgress> {
   @override
   ReadingProgress build() => ref.watch(getReadingProgressProvider).call();

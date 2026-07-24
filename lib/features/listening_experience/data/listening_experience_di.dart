@@ -21,8 +21,6 @@ final getListeningSettingsProvider =
 final saveListeningSettingsProvider =
     Provider((ref) => SaveListeningSettings(ref.watch(listeningSettingsRepositoryProvider)));
 
-/// Single shared TTS engine for spoken translations, kept alive for the app
-/// session so voice/language selection doesn't reset between Ayahs.
 final translationSpeechDataSourceProvider = Provider<TranslationSpeechDataSource>((ref) {
   final dataSource = TranslationSpeechDataSource();
   ref.onDispose(dataSource.stop);

@@ -6,7 +6,6 @@ import '../../../../core/router/app_router.dart';
 import '../../domain/entities/lesson_progress.dart';
 import '../providers/tajweed_providers.dart';
 
-/// Module 5: list of the 6 Tajweed rule cards.
 class TajweedListScreen extends ConsumerWidget {
   const TajweedListScreen({super.key});
 

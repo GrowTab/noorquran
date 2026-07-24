@@ -20,8 +20,6 @@ const Map<QuranIndexCategory, IconData> _kCategoryIcons = {
   QuranIndexCategory.events: Icons.event_outlined,
 };
 
-/// Quran Index hub: browse Prophets, People, Places, Nations, Animals,
-/// Mountains, Objects, and Events named or described in the Quran.
 class QuranIndexCategoriesScreen extends ConsumerWidget {
   const QuranIndexCategoriesScreen({super.key});
 

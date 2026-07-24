@@ -73,8 +73,6 @@ void _openModule(BuildContext context, LearnQuranModuleType type) {
   }
 }
 
-/// Dashboard for the Learn Quran feature: learner stats header plus the
-/// 11-module map. Every module now opens a working screen.
 class LearnQuranHomeScreen extends ConsumerWidget {
   const LearnQuranHomeScreen({super.key});
 

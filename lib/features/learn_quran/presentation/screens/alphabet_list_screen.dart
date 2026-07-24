@@ -6,9 +6,6 @@ import '../../../../core/router/app_router.dart';
 import '../../domain/entities/lesson_progress.dart';
 import '../providers/alphabet_providers.dart';
 
-/// Grid of all 28 Arabic alphabet letters. Tapping a tile opens its full
-/// lesson; a small checkmark badge shows if that lesson is already
-/// completed.
 class AlphabetListScreen extends ConsumerWidget {
   const AlphabetListScreen({super.key});
 

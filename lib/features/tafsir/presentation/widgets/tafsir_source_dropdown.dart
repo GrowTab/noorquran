@@ -4,8 +4,6 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/tafsir_source.dart';
 
-/// Lets the user switch between authentic Tafsir collections (Ibn Kathir,
-/// As-Sa'di, Al-Jalalayn, etc. — whichever the API currently exposes).
 class TafsirSourceDropdown extends StatelessWidget {
   final List<TafsirSource> sources;
   final int? selectedId;

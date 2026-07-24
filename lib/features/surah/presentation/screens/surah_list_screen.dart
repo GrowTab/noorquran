@@ -10,9 +10,6 @@ import '../widgets/surah_filter_chips.dart';
 import '../widgets/surah_list_tile.dart';
 import '../widgets/surah_search_bar.dart';
 
-/// The Quran tab: browse all Surahs with instant search, revelation-place
-/// filters, and favorites — every count and row is backed by
-/// [filteredSurahListProvider], never a hardcoded number.
 class SurahListScreen extends ConsumerWidget {
   const SurahListScreen({super.key});
 

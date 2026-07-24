@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/entities/surah.dart';
 
-/// Full-width card for a Surah in the browse list: number badge, Arabic +
-/// English names, revelation type, Ayah count, and a favorite toggle.
 class SurahListTile extends StatelessWidget {
   final Surah surah;
   final VoidCallback onTap;

@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-/// Shared glass/gradient shell used by the premium Prayer Times cards
-/// (countdown, Ramadan, Hijri banner). First gradient/glass widget in the
-/// app — kept generic enough to be reused for any "hero" card.
 class GradientCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;

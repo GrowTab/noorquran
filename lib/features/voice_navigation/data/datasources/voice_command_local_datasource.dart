@@ -2,8 +2,6 @@ import 'package:hive/hive.dart';
 
 import '../models/voice_command_history_model.dart';
 
-/// Persists recent voice command usage in Hive so the overlay can show
-/// "recent" and "most used" commands across app restarts.
 abstract class VoiceCommandLocalDataSource {
   List<VoiceCommandHistoryModel> getHistory();
   Future<void> recordUsage(VoiceCommandHistoryModel entry);

@@ -10,9 +10,6 @@ import '../../domain/entities/lesson_progress.dart';
 import '../providers/alphabet_providers.dart';
 import '../providers/letter_shapes_providers.dart';
 
-/// Module 2: shows all 4 positional forms of a letter large, then a small
-/// "recognition practice" mini-quiz — show one form glyph, ask which
-/// position it is (isolated/beginning/middle/end).
 class LetterShapesScreen extends ConsumerStatefulWidget {
   const LetterShapesScreen({super.key});
 

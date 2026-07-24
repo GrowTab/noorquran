@@ -11,8 +11,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/lesson_progress.dart';
 import '../providers/surah_lessons_providers.dart';
 
-/// Module 8: list of the 4 short Surahs, each broken into line-by-line
-/// lessons in [SurahLessonDetailScreen].
 class SurahLessonsListScreen extends ConsumerWidget {
   const SurahLessonsListScreen({super.key});
 

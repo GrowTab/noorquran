@@ -1,7 +1,5 @@
 import 'package:hive/hive.dart';
 
-/// Persists the user's search history locally (Hive) so it survives app
-/// restarts — latest first, deduplicated, capped at [_maxEntries].
 abstract class RecentSearchesLocalDataSource {
   List<String> getRecentSearches();
   Future<void> addSearch(String query);

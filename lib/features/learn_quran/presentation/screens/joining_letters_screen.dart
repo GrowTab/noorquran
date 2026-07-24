@@ -14,8 +14,6 @@ import '../../domain/entities/letter_joining_example.dart';
 import '../../domain/entities/lesson_progress.dart';
 import '../providers/joining_letters_providers.dart';
 
-/// Module 4: worked examples of separate letters joining into connected
-/// forms, followed by a simple 4-pair matching exercise.
 class JoiningLettersScreen extends ConsumerStatefulWidget {
   const JoiningLettersScreen({super.key});
 

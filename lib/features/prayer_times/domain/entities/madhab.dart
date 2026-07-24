@@ -1,4 +1,4 @@
-/// AlAdhan `school` query param — affects the Asr calculation.
+
 enum Madhab {
   shafi(0, 'Shafi\' (Standard)'),
   hanafi(1, 'Hanafi');

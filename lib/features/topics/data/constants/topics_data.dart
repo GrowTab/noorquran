@@ -1,7 +1,5 @@
 import '../../domain/entities/topic.dart';
 
-/// A curated Islamic Topic Explorer: well-known topics with a handful of
-/// representative verse references each, bundled as static reference data.
 const List<Topic> kTopicsData = [
   Topic(
     id: 'patience',

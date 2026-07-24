@@ -5,8 +5,6 @@ import '../../domain/entities/prayer_name.dart';
 import '../../domain/entities/prayer_timings.dart';
 import 'gradient_card.dart';
 
-/// Hero card: next prayer name + live countdown, matching the
-/// Muslim-Pro-style premium emerald/gold gradient look.
 class NextPrayerCountdownCard extends StatelessWidget {
   final PrayerCountdown countdown;
 

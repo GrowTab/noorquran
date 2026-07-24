@@ -4,8 +4,6 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/surah_quick_match.dart';
 
-/// A Surah suggested directly by name/number match, shown above full-text
-/// Ayah results.
 class SurahQuickMatchTile extends StatelessWidget {
   final SurahQuickMatch match;
   final VoidCallback onTap;

@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// A verse reference cited under a [Topic].
 class TopicVerseRef extends Equatable {
   final int surahNumber;
   final String surahNameEnglish;
@@ -16,8 +15,6 @@ class TopicVerseRef extends Equatable {
   List<Object?> get props => [surahNumber, surahNameEnglish, ayahNumberInSurah];
 }
 
-/// An Islamic topic (e.g. "Patience", "Mercy") with a curated list of
-/// verses that speak to it.
 class Topic extends Equatable {
   final String id;
   final String name;

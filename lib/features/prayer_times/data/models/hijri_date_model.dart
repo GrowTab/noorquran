@@ -11,7 +11,6 @@ class HijriDateModel extends HijriDate {
     super.holidays,
   });
 
-  /// Parses the `date.hijri` object from an AlAdhan `/timings` response.
   factory HijriDateModel.fromAlAdhanJson(Map<String, dynamic> json) {
     final monthJson = json['month'] as Map<String, dynamic>;
     final weekdayJson = json['weekday'] as Map<String, dynamic>?;

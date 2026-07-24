@@ -8,7 +8,6 @@ import '../providers/note_providers.dart';
 import '../widgets/note_tile.dart';
 import 'note_editor_sheet.dart';
 
-/// Full list of the user's Notes, with search and swipe-to-delete.
 class NotesScreen extends ConsumerWidget {
   const NotesScreen({super.key});
 

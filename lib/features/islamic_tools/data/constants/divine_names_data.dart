@@ -1,6 +1,5 @@
 import '../../domain/entities/divine_name.dart';
 
-/// The 99 Names of Allah (Asma-ul-Husna), bundled as static reference data.
 const List<DivineName> kDivineNames = [
   DivineName(number: 1, arabic: 'الرَّحْمَنُ', transliteration: 'Ar-Rahman', meaning: 'The Most Compassionate'),
   DivineName(number: 2, arabic: 'الرَّحِيمُ', transliteration: 'Ar-Raheem', meaning: 'The Most Merciful'),

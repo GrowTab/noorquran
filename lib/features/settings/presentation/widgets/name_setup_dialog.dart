@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/settings_providers.dart';
 
-/// Shown once, the first time the user reaches Home with no saved name, so
-/// the app can greet them by name and show it across the app immediately.
 Future<void> showNameSetupDialog(BuildContext context, WidgetRef ref) async {
   final controller = TextEditingController();
 

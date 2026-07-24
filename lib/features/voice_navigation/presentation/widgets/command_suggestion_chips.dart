@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// "Did you mean..." chips shown when a command couldn't be confidently
-/// resolved (e.g. an ambiguous or misheard Surah name).
 class CommandSuggestionChips extends StatelessWidget {
   final List<String> suggestions;
   final ValueChanged<String> onSelected;

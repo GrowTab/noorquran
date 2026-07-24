@@ -1,10 +1,5 @@
 import '../entities/voice_locale.dart';
 
-/// Per-locale keyword tables used by [ParseVoiceCommand] to recognize
-/// command *variations* instead of exact strings (e.g. "open Yasin", "take
-/// me to Yasin", and "show Surah Yasin" all match the same `open` trigger
-/// group). Add a new language by adding one more table here and to
-/// [VoiceLocale] — nothing else in the parser needs to change.
 class VoicePhraseTable {
   final List<String> fillerPrefixes;
   final List<String> openTriggers;
@@ -77,9 +72,6 @@ class VoicePhraseTable {
   });
 }
 
-/// [screenNames] values are indices into this shared order, consumed by
-/// `ParseVoiceCommand` to map a matched screen keyword to a
-/// `VoiceCommandType.openX` without a locale-specific switch statement.
 const List<String> kScreenNameOrder = [
   'home',
   'quran',

@@ -2,8 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import 'location_mode.dart';
 
-/// The location prayer timings/Qibla are computed for — either the device's
-/// GPS fix or a manually-picked city/country pair.
 class PrayerLocation extends Equatable {
   final LocationMode mode;
   final double latitude;

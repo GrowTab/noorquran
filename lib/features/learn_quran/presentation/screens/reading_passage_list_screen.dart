@@ -6,8 +6,6 @@ import '../../../../core/router/app_router.dart';
 import '../../domain/entities/lesson_progress.dart';
 import '../providers/reading_providers.dart';
 
-/// Module 7: list of short reading passages, derived from Module 8's Surah
-/// word lists (Al-Fatiha, An-Nas) per the datasource's shared-content note.
 class ReadingPassageListScreen extends ConsumerWidget {
   const ReadingPassageListScreen({super.key});
 

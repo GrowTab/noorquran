@@ -10,8 +10,6 @@ import '../../domain/entities/lesson_progress.dart';
 import '../providers/harakat_providers.dart';
 import '../providers/local_audio_player_provider.dart';
 
-/// Mirrors [AlphabetLessonScreen]'s structure: symbol + audio + example word,
-/// followed by a short multiple-choice exercise set before marking complete.
 class HarakatLessonScreen extends ConsumerStatefulWidget {
   final String harakatId;
 

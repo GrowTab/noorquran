@@ -4,8 +4,6 @@ import 'calculation_method.dart';
 import 'madhab.dart';
 import 'prayer_name.dart';
 
-/// Per-prayer notification config: enabled + reminder offset in minutes
-/// before the prayer time (0 = at the prayer time).
 class PrayerNotificationSetting extends Equatable {
   final bool enabled;
   final int offsetMinutes;
@@ -23,7 +21,6 @@ class PrayerNotificationSetting extends Equatable {
   List<Object?> get props => [enabled, offsetMinutes, silent];
 }
 
-/// User-configurable Prayer Times preferences, persisted to Hive.
 class PrayerSettings extends Equatable {
   final CalculationMethod calculationMethod;
   final Madhab madhab;

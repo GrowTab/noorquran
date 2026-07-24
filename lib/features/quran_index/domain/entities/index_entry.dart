@@ -15,7 +15,6 @@ extension QuranIndexCategoryLabel on QuranIndexCategory {
       };
 }
 
-/// A verse reference cited under an [IndexEntry].
 class IndexVerseRef extends Equatable {
   final int surahNumber;
   final String surahNameEnglish;
@@ -31,8 +30,6 @@ class IndexVerseRef extends Equatable {
   List<Object?> get props => [surahNumber, surahNameEnglish, ayahNumberInSurah];
 }
 
-/// One entry in the Quran Index (a Prophet, place, nation, ...), with a
-/// short description and every verse it links to.
 class IndexEntry extends Equatable {
   final String id;
   final QuranIndexCategory category;

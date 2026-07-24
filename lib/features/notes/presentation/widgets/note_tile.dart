@@ -7,7 +7,6 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/note.dart';
 
-/// A single note in the Notes list, swipeable to delete.
 class NoteTile extends StatelessWidget {
   final Note note;
   final VoidCallback onTap;

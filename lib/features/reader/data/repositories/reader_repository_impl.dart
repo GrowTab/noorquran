@@ -7,9 +7,6 @@ import '../../domain/entities/surah_detail.dart';
 import '../../domain/repositories/reader_repository.dart';
 import '../datasources/reader_remote_datasource.dart';
 
-/// A dedicated local cache is unnecessary here: Dio's cache interceptor
-/// (configured in `DioClient`) already persists each `GET /surah/{n}/{ed}`
-/// response for 30 days, so a Surah read once online stays readable offline.
 class ReaderRepositoryImpl implements ReaderRepository {
   final ReaderRemoteDataSource remoteDataSource;
   final NetworkInfo networkInfo;

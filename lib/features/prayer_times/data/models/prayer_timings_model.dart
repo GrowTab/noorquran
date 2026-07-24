@@ -15,16 +15,13 @@ class PrayerTimingsModel extends PrayerTimings {
     required super.hijriDate,
   });
 
-  /// Parses one day's entry from AlAdhan's `/timings` or `/calendar`
-  /// response (the object at `data` for `/timings`, or one element of the
-  /// `data` array for `/calendar`).
   factory PrayerTimingsModel.fromAlAdhanJson(Map<String, dynamic> json) {
     final timings = json['timings'] as Map<String, dynamic>;
     final dateJson = json['date'] as Map<String, dynamic>;
     final gregorian = dateJson['gregorian'] as Map<String, dynamic>;
     final hijri = HijriDateModel.fromAlAdhanJson(dateJson['hijri'] as Map<String, dynamic>);
 
-    final dateStr = gregorian['date'] as String; // DD-MM-YYYY
+    final dateStr = gregorian['date'] as String;
     final parts = dateStr.split('-');
     final day = int.parse(parts[0]);
     final month = int.parse(parts[1]);
@@ -32,7 +29,7 @@ class PrayerTimingsModel extends PrayerTimings {
     final baseDate = DateTime(year, month, day);
 
     DateTime parseTime(String key) {
-      final raw = (timings[key] as String).split(' ').first; // strip " (TZ)" suffix if present
+      final raw = (timings[key] as String).split(' ').first;
       final hm = raw.split(':');
       return DateTime(year, month, day, int.parse(hm[0]), int.parse(hm[1]));
     }

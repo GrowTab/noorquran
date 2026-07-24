@@ -1,7 +1,5 @@
 import '../entities/index_entry.dart';
 
-/// The Quran Index is bundled static reference data — no network, no
-/// persistence.
 abstract class QuranIndexRepository {
   List<IndexEntry> getEntries();
 

@@ -6,9 +6,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/entities/share_card_options.dart';
 
-/// The visual verse card rendered for sharing — Arabic text (+ optional
-/// translation), a Surah reference, and a background matching the chosen
-/// [ShareCardOptions.backgroundStyle].
 class VerseShareCard extends StatelessWidget {
   final String arabicText;
   final String translationText;
@@ -106,8 +103,6 @@ class VerseShareCard extends StatelessWidget {
   }
 }
 
-/// A repeating 8-point star motif, drawn procedurally so the "pattern"
-/// background doesn't depend on a bundled image asset.
 class _IslamicPatternPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {

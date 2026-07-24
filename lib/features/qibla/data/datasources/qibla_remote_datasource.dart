@@ -12,7 +12,6 @@ abstract class QiblaRemoteDataSource {
 class QiblaRemoteDataSourceImpl implements QiblaRemoteDataSource {
   static const String _baseUrl = 'https://api.aladhan.com/v1';
 
-  // Kaaba coordinates.
   static const double _kaabaLat = 21.4225;
   static const double _kaabaLng = 39.8262;
 

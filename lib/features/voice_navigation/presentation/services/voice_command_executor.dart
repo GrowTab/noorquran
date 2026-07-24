@@ -19,11 +19,6 @@ import '../../data/voice_navigation_di.dart';
 import '../../domain/entities/recognized_command_result.dart';
 import '../../domain/entities/voice_command.dart';
 
-/// Carries out a confidently-parsed [VoiceCommand] by calling straight into
-/// the same providers every other screen already uses (audio controller,
-/// bookmarks, settings, search, ...). Lives in the presentation layer
-/// because it needs [BuildContext] for navigation, exactly like the widgets
-/// that trigger these same actions manually.
 class VoiceCommandExecutor {
   const VoiceCommandExecutor();
 

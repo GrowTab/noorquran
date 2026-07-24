@@ -6,16 +6,13 @@ import '../entities/prayer_settings.dart';
 import '../entities/prayer_timings.dart';
 
 abstract class PrayerTimesRepository {
-  /// Today's timings for [location], falling back to the last cached day
-  /// when offline.
+
   Future<Either<Failure, PrayerTimings>> getTodayTimings({
     required PrayerLocation location,
     required PrayerSettings settings,
     DateTime? date,
   });
 
-  /// Full month timetable, used by the monthly calendar screen and PDF
-  /// export. Also carries `holidays` used to derive upcoming Islamic events.
   Future<Either<Failure, List<PrayerTimings>>> getMonthlyTimings({
     required PrayerLocation location,
     required PrayerSettings settings,

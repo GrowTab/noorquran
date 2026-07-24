@@ -1,11 +1,5 @@
 import '../../domain/entities/search_result.dart';
 
-/// Maps one entry of the `matches` array from
-/// `GET /search/{keyword}/all/{edition}`, e.g.:
-/// ```json
-/// {"number": 262, "text": "...", "surah": {"number": 2, "name": "...",
-///  "englishName": "Al-Baqara"}, "numberInSurah": 216}
-/// ```
 class SearchResultModel extends SearchResult {
   const SearchResultModel({
     required super.globalAyahNumber,

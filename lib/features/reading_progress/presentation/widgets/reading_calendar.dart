@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// A simple activity heatmap for the last 12 weeks (like a mini GitHub
-/// contribution graph), one dot per day.
 class ReadingCalendar extends StatelessWidget {
   final Map<String, List<int>> dailyLog;
 

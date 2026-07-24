@@ -3,8 +3,6 @@ import 'package:hive/hive.dart';
 import '../../../../core/error/exceptions.dart';
 import '../models/surah_model.dart';
 
-/// Persists the cached Surah list (for offline browsing) and the set of
-/// favorite Surah numbers, both via Hive.
 abstract class SurahLocalDataSource {
   List<SurahModel> getCachedSurahs();
   Future<void> cacheSurahs(List<SurahModel> surahs);

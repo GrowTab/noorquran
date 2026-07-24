@@ -6,8 +6,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/prayer_timings.dart';
 import 'gradient_card.dart';
 
-/// Shown only when the active Hijri month is Ramadan — surfaces Imsak and
-/// Iftar (Maghrib) times directly from the AlAdhan payload.
 class RamadanCard extends StatelessWidget {
   final PrayerTimings timings;
 

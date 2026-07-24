@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// A word derived from a [RootWord]'s trilateral root.
 class DerivedWord extends Equatable {
   final String arabic;
   final String transliteration;
@@ -12,7 +11,6 @@ class DerivedWord extends Equatable {
   List<Object?> get props => [arabic, transliteration, meaning];
 }
 
-/// One occurrence of a root's word-form in the Quran.
 class RootWordVerseRef extends Equatable {
   final int surahNumber;
   final String surahNameEnglish;
@@ -30,8 +28,6 @@ class RootWordVerseRef extends Equatable {
   List<Object?> get props => [surahNumber, surahNameEnglish, ayahNumberInSurah, arabicWord];
 }
 
-/// An Arabic trilateral root (e.g. ر-ح-م), its core meaning, words derived
-/// from it, and a sample of where those words occur in the Quran.
 class RootWord extends Equatable {
   final String id;
   final String rootArabic;

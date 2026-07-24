@@ -7,9 +7,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/entities/word_translation.dart';
 
-/// Bottom sheet shown when a word is tapped in the word-by-word view.
-/// Only displays fields the API actually returned — root/morphology are
-/// explicitly marked unavailable rather than guessed.
 class WordStudySheet extends StatelessWidget {
   final WordTranslation word;
 

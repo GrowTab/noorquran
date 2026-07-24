@@ -7,8 +7,6 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/entities/word_translation.dart';
 import 'word_study_sheet.dart';
 
-/// Word-by-word row: each Arabic word sits above its short translation and
-/// is tappable to open the full Word Study sheet.
 class WordByWordView extends StatelessWidget {
   final List<WordTranslation> words;
 

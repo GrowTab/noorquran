@@ -8,9 +8,6 @@ import '../../domain/entities/lesson_progress.dart';
 import '../providers/alphabet_providers.dart';
 import '../providers/local_audio_player_provider.dart';
 
-/// Full single-letter Alphabet lesson: glyph + positional forms, name,
-/// pronunciation guidance, replayable audio, a worked example word, and
-/// Next/Previous navigation that marks the lesson complete.
 class AlphabetLessonScreen extends ConsumerStatefulWidget {
   final String letterId;
 
@@ -78,8 +75,7 @@ class _AlphabetLessonScreenState extends ConsumerState<AlphabetLessonScreen> {
             _AudioButton(letter: letter, audioState: audioState),
             const SizedBox(height: 24),
             Text('Positional Forms', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-            // Stroke-order/writing-direction animation is deferred pending
-            // animation assets — this is a simple static glyph display.
+
             const SizedBox(height: 10),
             _FormsRow(letter: letter),
             const SizedBox(height: 24),

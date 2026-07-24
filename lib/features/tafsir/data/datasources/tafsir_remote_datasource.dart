@@ -7,9 +7,6 @@ import '../models/tafsir_content_model.dart';
 import '../models/tafsir_source_model.dart';
 import '../models/word_translation_model.dart';
 
-/// Fetches authentic Tafsir texts, Surah background, and word-by-word data
-/// from the Quran.com Content API (https://api.quran.com/api/v4). No text
-/// returned from here is ever altered beyond basic HTML-tag stripping.
 abstract class TafsirRemoteDataSource {
   Future<List<TafsirSourceModel>> getAvailableTafsirSources();
   Future<TafsirContentModel> getTafsir({required int resourceId, required String verseKey});
@@ -65,7 +62,7 @@ class TafsirRemoteDataSourceImpl implements TafsirRemoteDataSource {
         final infoResponse = await dio.get(QuranComApiConstants.chapterInfo(surahNumber));
         infoJson = infoResponse.data as Map<String, dynamic>;
       } on DioException {
-        // Chapter info is a nice-to-have; the overview simply stays null if unavailable.
+
       }
       return SurahIntroductionModel.fromJson(
         chapterJson: chapterResponse.data as Map<String, dynamic>,

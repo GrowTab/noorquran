@@ -13,9 +13,6 @@ class AppShell extends StatelessWidget {
 
   const AppShell({super.key, required this.navigationShell});
 
-  // branchIndex refers to the StatefulShellBranch order in app_router.dart
-  // (Home, Quran, Search, Bookmarks, Library, Settings) — Search and Bookmarks
-  // are reachable but intentionally omitted from the bottom nav.
   static const _destinations = [
     (branchIndex: 0, icon: Icons.home_rounded, outline: Icons.home_outlined, label: 'Home'),
     (branchIndex: 1, icon: Icons.auto_stories_rounded, outline: Icons.auto_stories_outlined, label: 'Quran'),

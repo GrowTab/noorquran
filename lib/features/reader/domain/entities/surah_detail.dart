@@ -2,8 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import 'ayah.dart';
 
-/// A Surah's full metadata plus its ordered list of Ayahs, as rendered on
-/// the Reader screen.
 class SurahDetail extends Equatable {
   final int number;
   final String nameArabic;

@@ -4,9 +4,6 @@ import '../models/surah_introduction_model.dart';
 import '../models/tafsir_content_model.dart';
 import '../models/tafsir_source_model.dart';
 
-/// Offline cache for Tafsir sources/content/Surah introductions, plus the
-/// user's preferred Tafsir source. Backed by two Hive boxes: a preferences
-/// box (small, always in memory) and a cache box (grows as the user reads).
 class TafsirLocalDataSource {
   static const String _sourcesKey = 'tafsir_sources';
   static const String _preferredSourceKey = 'preferred_tafsir_source_id';

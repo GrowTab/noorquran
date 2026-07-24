@@ -8,10 +8,6 @@ import '../models/hadith_chapter_model.dart';
 import '../models/hadith_edition_model.dart';
 import '../models/hadith_model.dart';
 
-/// Fetches the Arabic + translation editions of a collection from the
-/// `fawazahmed0/hadith-api` CDN and merges them by hadith number. All
-/// upstream-JSON-shape assumptions live in [HadithEditionModel]; this class
-/// only orchestrates the two requests and the merge.
 abstract class HadithRemoteDataSource {
   Future<List<HadithModel>> getAllHadiths(HadithCollection collection);
 }
@@ -50,7 +46,7 @@ class HadithRemoteDataSourceImpl implements HadithRemoteDataSource {
           hadithNumber: entry.hadithNumber,
           bookNumber: bookNumber,
           bookName: bookName,
-          // No distinct chapter level from this source; chapter mirrors book.
+
           chapterNumber: bookNumber,
           chapterName: bookName,
           arabicText: arabicEntry?.text ?? '',
@@ -72,9 +68,6 @@ class HadithRemoteDataSourceImpl implements HadithRemoteDataSource {
   }
 }
 
-/// Derives [HadithBookModel]s and [HadithChapterModel]s from an already
-/// fetched/cached hadith list, grouped by book number, so the remote
-/// datasource never needs a second request per level.
 List<HadithBookModel> deriveBooks(String collectionId, List<HadithModel> hadiths) {
   final byBook = <int, ({String name, int count})>{};
   for (final h in hadiths) {

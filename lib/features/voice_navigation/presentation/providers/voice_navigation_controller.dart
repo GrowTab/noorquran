@@ -10,11 +10,6 @@ import '../../domain/entities/voice_command.dart';
 import '../../domain/entities/voice_recognition_state.dart';
 import 'voice_locale_provider.dart';
 
-/// Owns the mic lifecycle (permission, listen/stop, live partial/final
-/// text) and command parsing. Executing a parsed command requires
-/// `BuildContext` (for navigation) so that step is deliberately left to the
-/// UI layer (`VoiceOverlay`), which listens for a confident [VoiceCommand]
-/// via `lastCommand` and reports back via [completeExecution].
 class VoiceNavigationController extends Notifier<VoiceRecognitionState> {
   StreamSubscription<SpeechRecognitionUpdate>? _updatesSub;
   StreamSubscription<VoiceErrorReason>? _errorsSub;
@@ -114,9 +109,6 @@ class VoiceNavigationController extends Notifier<VoiceRecognitionState> {
     state = state.copyWith(status: VoiceListeningStatus.error, errorReason: reason);
   }
 
-  /// Called by the UI once it has executed `state.lastCommand` (or decided
-  /// it couldn't), so the controller can surface feedback and, in
-  /// continuous mode, start listening again.
   Future<void> completeExecution(RecognizedCommandResult result) async {
     state = state.copyWith(
       status: result.success ? VoiceListeningStatus.success : VoiceListeningStatus.error,

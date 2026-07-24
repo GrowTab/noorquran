@@ -146,7 +146,6 @@ class LearnQuranRepositoryImpl implements LearnQuranRepository {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
-    // --- Lesson progress ---
     final allProgress = _readAllProgress();
     final existing = allProgress[lessonId];
     final updated = (existing ?? LessonProgress(lessonId: lessonId, moduleType: moduleType)).copyWith(
@@ -157,7 +156,6 @@ class LearnQuranRepositoryImpl implements LearnQuranRepository {
     allProgress[lessonId] = updated;
     await _writeAllProgress(allProgress);
 
-    // --- Learner stats + streak logic ---
     final stats = getLearnerStats();
     final lastActivity = stats.lastActivityDate;
     final lastActivityDay = lastActivity == null ? null : DateTime(lastActivity.year, lastActivity.month, lastActivity.day);

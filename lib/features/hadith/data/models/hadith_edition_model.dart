@@ -1,15 +1,10 @@
-/// Raw parse of one `fawazahmed0/hadith-api` edition JSON file
-/// (`editions/<slug>.min.json`): `{ metadata: {...}, hadiths: [...] }`.
-/// Kept separate from the domain-facing [HadithModel] so any upstream
-/// JSON-shape changes are absorbed entirely in this file.
+
 class HadithEditionModel {
   final String editionId;
   final int length;
 
-  /// Book/section number -> section name.
   final Map<int, String> sections;
 
-  /// Book/section number -> first/last hadith number in that section.
   final Map<int, ({int first, int last})> sectionDetails;
 
   final List<HadithEditionEntryModel> hadiths;
@@ -55,9 +50,6 @@ class HadithEditionModel {
     );
   }
 
-  /// Resolves which book number a given hadith number belongs to, using
-  /// `section_details` ranges; falls back to book 1 if the ranges don't
-  /// cover it (some editions leave gaps for front-matter).
   int bookNumberFor(int hadithNumber) {
     for (final entry in sectionDetails.entries) {
       if (hadithNumber >= entry.value.first && hadithNumber <= entry.value.last) return entry.key;

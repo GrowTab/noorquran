@@ -5,8 +5,6 @@ import '../../../library/presentation/providers/library_providers.dart';
 import '../../data/note_di.dart';
 import '../../domain/entities/note.dart';
 
-/// Holds the full note list in memory so every screen reacts instantly to
-/// add/update/delete without re-reading Hive on every build.
 class NotesNotifier extends Notifier<List<Note>> {
   @override
   List<Note> build() => ref.watch(getNotesProvider).call();

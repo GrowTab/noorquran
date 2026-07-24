@@ -1,6 +1,4 @@
-/// The playback sequence applied to every Ayah in a listening session.
-/// Each mode determines what plays (Arabic recitation, spoken translation,
-/// silence, reflection) and in what order before advancing to the next Ayah.
+
 enum ListeningMode {
   quranOnly,
   translationOnly,

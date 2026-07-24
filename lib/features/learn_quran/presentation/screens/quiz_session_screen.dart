@@ -23,9 +23,6 @@ class _QuizItem {
 
 const int _kQuestionCount = 10;
 
-/// Module 11 session: a [_kQuestionCount]-question multiple-choice run over
-/// the Alphabet, Harakat, or reading-word dataset (the [QuizType]s with real
-/// content today), ending in a [QuizResult] saved to history.
 class QuizSessionScreen extends ConsumerStatefulWidget {
   final QuizType quizType;
 
@@ -46,8 +43,6 @@ class _MatchCard {
   _MatchCard({required this.pairId, required this.text, required this.isPrompt});
 }
 
-/// Module 11's Matching Game: tap a prompt (letter) and its label (name) to
-/// pair them up. Ends once all [_kMatchingPairCount] pairs are matched.
 class _MatchingGameScreen extends ConsumerStatefulWidget {
   const _MatchingGameScreen();
 
@@ -110,7 +105,7 @@ class _MatchingGameScreenState extends ConsumerState<_MatchingGameScreen> {
 
     final first = _cards[_firstSelectedIndex!];
     if (first.isPrompt == card.isPrompt) {
-      // Same column tapped twice — swap the selection instead of comparing.
+
       setState(() => _firstSelectedIndex = index);
       return;
     }

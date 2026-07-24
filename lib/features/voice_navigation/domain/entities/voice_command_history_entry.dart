@@ -2,9 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import 'voice_command.dart';
 
-/// A previously executed command, persisted so the overlay can show
-/// "recent" and "most used" commands and (over time) surface better
-/// suggestions.
 class VoiceCommandHistoryEntry extends Equatable {
   final String rawText;
   final VoiceCommandType type;

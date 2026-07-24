@@ -11,9 +11,6 @@ const int kPronunciationLessonXp = 10;
 
 String pronunciationLessonId(String letterId) => 'pronunciation_$letterId';
 
-/// Module 6: per-letter deep-dive framed around mouth/tongue articulation,
-/// with reference audio + record-yourself "compare by ear" (no automated
-/// pronunciation scoring — see [MicRecorderNotifier.stopRecording]).
 class PronunciationPracticeScreen extends ConsumerStatefulWidget {
   const PronunciationPracticeScreen({super.key});
 
@@ -44,8 +41,7 @@ class _PronunciationPracticeScreenState extends ConsumerState<PronunciationPract
             ),
             Center(child: Text('${letter.name} · ${letter.transliteration}', style: theme.textTheme.titleMedium)),
             const SizedBox(height: 20),
-            // Real mouth/tongue diagram assets are deferred — static
-            // labeled placeholders stand in for now.
+
             _DiagramBox(icon: Icons.face_retouching_natural_outlined, label: 'Mouth position', body: letter.mouthPosition),
             const SizedBox(height: 12),
             _DiagramBox(icon: Icons.center_focus_strong_outlined, label: 'Tongue position', body: letter.tonguePosition),

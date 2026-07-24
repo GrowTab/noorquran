@@ -16,9 +16,6 @@ const _checklistItems = [
   'Reduced mobile data usage',
 ];
 
-/// Shows the premium first-launch download recommendation as a modal bottom
-/// sheet, Spotify/Netflix-onboarding style. Safe to call unconditionally —
-/// callers should gate on [shouldShowRecommendedSetupProvider] first.
 Future<void> showRecommendedSetupSheet(BuildContext context, WidgetRef ref) async {
   await ref.read(recommendedSetupNotifierProvider.notifier).recordShown();
   if (!context.mounted) return;

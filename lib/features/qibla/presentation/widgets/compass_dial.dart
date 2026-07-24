@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shadows.dart';
 
-/// A rotating compass dial: the outer ring rotates with device heading,
-/// while the gold needle points toward the Qibla bearing.
 class CompassDial extends StatelessWidget {
   final double headingDegrees;
   final double qiblaBearingDegrees;
@@ -15,9 +13,7 @@ class CompassDial extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Angle the needle must point at, relative to the device's current
-    // heading, so it visually points toward the Qibla regardless of
-    // which way the phone is facing.
+
     final needleAngle = (qiblaBearingDegrees - headingDegrees) * (math.pi / 180);
     final isAligned = _angleDelta(headingDegrees, qiblaBearingDegrees) < 5;
     final isDark = Theme.of(context).brightness == Brightness.dark;

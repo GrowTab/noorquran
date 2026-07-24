@@ -8,9 +8,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../providers/hadith_providers.dart';
 
-/// Grid of the 10 curated Hadith collections. Fully local/static — no
-/// loading state needed to list them (only drilling into one hits the
-/// network/cache).
 class HadithCollectionsScreen extends ConsumerWidget {
   const HadithCollectionsScreen({super.key});
 

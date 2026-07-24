@@ -6,10 +6,6 @@ import '../../data/settings_di.dart';
 import '../../domain/entities/app_settings.dart';
 import '../../domain/entities/app_theme_mode.dart';
 
-/// Single source of truth for user preferences, persisted to Hive on every
-/// change. Reader, Juz Reader, and Audio seed their own session state
-/// (font size, translation edition, reciter) from [SettingsNotifier.build]
-/// so a choice made here survives an app restart.
 class SettingsNotifier extends Notifier<AppSettings> {
   @override
   AppSettings build() => ref.watch(getAppSettingsProvider).call();
@@ -33,8 +29,6 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   Future<void> markNameSetupPromptShown() => _update((s) => s.copyWith(nameSetupPromptShown: true));
 
-  /// Replaces the profile picture, deleting the previously stored file (if
-  /// any) so old photos never linger on disk.
   Future<void> setProfileImagePath(String newPath) async {
     final previousPath = state.profileImagePath;
     await _update((s) => s.copyWith(profileImagePath: newPath));

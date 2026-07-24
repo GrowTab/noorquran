@@ -10,8 +10,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/index_entry.dart';
 import '../providers/quran_index_providers.dart';
 
-/// Every entry in one Quran Index category, each expandable to show its
-/// verse references.
 class QuranIndexEntriesScreen extends ConsumerWidget {
   final QuranIndexCategory category;
 

@@ -26,10 +26,6 @@ class RecentActivityNotifier extends Notifier<List<RecentActivityEntry>> {
 final recentActivityProvider =
     NotifierProvider<RecentActivityNotifier, List<RecentActivityEntry>>(RecentActivityNotifier.new);
 
-/// Real on-disk offline storage usage: the Hadith cache box (downloaded
-/// collections + reading cache) and the Quran surah cache box. There is no
-/// separate downloaded-audio-file store in this app to measure, so this is
-/// the true total of what's actually cached locally.
 class LibraryStorageUsage {
   final int hadithBytes;
   final int quranBytes;
@@ -56,7 +52,6 @@ String formatBytes(int bytes) {
   return '${(mb / 1024).toStringAsFixed(2)} GB';
 }
 
-/// One favorited Hadith, resolved with its text for the "Your Favorites" card.
 typedef FavoriteHadithEntry = ({String collectionId, int hadithNumber, Hadith? hadith});
 
 final favoriteHadithEntriesProvider = FutureProvider<List<FavoriteHadithEntry>>((ref) async {

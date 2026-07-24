@@ -63,10 +63,6 @@ void _startLesson(BuildContext context, DailyLessonPlan plan) {
   }
 }
 
-/// Module 10: one deterministically-picked "lesson of the day" (see
-/// [DailyLessonPlanNotifier]), with a shortcut into that module's screen
-/// and a bonus-XP "mark as done" separate from the underlying lesson's own
-/// completion tracking.
 class DailyLessonsScreen extends ConsumerWidget {
   const DailyLessonsScreen({super.key});
 

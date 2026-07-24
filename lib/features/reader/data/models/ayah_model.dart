@@ -1,8 +1,5 @@
 import '../../domain/entities/ayah.dart';
 
-/// Built by zipping together the `ayahs` array from the Arabic-edition and
-/// translation-edition responses of `GET /surah/{n}/{edition}` (same index,
-/// same `numberInSurah` on both).
 class AyahModel extends Ayah {
   const AyahModel({
     required super.globalNumber,

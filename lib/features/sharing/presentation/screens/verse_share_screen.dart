@@ -11,9 +11,6 @@ import '../../domain/entities/share_card_options.dart';
 import '../providers/share_providers.dart';
 import '../widgets/verse_share_card.dart';
 
-/// Lets the user style an Ayah as a shareable image card (background,
-/// format, whether to include the translation) and export it via the
-/// system share sheet or save it to the device.
 class VerseShareScreen extends ConsumerStatefulWidget {
   final String arabicText;
   final String translationText;

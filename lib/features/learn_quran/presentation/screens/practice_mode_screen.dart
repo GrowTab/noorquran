@@ -13,9 +13,6 @@ import '../providers/practice_mode_providers.dart';
 
 enum _SelfRating { needsWork, good, great }
 
-/// Module 9: free-practice loop over random letters — play reference,
-/// record yourself, self-rate by ear (no automated scoring, same as
-/// Pronunciation Practice), then move to another random letter.
 class PracticeModeScreen extends ConsumerStatefulWidget {
   const PracticeModeScreen({super.key});
 

@@ -7,10 +7,6 @@ import '../../domain/entities/tajweed_rule.dart';
 import '../providers/local_audio_player_provider.dart';
 import '../providers/tajweed_providers.dart';
 
-/// Module 5 detail screen: rule description, the example ayah with
-/// highlighted letters, a reference audio button, and a second "with vs
-/// without rule applied" comparison audio slot — both reuse
-/// [localAudioPlayerProvider] and handle missing assets gracefully.
 class TajweedRuleDetailScreen extends ConsumerStatefulWidget {
   final String ruleId;
 

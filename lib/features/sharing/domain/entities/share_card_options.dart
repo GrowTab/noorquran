@@ -1,9 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-/// Visual background treatment for a verse share card.
 enum ShareBackgroundStyle { solid, gradient, pattern }
 
-/// Output aspect ratio / canvas size for a verse share card.
 enum ShareCardFormat { square, story, landscape }
 
 extension ShareCardFormatSize on ShareCardFormat {
@@ -28,7 +26,6 @@ extension ShareBackgroundStyleLabel on ShareBackgroundStyle {
       };
 }
 
-/// User-chosen rendering options for a verse share card.
 class ShareCardOptions extends Equatable {
   final bool showTranslation;
   final ShareBackgroundStyle backgroundStyle;

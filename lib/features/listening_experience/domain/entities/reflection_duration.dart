@@ -1,5 +1,4 @@
-/// How long Reflection Mode lingers on an Ayah before advancing, or `manual`
-/// to wait for the user to continue themselves.
+
 enum ReflectionDuration {
   none,
   s5,
@@ -9,8 +8,6 @@ enum ReflectionDuration {
   s60,
   manual;
 
-  /// Seconds to wait before auto-advancing. `null` for [none] (no reflection
-  /// step at all) and [manual] (waits for [manual] continue instead).
   int? get seconds => switch (this) {
         ReflectionDuration.none => null,
         ReflectionDuration.s5 => 5,

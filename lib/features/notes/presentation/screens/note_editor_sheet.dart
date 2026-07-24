@@ -8,7 +8,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/note.dart';
 import '../providers/note_providers.dart';
 
-/// Bottom sheet to create or edit a Note for a given Ayah.
 class NoteEditorSheet extends ConsumerStatefulWidget {
   final int globalAyahNumber;
   final int surahNumber;

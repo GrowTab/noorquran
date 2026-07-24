@@ -3,9 +3,6 @@ import 'package:equatable/equatable.dart';
 import 'listening_mode.dart';
 import 'reflection_duration.dart';
 
-/// Global Premium Listening Experience preferences: the sequence mode, the
-/// spoken-translation language, and the pauses between steps. Persisted to
-/// Hive by [ListeningSettingsNotifier] and restored on every app launch.
 class ListeningSettings extends Equatable {
   final ListeningMode mode;
   final String translationEdition;

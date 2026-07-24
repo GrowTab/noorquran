@@ -5,8 +5,6 @@ import '../providers/reading_progress_providers.dart';
 import '../widgets/reading_calendar.dart';
 import '../widgets/stat_tile.dart';
 
-/// Reading Progress dashboard: streaks, completion percentage, today's
-/// goal, and an activity calendar, per the spec's Reading Progress feature.
 class ReadingProgressScreen extends ConsumerWidget {
   const ReadingProgressScreen({super.key});
 

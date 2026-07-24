@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/router/app_router.dart';
 import '../providers/topic_providers.dart';
 
-/// Every verse reference curated under one Topic; tapping opens that Ayah's
-/// Surah in the Reader.
 class TopicDetailScreen extends ConsumerWidget {
   final String topicId;
 

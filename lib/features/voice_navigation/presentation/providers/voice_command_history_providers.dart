@@ -30,12 +30,10 @@ class VoiceCommandHistoryNotifier extends Notifier<List<VoiceCommandHistoryEntry
 final voiceCommandHistoryProvider =
     NotifierProvider<VoiceCommandHistoryNotifier, List<VoiceCommandHistoryEntry>>(VoiceCommandHistoryNotifier.new);
 
-/// Most recently used commands, most-recent first.
 final recentVoiceCommandsProvider = Provider<List<VoiceCommandHistoryEntry>>((ref) {
   return ref.watch(voiceCommandHistoryProvider).take(10).toList();
 });
 
-/// Commands used most often, highest use-count first.
 final mostUsedVoiceCommandsProvider = Provider<List<VoiceCommandHistoryEntry>>((ref) {
   final history = [...ref.watch(voiceCommandHistoryProvider)];
   history.sort((a, b) => b.useCount.compareTo(a.useCount));

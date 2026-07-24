@@ -6,9 +6,6 @@ import '../../domain/entities/prayer_name.dart';
 import '../../domain/entities/prayer_settings.dart';
 import '../models/prayer_timings_model.dart';
 
-/// Talks to the AlAdhan API (https://aladhan.com/api). Uses absolute URLs
-/// since the app's shared [Dio] instance is base-urled to AlQuran Cloud for
-/// the rest of the app.
 abstract class PrayerTimesRemoteDataSource {
   Future<PrayerTimingsModel> getTimings({
     required PrayerLocation location,
@@ -39,7 +36,7 @@ class PrayerTimesRemoteDataSourceImpl implements PrayerTimesRemoteDataSource {
       'school': settings.madhab.apiValue,
     };
     if (settings.tuneOffsetsMinutes.isNotEmpty) {
-      // AlAdhan `tune` order: Imsak,Fajr,Sunrise,Dhuhr,Asr,Sunset,Maghrib,Isha,Midnight
+
       final t = settings.tuneOffsetsMinutes;
       params['tune'] =
           '0,${t[PrayerName.fajr] ?? 0},0,${t[PrayerName.dhuhr] ?? 0},${t[PrayerName.asr] ?? 0},0,'

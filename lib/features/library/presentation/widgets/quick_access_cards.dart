@@ -10,7 +10,6 @@ import '../../../audio/presentation/providers/audio_player_state.dart';
 import '../../../home/domain/entities/last_read.dart';
 import '../../../home/presentation/providers/home_providers.dart';
 
-/// "Continue Listening" (real audio-player progress) and "Last Read" cards.
 class QuickAccessCards extends ConsumerWidget {
   const QuickAccessCards({super.key});
 

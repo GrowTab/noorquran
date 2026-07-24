@@ -1,11 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// A selectable on-device TTS voice used to narrate spoken translations.
-///
-/// [voiceName] and [locale] mirror the raw `name`/`locale` fields
-/// `flutter_tts`'s `getVoices()` returns per platform, so a [TtsNarrator]
-/// can be round-tripped to the `Map<String, String>` shape `setVoice()`
-/// expects via [toVoiceMap].
 class TtsNarrator extends Equatable {
   final String voiceName;
   final String locale;
@@ -23,13 +17,6 @@ class TtsNarrator extends Equatable {
   List<Object?> get props => [voiceName, locale, languageLabel];
 }
 
-/// Curated fallback table of well-known male system voice names per spoken
-/// language, keyed by the same language-code prefix used for
-/// [TranslationSpeechDataSource.speak]'s `languageCode` (e.g. `en`, `ur`,
-/// `ar`). `flutter_tts`'s `getVoices()` payload doesn't reliably expose a
-/// gender field across Android/iOS, so this list of common male voice
-/// identifiers is used as a best-effort fallback when live device
-/// enumeration can't confirm gender for the current language.
 const Map<String, List<TtsNarrator>> kCuratedMaleNarrators = {
   'en': [
     TtsNarrator(voiceName: 'en-us-x-iom-local', locale: 'en-US', languageLabel: 'English (US)'),
@@ -50,10 +37,6 @@ const Map<String, List<TtsNarrator>> kCuratedMaleNarrators = {
   ],
 };
 
-/// Best-effort female-voice name substrings, used to steer away from a
-/// female voice when no gender field is available and the curated table
-/// above has no match for the current language/platform. Not exhaustive —
-/// `flutter_tts` does not guarantee gender metadata cross-platform.
 const List<String> kFemaleVoiceNameHints = [
   'female',
   'samantha',

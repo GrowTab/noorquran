@@ -2,10 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import 'app_theme_mode.dart';
 
-/// All user-configurable reading/app preferences in one persisted record.
-/// Reader/Juz Reader/Audio features read their defaults from this on
-/// startup (e.g. font size, translation edition, reciter) so a change here
-/// survives an app restart.
 class AppSettings extends Equatable {
   final AppThemeMode themeMode;
   final double arabicFontSize;

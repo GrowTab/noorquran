@@ -8,8 +8,6 @@ import '../providers/local_audio_player_provider.dart';
 import '../providers/surah_lessons_providers.dart';
 import '../widgets/tappable_word_list.dart';
 
-/// Module 8 detail screen: every line of one short Surah, each with its
-/// own audio, word-by-word breakdown, and per-line "mark as learned".
 class SurahLessonDetailScreen extends ConsumerWidget {
   final String surahId;
 

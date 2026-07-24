@@ -3,8 +3,6 @@ import 'package:equatable/equatable.dart';
 import 'hijri_date.dart';
 import 'prayer_name.dart';
 
-/// One day's full set of prayer timings for a location, as returned by
-/// AlAdhan's `/timings` endpoint (already resolved to local wall-clock time).
 class PrayerTimings extends Equatable {
   final DateTime date;
   final DateTime imsak;
@@ -30,7 +28,6 @@ class PrayerTimings extends Equatable {
     required this.hijriDate,
   });
 
-  /// Iftar time is simply Maghrib.
   DateTime get iftar => maghrib;
 
   Map<PrayerName, DateTime> get timesByPrayer => {
@@ -42,7 +39,6 @@ class PrayerTimings extends Equatable {
         PrayerName.isha: isha,
       };
 
-  /// The five obligatory prayers in order (excludes Sunrise).
   Map<PrayerName, DateTime> get obligatoryTimesByPrayer => {
         PrayerName.fajr: fajr,
         PrayerName.dhuhr: dhuhr,
@@ -55,22 +51,16 @@ class PrayerTimings extends Equatable {
   List<Object?> get props => [date, imsak, fajr, sunrise, dhuhr, asr, maghrib, isha, midnight, hijriDate];
 }
 
-/// Result of the pure "what's happening right now" computation.
 class PrayerCountdown extends Equatable {
-  /// The prayer whose window we are currently in (null before Fajr with no
-  /// prior day's Isha available).
+
   final PrayerName? currentPrayer;
 
-  /// The next upcoming prayer.
   final PrayerName nextPrayer;
 
-  /// Absolute time of [nextPrayer].
   final DateTime nextPrayerTime;
 
-  /// Time remaining until [nextPrayerTime].
   final Duration remaining;
 
-  /// Whether [nextPrayerTime] falls on the following day (after Isha).
   final bool isNextDayWrap;
 
   const PrayerCountdown({
@@ -85,13 +75,6 @@ class PrayerCountdown extends Equatable {
   List<Object?> get props => [currentPrayer, nextPrayer, nextPrayerTime, remaining, isNextDayWrap];
 }
 
-/// Pure domain logic for "current prayer" / "next prayer" / "time
-/// remaining", kept free of any I/O so it's trivially unit-testable.
-///
-/// [today] must be the timings for the calendar day containing [now].
-/// [tomorrowFajr] is required to compute the countdown after today's Isha
-/// (the day-wrap case) — pass the next day's Fajr time if available; if
-/// omitted, the countdown falls back to "tomorrow same Fajr time-of-day".
 PrayerCountdown computePrayerCountdown({
   required PrayerTimings today,
   required DateTime now,
@@ -120,7 +103,6 @@ PrayerCountdown computePrayerCountdown({
     }
   }
 
-  // After Isha: next prayer is tomorrow's Fajr.
   final nextFajr = tomorrowFajr ?? today.fajr.add(const Duration(days: 1));
   return PrayerCountdown(
     currentPrayer: PrayerName.isha,

@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/router/app_router.dart';
 import '../providers/surah_providers.dart';
 
-/// Revelation-place filter row (All / Makki / Madani) plus a Juz shortcut
-/// that opens the existing Juz Index feature.
 class SurahFilterChips extends ConsumerWidget {
   const SurahFilterChips({super.key});
 

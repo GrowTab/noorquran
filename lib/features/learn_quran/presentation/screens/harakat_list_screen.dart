@@ -6,7 +6,6 @@ import '../../../../core/router/app_router.dart';
 import '../../domain/entities/lesson_progress.dart';
 import '../providers/harakat_providers.dart';
 
-/// Module 3 grid: all 9 harakat (diacritics).
 class HarakatListScreen extends ConsumerWidget {
   const HarakatListScreen({super.key});
 

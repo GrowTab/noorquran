@@ -2,11 +2,6 @@ import '../entities/voice_command.dart';
 import '../entities/voice_locale.dart';
 import 'voice_phrase_tables.dart';
 
-/// English number words the parser falls back to when a speech engine
-/// returns them spelled out instead of as digits (most engines already
-/// transcribe numbers as digits, but this keeps offline/edge-case results
-/// working too). Covers 0-99 plus round hundreds, enough for Surah/Juz/Page/
-/// Ayah numbers (max 604 for pages).
 const Map<String, int> _kEnglishOnes = {
   'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9,
   'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15, 'sixteen': 16,
@@ -16,14 +11,6 @@ const Map<String, int> _kEnglishTens = {
   'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90,
 };
 
-/// Parses raw recognized speech into a typed [VoiceCommand] using per-locale
-/// trigger-phrase groups and entity extraction (see [VoicePhraseTable])
-/// instead of exact string matching, so phrasing variations like "Open
-/// Yasin", "Take me to Yasin", and "Show Surah Yasin" all resolve to the
-/// same intent. Entity *names* (e.g. a Surah name) are returned as raw
-/// query strings — resolving them against real Surah data happens in the
-/// presentation layer, which already has access to the app's existing
-/// Surah lookup.
 class ParseVoiceCommand {
   const ParseVoiceCommand();
 
@@ -239,8 +226,6 @@ class ParseVoiceCommand {
     final remainder = _stripAll(text, [trigger]);
     final query = _stripAll(remainder, [...table.arabicWord, ...table.translationWord, ...table.topicWord]);
 
-    // Checked against the full text (not `remainder`) since a trigger phrase
-    // like "find verses about" already contains the topic marker "about".
     final type = _containsAny(text, table.arabicWord)
         ? VoiceCommandType.searchArabic
         : _containsAny(text, table.topicWord)
@@ -397,8 +382,7 @@ class ParseVoiceCommand {
     if (_containsAny(remainder, table.ayahKeyword)) {
       final withoutAyahWord = _stripAll(remainder, table.ayahKeyword);
       final ayahNumber = _extractNumber(withoutAyahWord);
-      // Whatever comes before the Ayah number/keyword is the Surah name, if
-      // any was spoken (e.g. "surah yasin ayah 5" -> "yasin").
+
       final nameRemainder =
           _stripAll(withoutAyahWord, table.surahKeyword).replaceAll(RegExp(r'\d+'), '').trim();
       final surahNumber = nameRemainder.isEmpty ? null : int.tryParse(nameRemainder);
@@ -413,7 +397,6 @@ class ParseVoiceCommand {
       );
     }
 
-    // Either "surah <name>" or a bare name/number ("Open Yasin", "Open Surah One").
     final nameRemainder = _stripAll(remainder, table.surahKeyword);
     if (nameRemainder.isEmpty) return null;
 

@@ -2,9 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import 'voice_locale.dart';
 
-/// Every distinct action a spoken command can trigger. Grouped roughly by
-/// the spec's "Supported Commands" sections (Navigation, Surah, Juz, Page,
-/// Ayah, Playback, Bookmarks, Search, Reading/Settings).
 enum VoiceCommandType {
   openHome,
   openQuran,
@@ -55,17 +52,11 @@ enum VoiceCommandType {
   unknown,
 }
 
-/// A single parsed spoken command: the recognized intent plus whatever
-/// entities (surah number/name, ayah number, etc.) were extracted from the
-/// raw text. Kept flat and typed (rather than a `Map<String, dynamic>`) so
-/// the executor and tests can rely on the compiler to catch mismatches.
 class VoiceCommand extends Equatable {
   final VoiceCommandType type;
   final String rawText;
   final VoiceLocale locale;
 
-  /// Combined confidence (0.0-1.0) that this is the correct interpretation
-  /// of [rawText] — see `ParseVoiceCommand` for how it's derived.
   final double confidence;
 
   final int? surahNumber;
@@ -92,9 +83,6 @@ class VoiceCommand extends Equatable {
     this.searchQuery,
   });
 
-  /// A command is only actionable once its confidence clears this bar;
-  /// below it, the caller should offer "Did you mean..." suggestions
-  /// instead of executing anything.
   static const double confidenceThreshold = 0.55;
 
   bool get isConfident => type != VoiceCommandType.unknown && confidence >= confidenceThreshold;

@@ -1,7 +1,5 @@
 import '../../domain/entities/root_word.dart';
 
-/// A curated set of common Quranic Arabic roots, their derived words, and a
-/// sample of where those words occur — bundled as static reference data.
 const List<RootWord> kRootWordsData = [
   RootWord(
     id: 'rhm',

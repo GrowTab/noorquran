@@ -11,10 +11,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../providers/tafsir_providers.dart';
 
-/// Full background/introduction for a Surah: meaning of the name,
-/// Makki/Madani classification, revelation order, and the editorial
-/// overview quran.com publishes — all clearly attributed, with an explicit
-/// "unavailable" message for any field the API doesn't provide.
 class SurahIntroductionScreen extends ConsumerWidget {
   final int surahNumber;
 

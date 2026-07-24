@@ -1,5 +1,4 @@
-/// The five daily obligatory prayers, ordered Fajr → Isha. Sunrise is
-/// tracked separately (not a prayer) for the "current prayer" window logic.
+
 enum PrayerName { fajr, sunrise, dhuhr, asr, maghrib, isha }
 
 extension PrayerNameX on PrayerName {
@@ -12,6 +11,5 @@ extension PrayerNameX on PrayerName {
         PrayerName.isha => 'Isha',
       };
 
-  /// Whether this counts as one of the five obligatory prayers (excludes Sunrise).
   bool get isObligatory => this != PrayerName.sunrise;
 }

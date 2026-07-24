@@ -1,9 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Full Surah metadata for the browse/list experience, including the
-/// user's favorite status. Deliberately independent from the Home feature's
-/// lighter `SurahSummary` — each feature owns its own view of the data per
-/// feature-first Clean Architecture.
 class Surah extends Equatable {
   final int number;
   final String nameArabic;

@@ -5,8 +5,6 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../providers/root_word_providers.dart';
 
-/// One root's full detail: core meaning, every derived word, and where
-/// those words occur in the Quran.
 class RootWordDetailScreen extends ConsumerWidget {
   final String rootId;
 

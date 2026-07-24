@@ -6,8 +6,6 @@ import '../../domain/entities/lesson_progress.dart';
 import '../providers/reading_providers.dart';
 import '../widgets/tappable_word_list.dart';
 
-/// Module 7 detail screen: a passage's words, tappable one at a time for
-/// audio + transliteration/translation (see [TappableWordList]).
 class ReadingPassageScreen extends ConsumerStatefulWidget {
   final String passageId;
 

@@ -15,9 +15,6 @@ enum VoiceErrorReason {
   lowConfidence,
 }
 
-/// Everything the mic FAB and voice overlay need to render at any moment:
-/// current lifecycle status, live partial/final recognized text, the parsed
-/// command once available, and feedback to show/speak.
 class VoiceRecognitionState extends Equatable {
   final VoiceListeningStatus status;
   final VoiceLocale locale;

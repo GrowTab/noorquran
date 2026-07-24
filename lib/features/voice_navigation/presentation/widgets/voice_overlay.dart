@@ -10,9 +10,6 @@ import '../providers/voice_navigation_controller.dart';
 import '../services/voice_command_executor.dart';
 import 'command_suggestion_chips.dart';
 
-/// Premium bottom-sheet overlay for voice input: animated mic, live
-/// listening/processing/success/error states, recognized text, and
-/// suggestion chips on low confidence — shown from [MicFab].
 class VoiceOverlay extends ConsumerStatefulWidget {
   final bool continuous;
 

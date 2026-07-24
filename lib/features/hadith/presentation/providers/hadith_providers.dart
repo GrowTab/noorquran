@@ -8,11 +8,8 @@ import '../../domain/entities/hadith_book.dart';
 import '../../domain/entities/hadith_chapter.dart';
 import '../../domain/entities/hadith_collection.dart';
 
-/// The 10 curated collections; static, no network needed to list them.
 final hadithCollectionsProvider = Provider<List<HadithCollection>>((ref) => ref.watch(getCollectionsProvider).call());
 
-/// The collection most recently opened (any entry point), for the Library
-/// dashboard's "recently opened" summary.
 final lastOpenedHadithCollectionProvider = Provider<HadithCollection?>((ref) {
   final raw = ref.watch(hadithLocalDataSourceProvider).getLastOpenedCollection();
   final id = raw?['collectionId'] as String?;
@@ -49,10 +46,6 @@ final hadithSearchResultsProvider =
   return result.fold((failure) => throw failure, (hadiths) => hadiths);
 });
 
-/// Bookmark/favorite/notes state for a single hadith — a small
-/// self-contained notifier per `collectionId:hadithNumber` since the
-/// underlying storage is a lightweight Hive box (see [HadithLocalDataSource]),
-/// not a full repository-mediated flow.
 class HadithInteractionState {
   final bool isBookmarked;
   final bool isFavorite;
@@ -118,7 +111,6 @@ class HadithInteractionNotifier extends FamilyNotifier<HadithInteractionState, (
 final hadithInteractionProvider = NotifierProvider.family<HadithInteractionNotifier, HadithInteractionState,
     ({String collectionId, int hadithNumber})>(HadithInteractionNotifier.new);
 
-/// Downloaded-collection ids, refreshed after a download/delete completes.
 final hadithDownloadedCollectionsProvider = StateProvider<List<String>>((ref) {
   return ref.watch(hadithRepositoryProvider).getDownloadedCollectionIds();
 });
@@ -154,5 +146,4 @@ class HadithDownloadNotifier extends FamilyNotifier<double?, String> {
 final hadithDownloadProvider =
     NotifierProvider.family<HadithDownloadNotifier, double?, String>(HadithDownloadNotifier.new);
 
-/// Local search query text, scoped per collection screen instance.
 final hadithSearchQueryProvider = StateProvider.autoDispose<String>((ref) => '');

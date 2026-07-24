@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// One matching Ayah from `GET /search/{keyword}/all/{edition}` on
-/// AlQuran Cloud.
 class SearchResult extends Equatable {
   final int globalAyahNumber;
   final int surahNumber;

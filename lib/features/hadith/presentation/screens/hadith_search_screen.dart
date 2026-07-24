@@ -11,8 +11,6 @@ import '../../domain/entities/hadith_collection.dart';
 import '../providers/hadith_providers.dart';
 import '../widgets/highlighted_text.dart';
 
-/// Local, full-text search across a single downloaded/cached collection —
-/// no network round trip per keystroke.
 class HadithSearchScreen extends ConsumerStatefulWidget {
   final String initialCollectionId;
 

@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../common/widgets/premium_empty_state.dart';
 
-/// Reusable placeholder for Library sections that aren't built yet
-/// (Duas, Adhkar, Islamic Books, Prophets & Seerah). No fabricated
-/// content — just an honest "coming soon" shell so the nav/route
-/// structure is ready for a real content source later.
 class LibraryComingSoonScreen extends StatelessWidget {
   final String title;
   final IconData icon;

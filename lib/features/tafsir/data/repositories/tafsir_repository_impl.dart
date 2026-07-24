@@ -11,9 +11,6 @@ import '../../domain/repositories/tafsir_repository.dart';
 import '../datasources/tafsir_local_datasource.dart';
 import '../datasources/tafsir_remote_datasource.dart';
 
-/// Network-first with an offline fallback: every successful remote fetch is
-/// cached, and a cache hit is served whenever the network call fails so
-/// downloaded/previously-viewed Tafsir remains readable offline.
 class TafsirRepositoryImpl implements TafsirRepository {
   final TafsirRemoteDataSource remoteDataSource;
   final TafsirLocalDataSource localDataSource;

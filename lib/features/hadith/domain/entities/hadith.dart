@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// A single hadith, combining the Arabic-edition and translation-edition
-/// payloads for the same `hadithNumber` within a collection.
 class Hadith extends Equatable {
   final String collectionId;
   final int hadithNumber;

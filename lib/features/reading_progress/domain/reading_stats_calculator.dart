@@ -2,8 +2,6 @@ import '../../../core/constants/juz_boundaries.dart';
 import '../../../core/constants/surah_meta.dart';
 import 'entities/reading_progress.dart';
 
-/// Converts a (Surah, Ayah-in-Surah) pair to the Quran-wide sequential Ayah
-/// number (1-6236), matching the numbering used by `Ayah.globalNumber`.
 int globalAyahNumberOf(int surahNumber, int ayahNumberInSurah) {
   var offset = 0;
   for (final surah in kSurahMetaTable) {
@@ -13,9 +11,6 @@ int globalAyahNumberOf(int surahNumber, int ayahNumberInSurah) {
   return offset + ayahNumberInSurah;
 }
 
-/// Pure computation of [ReadingStats] from a raw [ReadingProgress] log.
-/// Kept outside the repository so it's trivially unit-testable without a
-/// Hive box.
 class ReadingStatsCalculator {
   const ReadingStatsCalculator._();
 

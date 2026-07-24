@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'voice_overlay.dart';
 
-/// Global voice-command entry point, available from every tab. Tap for a
-/// single push-to-talk command; long-press to start continuous listening
-/// (auto-restarts after each command until the user taps Stop).
 class MicFab extends StatelessWidget {
   const MicFab({super.key});
 

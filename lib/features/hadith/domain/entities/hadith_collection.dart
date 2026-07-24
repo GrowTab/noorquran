@@ -1,9 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// One Hadith collection (e.g. Sahih al-Bukhari). `totalHadiths`/`totalBooks`
-/// are approximate/well-known figures used for display before the live
-/// edition metadata is fetched; once fetched, the API's own `metadata.length`
-/// is authoritative and callers should prefer that over these seed values.
 class HadithCollection extends Equatable {
   final String id;
   final String name;
@@ -11,10 +7,8 @@ class HadithCollection extends Equatable {
   final int totalHadiths;
   final int totalBooks;
 
-  /// Edition slug for the Arabic text, e.g. `ara-bukhari`.
   final String arabicEditionSlug;
 
-  /// Edition slug for the English translation, e.g. `eng-bukhari`.
   final String translationEditionSlug;
 
   const HadithCollection({
@@ -31,10 +25,6 @@ class HadithCollection extends Equatable {
   List<Object?> get props => [id, name, arabicName, totalHadiths, totalBooks, arabicEditionSlug, translationEditionSlug];
 }
 
-/// The 10 collections requested, sourced from the `fawazahmed0/hadith-api`
-/// CDN. Adding another collection later requires only a new entry here plus
-/// (if the naming scheme differs) a small tweak to the model's edition-slug
-/// resolution — no other code changes.
 const List<HadithCollection> kAvailableHadithCollections = [
   HadithCollection(
     id: 'bukhari',

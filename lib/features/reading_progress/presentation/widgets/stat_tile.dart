@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// A single labeled stat in the Reading Progress dashboard grid.
 class StatTile extends StatelessWidget {
   final IconData icon;
   final String value;

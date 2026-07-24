@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Tafsir text for one Ayah from one [TafsirSource]. `text` is displayed
-/// verbatim, always alongside its source attribution.
 class TafsirContent extends Equatable {
   final int resourceId;
   final String resourceName;

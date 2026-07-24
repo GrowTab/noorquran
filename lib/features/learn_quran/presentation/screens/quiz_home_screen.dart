@@ -18,9 +18,6 @@ const List<QuizType> _kPlayableQuizTypes = [
   QuizType.matchingGame,
 ];
 
-/// Module 11: choose a quiz type and see your best-score history. Only the
-/// quiz types with real question data behind them are offered — the other
-/// [QuizType] values are reserved for when Audio/Typing content lands.
 class QuizHomeScreen extends ConsumerWidget {
   const QuizHomeScreen({super.key});
 

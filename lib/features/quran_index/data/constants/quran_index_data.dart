@@ -1,10 +1,7 @@
 import '../../domain/entities/index_entry.dart';
 
-/// A curated Quran Index: notable Prophets, people, places, nations,
-/// animals, mountains, objects, and events named or described in the
-/// Quran, bundled as static reference data.
 const List<IndexEntry> kQuranIndexData = [
-  // Prophets
+
   IndexEntry(
     id: 'adam',
     category: QuranIndexCategory.prophets,
@@ -102,7 +99,6 @@ const List<IndexEntry> kQuranIndexData = [
     ],
   ),
 
-  // People
   IndexEntry(
     id: 'maryam',
     category: QuranIndexCategory.people,
@@ -145,7 +141,6 @@ const List<IndexEntry> kQuranIndexData = [
     ],
   ),
 
-  // Places
   IndexEntry(
     id: 'makkah',
     category: QuranIndexCategory.places,
@@ -176,7 +171,6 @@ const List<IndexEntry> kQuranIndexData = [
     ],
   ),
 
-  // Nations
   IndexEntry(
     id: 'aad',
     category: QuranIndexCategory.nations,
@@ -208,7 +202,6 @@ const List<IndexEntry> kQuranIndexData = [
     ],
   ),
 
-  // Animals
   IndexEntry(
     id: 'camel_of_saleh',
     category: QuranIndexCategory.animals,
@@ -239,7 +232,6 @@ const List<IndexEntry> kQuranIndexData = [
     ],
   ),
 
-  // Mountains
   IndexEntry(
     id: 'judi',
     category: QuranIndexCategory.mountains,
@@ -250,7 +242,6 @@ const List<IndexEntry> kQuranIndexData = [
     ],
   ),
 
-  // Objects
   IndexEntry(
     id: 'ark_of_nuh',
     category: QuranIndexCategory.objects,
@@ -272,7 +263,6 @@ const List<IndexEntry> kQuranIndexData = [
     ],
   ),
 
-  // Events
   IndexEntry(
     id: 'the_flood',
     category: QuranIndexCategory.events,

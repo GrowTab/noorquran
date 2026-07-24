@@ -44,11 +44,6 @@ class SearchRepositoryImpl implements SearchRepository {
     final normalizedQuery = _normalizeSurahName(trimmed);
     if (normalizedQuery.isEmpty) return [];
 
-    // Score every Surah instead of doing a single strict pass, so spelling
-    // variants ("Yasin" vs. stored "Yaseen", "An-Nas" vs. stored "An-Naas")
-    // still resolve without hardcoding per-Surah aliases: exact normalized
-    // match first, then substring containment either direction, then a small
-    // edit-distance tolerance for transliteration differences.
     final scored = <(SurahMeta surah, int score)>[];
     for (final surah in kSurahMetaTable) {
       final normalizedName = _normalizeSurahName(surah.nameEnglish.toLowerCase());
@@ -67,12 +62,6 @@ class SearchRepositoryImpl implements SearchRepository {
     return scored.map((entry) => SurahQuickMatch(number: entry.$1.number, nameEnglish: entry.$1.nameEnglish)).toList();
   }
 
-  /// Normalizes an English Surah-name transliteration so unrelated spelling
-  /// choices ("Yaseen" vs "Yasin", "An-Naas" vs "An-Nas") compare equal:
-  /// strips punctuation/spaces, collapses doubled letters (a common source
-  /// of transliteration variance, e.g. "aa"/"ee"/"oo"), then drops a leading
-  /// assimilated Arabic definite-article prefix ("al/an/ar/as/ash/at/adh")
-  /// since spoken queries often omit it entirely.
   String _normalizeSurahName(String input) {
     var s = input.toLowerCase().replaceAll(RegExp(r"[^a-z]"), '');
     s = s.replaceAllMapped(RegExp(r'(.)\1+'), (m) => m.group(1)!);

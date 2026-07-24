@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
-/// Renders [text] with every case-insensitive occurrence of [query]
-/// highlighted. Falls back to plain text when [query] is empty.
 class HighlightedText extends StatelessWidget {
   final String text;
   final String query;

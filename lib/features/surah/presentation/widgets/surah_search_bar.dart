@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Instant-filter search bar for the Surah list (name, translation, number).
 class SurahSearchBar extends StatelessWidget {
   final ValueChanged<String> onChanged;
 

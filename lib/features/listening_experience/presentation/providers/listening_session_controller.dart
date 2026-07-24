@@ -13,19 +13,6 @@ import '../../domain/entities/reflection_duration.dart';
 import 'listening_session_state.dart';
 import 'listening_settings_providers.dart';
 
-/// Drives a Premium Listening Experience session: walks a queue of Ayahs,
-/// playing each one through whatever sequence of steps its [ListeningMode]
-/// calls for (Arabic recitation via the existing [AudioPlayerController],
-/// spoken translation via [TranslationSpeechDataSource], pauses, and
-/// reflection), then advances to the next Ayah.
-///
-/// Reuses the single `just_audio` player already owned by
-/// [AudioPlayerController] instead of creating a second one — Arabic
-/// playback for each Ayah goes through
-/// [AudioPlayerController.playSingleAndWaitCompletion], so the Mini Player,
-/// Now Playing screen, and Reader auto-highlight/auto-scroll (which all key
-/// off [AudioPlayerState.currentTrack]) keep working unchanged during a
-/// session.
 class ListeningSessionController extends Notifier<ListeningSessionState> {
   int _generation = 0;
   Completer<void>? _manualContinueCompleter;
@@ -52,8 +39,6 @@ class ListeningSessionController extends Notifier<ListeningSessionState> {
     state = const ListeningSessionState();
   }
 
-  /// Resumes an active Reflection Mode step waiting on manual continue.
-  /// No-ops otherwise.
   void continueManually() {
     _manualContinueCompleter?.complete();
     _manualContinueCompleter = null;

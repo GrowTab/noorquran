@@ -6,20 +6,12 @@ import '../../domain/entities/speech_recognition_update.dart';
 import '../../domain/entities/voice_locale.dart';
 import '../../domain/entities/voice_recognition_state.dart';
 
-/// Wraps `speech_to_text` behind a plain Stream-based API so the repository
-/// (and everything above it) never touches the plugin directly. Handles
-/// engine initialization once, then starts/stops listen sessions on demand.
 abstract class SpeechRecognitionDataSource {
   Stream<SpeechRecognitionUpdate> get updates;
   Stream<VoiceErrorReason> get errors;
 
   Future<bool> initialize();
 
-  /// [continuous] keeps the underlying engine listening (via a long
-  /// `listenFor`) instead of stopping after the first pause, approximating
-  /// "continuous listening" — `speech_to_text` itself always stops after a
-  /// final result, so true multi-utterance continuity is achieved by the
-  /// repository/controller restarting the session on each final result.
   Future<void> listen({required VoiceLocale locale, bool continuous = false});
 
   Future<void> stop();

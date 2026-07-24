@@ -4,8 +4,6 @@ import '../../../../core/constants/api_constants.dart';
 import '../../../../core/error/exceptions.dart';
 import '../models/surah_model.dart';
 
-/// Talks to `GET /surah` on https://alquran.cloud/api for the full 114-surah
-/// list. Responses are cached transparently by Dio's cache interceptor.
 abstract class SurahRemoteDataSource {
   Future<List<SurahModel>> getAllSurahs();
 }

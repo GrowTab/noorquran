@@ -1,4 +1,4 @@
-/// AlAdhan `method` query param. See https://aladhan.com/calculation-methods
+
 enum CalculationMethod {
   jafari(0, 'Shia Ithna-Ashari'),
   karachi(1, 'University of Islamic Sciences, Karachi'),

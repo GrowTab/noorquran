@@ -32,14 +32,9 @@ import '../providers/reader_providers.dart';
 
 const _totalSurahs = 114;
 
-/// The Surah reader: Arabic text + translation for every Ayah, with
-/// per-Ayah play/bookmark/copy/share/tafsir actions and a font-size control.
 class ReaderScreen extends ConsumerStatefulWidget {
   final int surahNumber;
 
-  /// Which Ayah to scroll to immediately after the Surah loads — set when
-  /// resuming from "Continue Reading" or a voice command like "Open Surah
-  /// Yasin Ayah 5". Falls back to the top of the Surah when null.
   final int? initialAyahNumber;
 
   const ReaderScreen({super.key, required this.surahNumber, this.initialAyahNumber});
@@ -56,13 +51,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   bool _didInitialScroll = false;
   bool _didInitialSave = false;
 
-  /// Whether the viewport should keep the currently-playing Ayah in view.
-  /// Turned off the moment the user drags the list themselves, and turned
-  /// back on a few seconds later (or immediately via "Follow Audio").
   bool _followAudio = true;
 
-  /// True while we're driving the scroll ourselves, so the resulting
-  /// [ScrollNotification]s aren't mistaken for a manual user scroll.
   bool _isAutoScrolling = false;
 
   int? _lastFollowedAyah;
@@ -87,9 +77,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         );
   }
 
-  /// Finds the topmost Ayah currently visible in the viewport using each
-  /// AyahCard's [GlobalKey], so "Continue Reading" reflects where the user
-  /// actually scrolled to instead of always the Surah's first Ayah.
   Ayah? _findVisibleAyah(SurahDetail d) {
     for (final ayah in d.ayahs) {
       final renderObject = _ayahKeys[ayah.globalNumber]?.currentContext?.findRenderObject();
@@ -130,8 +117,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     });
   }
 
-  /// Pauses auto-follow for [duration] (default 4s) after a manual scroll,
-  /// then silently resumes following the currently-playing Ayah.
   void _pauseFollowTemporarily({Duration duration = const Duration(seconds: 4)}) {
     setState(() => _followAudio = false);
     _resumeFollowTimer?.cancel();
@@ -150,9 +135,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     if (track != null) _followActiveAyah(track.globalAyahNumber);
   }
 
-  /// Scrolls the active Ayah into view and keeps it roughly centered, but
-  /// only when it isn't already comfortably visible — avoids re-scrolling
-  /// (and the flicker/jank that comes with it) on every audio position tick.
   void _followActiveAyah(int globalAyahNumber) {
     if (_lastFollowedAyah == globalAyahNumber) return;
     _lastFollowedAyah = globalAyahNumber;
@@ -167,8 +149,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       final position = _scrollController.position;
       final current = position.pixels;
 
-      // Offsets required to align the Ayah's top edge with the viewport's
-      // top (alignment 0.0) and bottom (alignment 1.0) respectively.
       final revealTop = viewport.getOffsetToReveal(renderObject, 0.0).offset;
       final revealBottom = viewport.getOffsetToReveal(renderObject, 1.0).offset;
       final lo = revealBottom < revealTop ? revealBottom : revealTop;
@@ -196,9 +176,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final currentTrack = playerState.currentTrack;
     final settings = ref.watch(settingsNotifierProvider);
 
-    // Follows the currently-playing Ayah as playback advances. Doesn't fire
-    // on the very first build (prev == null) — the initial position is
-    // already handled by _scrollToInitialAyah / the "resume" flow.
     ref.listen<AudioPlayerState>(audioPlayerControllerProvider, (previous, next) {
       final nextAyah = next.currentTrack?.globalAyahNumber;
       if (nextAyah == null) return;
@@ -211,9 +188,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     });
 
     detail.whenData((d) {
-      // Deferred past the build phase (idempotent — updatePosition no-ops
-      // when the position hasn't actually changed) since providers can't be
-      // mutated synchronously while another widget is building.
+
       if (!_didInitialSave && widget.initialAyahNumber == null) {
         _didInitialSave = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -254,8 +229,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                 final nextSurah = d.number + 1;
                 if (nextSurah > _totalSurahs) return;
 
-                // The next Surah's ReaderScreen records its own position
-                // (with the correct name/page) once it loads.
                 context.replaceSurah(nextSurah);
               },
               orElse: () => null,
@@ -278,8 +251,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         data: (d) => NotificationListener<ScrollNotification>(
           onNotification: (notification) {
             if (notification is ScrollStartNotification && notification.dragDetails != null) {
-              // A real user drag (not our own animateTo) — back off from
-              // auto-following for a few seconds so we don't fight them.
+
               _pauseFollowTemporarily();
             } else if (notification is ScrollEndNotification && !_isAutoScrolling) {
               _scheduleSave(d);

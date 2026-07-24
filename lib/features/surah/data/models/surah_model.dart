@@ -1,7 +1,5 @@
 import '../../domain/entities/surah.dart';
 
-/// Maps the `surah` object shape returned by AlQuran Cloud's
-/// `GET /surah` endpoint.
 class SurahModel extends Surah {
   const SurahModel({
     required super.number,

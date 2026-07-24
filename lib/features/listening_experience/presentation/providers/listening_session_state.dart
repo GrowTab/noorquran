@@ -2,22 +2,14 @@ import 'package:equatable/equatable.dart';
 
 import '../../../audio/domain/entities/audio_track.dart';
 
-/// What the Listening Session is doing to the current Ayah right now, so
-/// the player UI can show a status like "Reciting" / "Translating" /
-/// "Reflecting" instead of just play/pause.
 enum ListeningStepPhase { idle, playingArabic, playingTranslation, pausing, reflecting }
 
-/// Snapshot of an active Listening Experience session: the queue being
-/// walked, which Ayah is current, and what step of its mode's sequence is
-/// playing. Arabic playback itself still lives in [AudioPlayerState] — this
-/// only tracks the sequencing on top of it.
 class ListeningSessionState extends Equatable {
   final List<AudioTrack> queue;
   final int currentIndex;
   final bool isActive;
   final ListeningStepPhase phase;
 
-  /// True only while Reflection Mode is waiting on [ListeningSessionController.continueManually].
   final bool awaitingManualContinue;
 
   const ListeningSessionState({

@@ -4,8 +4,6 @@ import 'package:hive/hive.dart';
 
 import '../../domain/entities/recent_activity_entry.dart';
 
-/// Persists the Library tab's activity feed. Deliberately capped so the
-/// underlying Hive box (and the UI list) never grows unbounded.
 class LibraryLocalDataSource {
   final Box activityBox;
 
@@ -30,8 +28,6 @@ class LibraryLocalDataSource {
 
   Future<void> clearActivity() => activityBox.delete(_entriesKey);
 
-  /// Real on-disk size (bytes) of a Hive box's storage file, used to report
-  /// genuine offline-storage usage rather than a fabricated number.
   static int boxFileSizeBytes(Box box) {
     final path = box.path;
     if (path == null) return 0;

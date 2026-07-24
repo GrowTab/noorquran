@@ -12,8 +12,6 @@ import '../providers/search_providers.dart';
 import '../widgets/search_result_tile.dart';
 import '../widgets/surah_quick_match_tile.dart';
 
-/// The Search tab: instant Surah-name/number matches plus debounced
-/// full-text Ayah search across Arabic or translation editions.
 class SearchScreen extends ConsumerWidget {
   const SearchScreen({super.key});
 

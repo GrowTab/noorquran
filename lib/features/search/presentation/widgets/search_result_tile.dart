@@ -5,8 +5,6 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/search_result.dart';
 
-/// A single Ayah match, with the search keyword highlighted within the
-/// matched text snippet returned by the API.
 class SearchResultTile extends StatelessWidget {
   final SearchResult result;
   final String keyword;

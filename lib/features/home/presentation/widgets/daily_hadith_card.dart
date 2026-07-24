@@ -8,9 +8,6 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../hadith/presentation/providers/hadith_providers.dart';
 
-/// Rotates through a small set of well-known Bukhari hadith numbers, one per
-/// day of the year, so the card always shows a real hadith fetched from the
-/// hadith repository rather than fixed placeholder text.
 const _kDailyHadithNumbers = [1, 2, 3, 6, 8, 13, 39, 55];
 
 class DailyHadithCard extends ConsumerWidget {

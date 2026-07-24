@@ -12,10 +12,6 @@ import '../datasources/hadith_local_datasource.dart';
 import '../datasources/hadith_remote_datasource.dart';
 import '../models/hadith_model.dart';
 
-/// A hadith collection is a static, versioned dataset, so once fetched it
-/// is served from the local cache indefinitely (no re-fetch needed) —
-/// falling back to the network only on a cache miss, and to an explicit
-/// error when neither is available.
 class HadithRepositoryImpl implements HadithRepository {
   final HadithRemoteDataSource remoteDataSource;
   final HadithLocalDataSource localDataSource;

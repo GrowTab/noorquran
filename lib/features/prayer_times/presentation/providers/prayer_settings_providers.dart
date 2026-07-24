@@ -6,8 +6,6 @@ import '../../domain/entities/madhab.dart';
 import '../../domain/entities/prayer_name.dart';
 import '../../domain/entities/prayer_settings.dart';
 
-/// Persisted Prayer Times preferences (calculation method, madhab,
-/// per-prayer notification config) — mirrors [SettingsNotifier]'s pattern.
 class PrayerSettingsNotifier extends Notifier<PrayerSettings> {
   @override
   PrayerSettings build() => ref.watch(getPrayerSettingsProvider).call();

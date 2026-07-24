@@ -5,9 +5,6 @@ import '../../domain/entities/location_mode.dart';
 import '../../domain/entities/prayer_location.dart';
 import '../providers/prayer_location_providers.dart';
 
-/// Manual location entry (city/country as free-form lat/lng in this MVP —
-/// AlAdhan's `timingsByCity` isn't wired for geocoding here, so the user
-/// enters coordinates directly or uses "Use GPS").
 class LocationPickerScreen extends ConsumerStatefulWidget {
   const LocationPickerScreen({super.key});
 

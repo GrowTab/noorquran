@@ -8,12 +8,10 @@ import '../../domain/entities/qibla_direction.dart';
 
 final locationServiceProvider = Provider((ref) => const LocationService());
 
-/// Device compass heading stream (degrees from true/magnetic North).
 final compassHeadingProvider = StreamProvider<CompassEvent>((ref) {
   return FlutterCompass.events ?? const Stream.empty();
 });
 
-/// Current device position, used to resolve the Qibla bearing.
 final qiblaPositionProvider = FutureProvider<Position?>((ref) async {
   final service = ref.watch(locationServiceProvider);
   final hasPermission = await service.ensurePermission();

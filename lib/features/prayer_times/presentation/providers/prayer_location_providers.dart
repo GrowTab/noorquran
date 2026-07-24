@@ -7,8 +7,6 @@ import '../../domain/entities/prayer_location.dart';
 
 final prayerLocationServiceProvider = Provider((ref) => const LocationService());
 
-/// Resolves the active [PrayerLocation]: the saved one if present,
-/// otherwise a fresh GPS fix (falling back to Makkah if both fail).
 class PrayerLocationNotifier extends AsyncNotifier<PrayerLocation> {
   @override
   Future<PrayerLocation> build() async {
@@ -20,9 +18,6 @@ class PrayerLocationNotifier extends AsyncNotifier<PrayerLocation> {
     return _resolveFromGps();
   }
 
-  /// Older saved locations were persisted before reverse geocoding was
-  /// added, so they only carry coordinates. Fill in city/country once and
-  /// re-save, falling back to the coordinates unchanged if geocoding fails.
   Future<PrayerLocation> _backfillCityCountry(PrayerLocation saved) async {
     final service = ref.watch(prayerLocationServiceProvider);
     final placemark = await service.reverseGeocode(saved.latitude, saved.longitude);
@@ -50,7 +45,7 @@ class PrayerLocationNotifier extends AsyncNotifier<PrayerLocation> {
         return location;
       }
     }
-    // Fallback: Makkah, so the screen always has something to show.
+
     return const PrayerLocation(mode: LocationMode.manual, latitude: 21.4225, longitude: 39.8262, city: 'Makkah', country: 'Saudi Arabia');
   }
 

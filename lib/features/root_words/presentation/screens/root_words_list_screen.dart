@@ -10,8 +10,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../providers/root_word_providers.dart';
 
-/// Browsable list of Quranic Arabic root words (e.g. ر-ح-م), searchable by
-/// transliteration or meaning.
 class RootWordsListScreen extends ConsumerWidget {
   const RootWordsListScreen({super.key});
 

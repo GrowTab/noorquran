@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// A personal note a user attaches to an Ayah.
 class Note extends Equatable {
   final String id;
   final int globalAyahNumber;
