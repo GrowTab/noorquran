@@ -23,4 +23,8 @@ class HiveBoxes {
   static const String achievements = 'achievements_box';
   static const String learnQuran = 'learn_quran_box';
   static const String voiceCommands = 'voice_commands_box';
+  static const String tafsirCache = 'tafsir_cache_box';
+  static const String tafsirPreferences = 'tafsir_preferences_box';
+  static const String recentSearches = 'recent_searches_box';
+  static const String recommendedSetup = 'recommended_setup_box';
 }

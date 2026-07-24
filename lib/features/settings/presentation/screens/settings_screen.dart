@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/router/app_router.dart';
 import '../../../audio/presentation/providers/reciter_providers.dart';
 import '../../../translations/presentation/widgets/translation_picker.dart';
 import '../../domain/entities/app_theme_mode.dart';
@@ -105,6 +106,30 @@ class SettingsScreen extends ConsumerWidget {
             onChanged: (value) {
               if (value != null) notifier.setReciterEdition(value);
             },
+          ),
+          const SizedBox(height: 24),
+
+          Text('Listening Experience', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.headphones_outlined),
+            title: const Text('Listening Modes & Reflection'),
+            subtitle: const Text('Quran/Translation sequencing, pauses, reflection duration'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: context.pushListeningExperienceSettings,
+          ),
+          const SizedBox(height: 24),
+
+          Text('Downloads', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.download_for_offline_outlined),
+            title: const Text('Recommended Resources'),
+            subtitle: const Text('Download the Quran for faster, fully offline use'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: context.pushDownloads,
           ),
         ],
       ),

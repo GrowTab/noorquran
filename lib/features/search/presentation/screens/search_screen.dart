@@ -19,6 +19,12 @@ class SearchScreen extends ConsumerWidget {
     final mode = ref.watch(searchModeProvider);
     final quickMatches = ref.watch(surahQuickMatchesProvider);
     final ayahResults = ref.watch(ayahSearchResultsProvider);
+    final recentSearches = ref.watch(recentSearchesNotifierProvider);
+
+    void submitSearch(String value) {
+      ref.read(searchQueryProvider.notifier).state = value;
+      ref.read(recentSearchesNotifierProvider.notifier).add(value);
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Search')),
@@ -30,6 +36,7 @@ class SearchScreen extends ConsumerWidget {
               hintText: 'Search by Surah, Ayah number, or keyword',
               leading: const Icon(Icons.search),
               onChanged: (value) => ref.read(searchQueryProvider.notifier).state = value,
+              onSubmitted: submitSearch,
               elevation: const WidgetStatePropertyAll(0),
               backgroundColor: WidgetStatePropertyAll(Theme.of(context).colorScheme.surfaceContainerHigh),
             ),
@@ -45,7 +52,34 @@ class SearchScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             Expanded(
               child: query.trim().isEmpty
-                  ? const Center(child: Text('Start typing to search the Quran.'))
+                  ? recentSearches.isEmpty
+                      ? const Center(child: Text('Start typing to search the Quran.'))
+                      : ListView(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text('Recent Searches', style: Theme.of(context).textTheme.titleMedium),
+                                TextButton(
+                                  onPressed: () => ref.read(recentSearchesNotifierProvider.notifier).clear(),
+                                  child: const Text('Clear all'),
+                                ),
+                              ],
+                            ),
+                            for (final recent in recentSearches)
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.history),
+                                title: Text(recent),
+                                trailing: IconButton(
+                                  icon: const Icon(Icons.close),
+                                  tooltip: 'Remove',
+                                  onPressed: () => ref.read(recentSearchesNotifierProvider.notifier).remove(recent),
+                                ),
+                                onTap: () => submitSearch(recent),
+                              ),
+                          ],
+                        )
                   : ListView(
                       children: [
                         for (final match in quickMatches)

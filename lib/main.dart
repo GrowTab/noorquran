@@ -58,6 +58,10 @@ Future<void> main() async {
   final prayerSettingsBox = await Hive.openBox(HiveBoxes.prayerSettings);
   final prayerLocationBox = await Hive.openBox(HiveBoxes.prayerLocation);
   final voiceCommandsBox = await Hive.openBox(HiveBoxes.voiceCommands);
+  final recentSearchesBox = await Hive.openBox(HiveBoxes.recentSearches);
+  final tafsirCacheBox = await Hive.openBox(HiveBoxes.tafsirCache);
+  final tafsirPreferencesBox = await Hive.openBox(HiveBoxes.tafsirPreferences);
+  final recommendedSetupBox = await Hive.openBox(HiveBoxes.recommendedSetup);
   final httpCacheStore = HiveCacheStore(null, hiveBoxName: HiveBoxes.httpCache);
 
   runApp(
@@ -82,6 +86,10 @@ Future<void> main() async {
         prayerSettingsBoxProvider.overrideWithValue(prayerSettingsBox),
         prayerLocationBoxProvider.overrideWithValue(prayerLocationBox),
         voiceCommandsBoxProvider.overrideWithValue(voiceCommandsBox),
+        recentSearchesBoxProvider.overrideWithValue(recentSearchesBox),
+        tafsirCacheBoxProvider.overrideWithValue(tafsirCacheBox),
+        tafsirPreferencesBoxProvider.overrideWithValue(tafsirPreferencesBox),
+        recommendedSetupBoxProvider.overrideWithValue(recommendedSetupBox),
         httpCacheStoreProvider.overrideWithValue(httpCacheStore),
       ],
       child: const NoorQuranApp(),

@@ -5,12 +5,16 @@ import '../../../../core/router/app_router.dart';
 import '../../domain/entities/quiz_result.dart';
 import '../providers/quiz_providers.dart';
 
-const List<QuizType> _kPlayableQuizTypes = [QuizType.letterRecognition, QuizType.harakatQuiz];
+const List<QuizType> _kPlayableQuizTypes = [
+  QuizType.letterRecognition,
+  QuizType.harakatQuiz,
+  QuizType.wordQuiz,
+  QuizType.matchingGame,
+];
 
 /// Module 11: choose a quiz type and see your best-score history. Only the
 /// quiz types with real question data behind them are offered — the other
-/// [QuizType] values are reserved for when Word/Audio/Matching/Typing
-/// content lands.
+/// [QuizType] values are reserved for when Audio/Typing content lands.
 class QuizHomeScreen extends ConsumerWidget {
   const QuizHomeScreen({super.key});
 

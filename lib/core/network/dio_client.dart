@@ -11,10 +11,10 @@ import '../constants/api_constants.dart';
 class DioClient {
   const DioClient._();
 
-  static Dio create(CacheStore cacheStore) {
+  static Dio create(CacheStore cacheStore, {String baseUrl = ApiConstants.baseUrl}) {
     final dio = Dio(
       BaseOptions(
-        baseUrl: ApiConstants.baseUrl,
+        baseUrl: baseUrl,
         connectTimeout: ApiConstants.connectTimeout,
         receiveTimeout: ApiConstants.receiveTimeout,
         responseType: ResponseType.json,

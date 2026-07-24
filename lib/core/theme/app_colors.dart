@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 
-/// Central color palette. Deep emerald + gold accents evoke a modern,
-/// minimal Islamic aesthetic without leaning on literal ornamentation.
+/// Central color palette. Deep teal + emerald + gold accents evoke a
+/// premium, modern Islamic aesthetic without leaning on literal
+/// ornamentation. Icon-facing colors (`primary`/`secondary`) are kept dark
+/// and saturated enough to meet contrast against light surfaces — previous
+/// lighter greens read as washed-out against `backgroundLight`.
 class AppColors {
   const AppColors._();
 
-  static const Color primary = Color(0xFF0F6E5C);
-  static const Color primaryDark = Color(0xFF0A4F42);
-  static const Color primaryLight = Color(0xFF3D9683);
-  static const Color accentGold = Color(0xFFC9A24B);
+  static const Color primary = Color(0xFF0F4C5C);
+  static const Color primaryDark = Color(0xFF0A3743);
+  static const Color primaryLight = Color(0xFF3D7E93);
+  static const Color secondary = Color(0xFF0B6E4F);
+  static const Color secondaryDark = Color(0xFF074E38);
+  static const Color accentGold = Color(0xFFC89B3C);
 
-  static const Color backgroundLight = Color(0xFFFAF9F5);
+  static const Color backgroundLight = Color(0xFFF8F7F2);
   static const Color surfaceLight = Color(0xFFFFFFFF);
   static const Color backgroundDark = Color(0xFF0D1512);
   static const Color surfaceDark = Color(0xFF152420);

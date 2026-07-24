@@ -1,6 +1,8 @@
 import '../../domain/entities/tajweed_rule.dart';
 
-/// Static seed data for the 6 Tajweed rules covered by Module 5.
+/// Static seed data for the Tajweed rules covered by Module 5, spanning
+/// Makharij (articulation points), Sifaat (letter characteristics), and the
+/// core recitation rules (Ghunnah, Qalqalah, Ikhfa, Idgham, Iqlab, Madd).
 abstract class TajweedLocalDataSource {
   List<TajweedRule> getAllRules();
 }
@@ -12,6 +14,97 @@ class TajweedLocalDataSourceImpl implements TajweedLocalDataSource {
   List<TajweedRule> getAllRules() => _rules;
 
   static const List<TajweedRule> _rules = [
+    TajweedRule(
+      id: 'makharij_throat',
+      name: 'Makharij: The Throat (Al-Halq)',
+      category: 'Makharij',
+      description: 'The three articulation points inside the throat, each producing a distinct set of letters.',
+      ruleExplanation:
+          'The throat has three Makharij: the deepest part produces Hamza (ء) and Haa (ه); the middle produces '
+          '\'Ayn (ع) and Haa (ح); and the part nearest the mouth produces Ghayn (غ) and Khaa (خ). Each pair must '
+          'be distinguished clearly — confusing them changes the meaning of a word entirely.',
+      exampleAyahArabic: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
+      exampleAyahTransliteration: 'Alhamdu lillahi rabbi al-\'alameen',
+      highlightedLetterIndices: [1, 12],
+      audioAssetPath: 'assets/audio/learn_quran/tajweed/makharij_throat.mp3',
+      comparisonAudioAssetPath: 'assets/audio/learn_quran/tajweed/makharij_throat_comparison.mp3',
+    ),
+    TajweedRule(
+      id: 'makharij_tongue',
+      name: 'Makharij: The Tongue (Al-Lisan)',
+      category: 'Makharij',
+      description: 'The largest group of articulation points, covering most Arabic letters along the tongue.',
+      ruleExplanation:
+          'Ten Makharij run from the base of the tongue to its tip: Qaf and Kaf at the back against the soft '
+          'palate; Jeem, Sheen, and Yaa in the middle against the hard palate; Daad along the tongue\'s edge; '
+          'Laam, Noon, and Raa near the tip; and Taa, Daal, Taa\' along with Seen, Zaay, Saad, and Thaa, Dhaal, '
+          'Dhaa formed at the very tip against the teeth.',
+      exampleAyahArabic: 'قُلْ هُوَ اللَّهُ أَحَدٌ',
+      exampleAyahTransliteration: 'Qul huwa Allahu ahad',
+      highlightedLetterIndices: [0, 6],
+      audioAssetPath: 'assets/audio/learn_quran/tajweed/makharij_tongue.mp3',
+      comparisonAudioAssetPath: 'assets/audio/learn_quran/tajweed/makharij_tongue_comparison.mp3',
+    ),
+    TajweedRule(
+      id: 'makharij_lips_nasal',
+      name: 'Makharij: The Lips (Ash-Shafatayn) & Nasal Cavity',
+      category: 'Makharij',
+      description: 'Letters formed at the lips, plus the nasal cavity used for every Ghunnah sound.',
+      ruleExplanation:
+          'Faa is produced from the inner lower lip meeting the upper front teeth; Baa, Meem, and Waw are '
+          'produced with both lips. The nasal cavity (Al-Khayshoom) is a separate Makhraj on its own — it is the '
+          'source of every Ghunnah, whether from Noon, Meem, Idgham, or Ikhfa.',
+      exampleAyahArabic: 'وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ',
+      exampleAyahTransliteration: 'Wa ma arsalnaka illa rahmatan lil-\'alameen',
+      highlightedLetterIndices: [1, 2],
+      audioAssetPath: 'assets/audio/learn_quran/tajweed/makharij_lips_nasal.mp3',
+      comparisonAudioAssetPath: 'assets/audio/learn_quran/tajweed/makharij_lips_nasal_comparison.mp3',
+    ),
+    TajweedRule(
+      id: 'sifaat_hams_jahr',
+      name: 'Sifaat: Hams & Jahr (Breath vs. Voice)',
+      category: 'Sifaat',
+      description: 'Whether a letter is pronounced with an audible breath (Hams) or a strong, breathless voice (Jahr).',
+      ruleExplanation:
+          'The 10 Hams letters (ف ح ث ه ش خ ص س ك ت, remembered by "فحثه شخص سكت") release a puff of breath '
+          'because the vocal cords stay relaxed. The remaining 18 letters are Jahr — the vocal cords vibrate '
+          'fully, producing a firmer, breathless sound. Mixing the two changes a letter\'s character noticeably.',
+      exampleAyahArabic: 'فَصَلِّ لِرَبِّكَ وَانْحَرْ',
+      exampleAyahTransliteration: 'Fasalli lirabbika wanhar',
+      highlightedLetterIndices: [0, 8],
+      audioAssetPath: 'assets/audio/learn_quran/tajweed/sifaat_hams_jahr.mp3',
+      comparisonAudioAssetPath: 'assets/audio/learn_quran/tajweed/sifaat_hams_jahr_comparison.mp3',
+    ),
+    TajweedRule(
+      id: 'sifaat_shiddah_rikhawah',
+      name: 'Sifaat: Shiddah, Rikhawah & Tawassut (Firmness)',
+      category: 'Sifaat',
+      description: 'How freely the sound flows: fully stopped, fully flowing, or in between.',
+      ruleExplanation:
+          'Shiddah letters (أ ج د ق ط ب ك ت) fully stop the airflow. Rikhawah letters let the sound flow freely. '
+          'Five letters — Tawassut (ل ن ع م ر) — sit between the two, neither stopping nor flowing completely. '
+          'Recognizing which group a letter belongs to prevents over-hardening or over-softening it.',
+      exampleAyahArabic: 'إِنَّا أَنزَلْنَاهُ فِي لَيْلَةِ الْقَدْرِ',
+      exampleAyahTransliteration: 'Inna anzalnahu fee laylati al-qadr',
+      highlightedLetterIndices: [0, 5],
+      audioAssetPath: 'assets/audio/learn_quran/tajweed/sifaat_shiddah_rikhawah.mp3',
+      comparisonAudioAssetPath: 'assets/audio/learn_quran/tajweed/sifaat_shiddah_rikhawah_comparison.mp3',
+    ),
+    TajweedRule(
+      id: 'sifaat_tafkheem_tarqeeq',
+      name: 'Sifaat: Tafkheem & Tarqeeq (Heavy vs. Light)',
+      category: 'Sifaat',
+      description: 'Whether a letter is pronounced "heavy" (full-mouthed) or "light" (thin).',
+      ruleExplanation:
+          'The 7 Tafkheem (heavy) letters — خ ص ض غ ط ق ظ, remembered by "خص ضغط قظ" — are pronounced with the '
+          'back of the tongue raised, filling the mouth with sound. Every other letter is Tarqeeq (light), kept '
+          'thin and flat. Raa and Laam can shift between heavy and light depending on their vowel.',
+      exampleAyahArabic: 'وَالضُّحَىٰ وَاللَّيْلِ إِذَا سَجَىٰ',
+      exampleAyahTransliteration: 'Wa adh-dhuha wal-layli idha saja',
+      highlightedLetterIndices: [1, 2],
+      audioAssetPath: 'assets/audio/learn_quran/tajweed/sifaat_tafkheem_tarqeeq.mp3',
+      comparisonAudioAssetPath: 'assets/audio/learn_quran/tajweed/sifaat_tafkheem_tarqeeq_comparison.mp3',
+    ),
     TajweedRule(
       id: 'ghunnah',
       name: 'Ghunnah',

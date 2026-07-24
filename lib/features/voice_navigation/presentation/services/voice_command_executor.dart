@@ -8,6 +8,7 @@ import '../../../audio/presentation/providers/reciter_providers.dart';
 import '../../../audio/presentation/utils/audio_track_builder.dart';
 import '../../../bookmark/domain/entities/bookmarked_ayah.dart';
 import '../../../bookmark/presentation/providers/bookmark_providers.dart';
+import '../../../home/presentation/providers/home_providers.dart';
 import '../../../reader/presentation/providers/reader_providers.dart';
 import '../../../search/data/search_di.dart';
 import '../../../search/presentation/providers/search_providers.dart';
@@ -35,7 +36,8 @@ class VoiceCommandExecutor {
         context.goQuran();
         return const RecognizedCommandResult(success: true, message: 'Opening Quran.');
       case VoiceCommandType.openReader:
-        context.pushSurah(1);
+        final lastRead = ref.read(lastReadNotifierProvider).valueOrNull;
+        context.pushSurah(lastRead?.surahNumber ?? 1, ayahNumber: lastRead?.ayahNumber);
         return const RecognizedCommandResult(success: true, message: 'Opening the Reader.');
       case VoiceCommandType.openSearch:
         context.goSearch();
@@ -195,13 +197,18 @@ class VoiceCommandExecutor {
 
   Future<RecognizedCommandResult> _openAyah(VoiceCommand command, BuildContext context, WidgetRef ref) async {
     final ayahNumber = command.ayahNumber;
-    final currentTrack = ref.read(audioPlayerControllerProvider).currentTrack;
-    if (ayahNumber == null || currentTrack == null) {
+    if (ayahNumber == null) {
+      return const RecognizedCommandResult.unsupported(
+        'Please specify an Ayah number, for example "Open Surah Yasin Ayah 5".',
+      );
+    }
+    final surahNumber = _resolveSurahNumber(command, ref) ?? ref.read(audioPlayerControllerProvider).currentTrack?.surahNumber;
+    if (surahNumber == null) {
       return const RecognizedCommandResult.unsupported(
         'Please specify a Surah too, for example "Open Surah Yasin Ayah 5".',
       );
     }
-    context.pushSurah(currentTrack.surahNumber);
+    context.pushSurah(surahNumber, ayahNumber: ayahNumber);
     return RecognizedCommandResult(success: true, message: 'Navigating to Ayah $ayahNumber.');
   }
 

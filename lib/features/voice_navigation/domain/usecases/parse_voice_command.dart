@@ -190,25 +190,35 @@ class ParseVoiceCommand {
       final remainder = _stripAll(text, table.playTriggers);
       final hasAyah = _containsAny(remainder, table.ayahKeyword);
       final hasSurah = _containsAny(remainder, table.surahKeyword);
-      final number = _extractNumber(remainder);
 
       String? surahNameQuery;
+      int? surahNumber;
       int? ayahNumber;
       if (hasAyah) {
-        ayahNumber = number;
+        final withoutAyahWord = _stripAll(remainder, table.ayahKeyword);
+        ayahNumber = _extractNumber(withoutAyahWord);
+        final nameRemainder =
+            _stripAll(withoutAyahWord, table.surahKeyword).replaceAll(RegExp(r'\d+'), '').trim();
+        surahNumber = nameRemainder.isEmpty ? null : int.tryParse(nameRemainder);
+        surahNameQuery = nameRemainder.isEmpty || surahNumber != null ? null : nameRemainder;
       } else if (hasSurah) {
         final nameRemainder = _stripAll(remainder, table.surahKeyword);
-        surahNameQuery = nameRemainder.isEmpty ? null : nameRemainder;
+        surahNumber = int.tryParse(nameRemainder) ?? _extractNumber(nameRemainder);
+        surahNameQuery = nameRemainder.isEmpty || surahNumber != null ? null : nameRemainder;
       } else if (remainder.isNotEmpty) {
-        surahNameQuery = remainder;
+        surahNumber = int.tryParse(remainder) ?? _extractNumber(remainder);
+        surahNameQuery = surahNumber != null ? null : remainder;
       }
 
       return VoiceCommand(
         type: VoiceCommandType.play,
         rawText: raw,
         locale: locale,
-        confidence: (surahNameQuery != null || ayahNumber != null || remainder.isEmpty ? 0.85 : 0.5) *
+        confidence: (surahNameQuery != null || surahNumber != null || ayahNumber != null || remainder.isEmpty
+                ? 0.85
+                : 0.5) *
             engineConfidence,
+        surahNumber: surahNumber,
         surahNameQuery: surahNameQuery,
         ayahNumber: ayahNumber,
       );
@@ -385,22 +395,29 @@ class ParseVoiceCommand {
     }
 
     if (_containsAny(remainder, table.ayahKeyword)) {
-      final numberText = _stripAll(remainder, table.ayahKeyword);
-      final ayahNumber = _extractNumber(numberText);
+      final withoutAyahWord = _stripAll(remainder, table.ayahKeyword);
+      final ayahNumber = _extractNumber(withoutAyahWord);
+      // Whatever comes before the Ayah number/keyword is the Surah name, if
+      // any was spoken (e.g. "surah yasin ayah 5" -> "yasin").
+      final nameRemainder =
+          _stripAll(withoutAyahWord, table.surahKeyword).replaceAll(RegExp(r'\d+'), '').trim();
+      final surahNumber = nameRemainder.isEmpty ? null : int.tryParse(nameRemainder);
       return VoiceCommand(
         type: VoiceCommandType.openAyah,
         rawText: raw,
         locale: locale,
         confidence: (ayahNumber != null ? 0.9 : 0.4) * engineConfidence,
         ayahNumber: ayahNumber,
+        surahNumber: surahNumber,
+        surahNameQuery: nameRemainder.isEmpty || surahNumber != null ? null : nameRemainder,
       );
     }
 
-    // Either "surah <name>" or a bare name/number ("Open Yasin").
+    // Either "surah <name>" or a bare name/number ("Open Yasin", "Open Surah One").
     final nameRemainder = _stripAll(remainder, table.surahKeyword);
     if (nameRemainder.isEmpty) return null;
 
-    final surahNumber = int.tryParse(nameRemainder);
+    final surahNumber = int.tryParse(nameRemainder) ?? _extractNumber(nameRemainder);
     return VoiceCommand(
       type: VoiceCommandType.openSurah,
       rawText: raw,

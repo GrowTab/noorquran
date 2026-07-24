@@ -18,6 +18,12 @@ const Map<String, IconData> _kAchievementIcons = {
   'first_memorized': Icons.school_outlined,
   'plan_completed': Icons.military_tech_outlined,
   'first_share': Icons.share_outlined,
+  'learn_first_lesson': Icons.school_outlined,
+  'learn_ten_lessons': Icons.menu_book_outlined,
+  'learn_fifty_lessons': Icons.auto_stories_outlined,
+  'learn_streak_7': Icons.local_fire_department_outlined,
+  'learn_xp_500': Icons.bolt_outlined,
+  'learn_perfect_quiz': Icons.emoji_events_outlined,
 };
 
 /// Gamification screen: every achievement, unlocked or locked, with when

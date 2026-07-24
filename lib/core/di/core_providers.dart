@@ -4,6 +4,7 @@ import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import '../constants/quran_com_api_constants.dart';
 import '../network/dio_client.dart';
 import '../network/network_info.dart';
 
@@ -26,6 +27,14 @@ final httpCacheStoreProvider = Provider<CacheStore>((ref) {
 
 final dioProvider = Provider<Dio>((ref) {
   return DioClient.create(ref.watch(httpCacheStoreProvider));
+});
+
+/// Separate Dio instance for the Quran.com Content API (Tafsir texts, Surah
+/// backgrounds, word-by-word), which has a different base URL than the
+/// AlQuran Cloud API [dioProvider] is configured for. Shares the same HTTP
+/// cache store so Tafsir responses also survive offline.
+final quranComDioProvider = Provider<Dio>((ref) {
+  return DioClient.create(ref.watch(httpCacheStoreProvider), baseUrl: QuranComApiConstants.baseUrl);
 });
 
 /// Must be overridden in `main.dart` with the opened box instances.
@@ -103,4 +112,20 @@ final learnQuranBoxProvider = Provider<Box>((ref) {
 
 final voiceCommandsBoxProvider = Provider<Box>((ref) {
   throw UnimplementedError('voiceCommandsBoxProvider must be overridden in main()');
+});
+
+final recentSearchesBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('recentSearchesBoxProvider must be overridden in main()');
+});
+
+final tafsirCacheBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('tafsirCacheBoxProvider must be overridden in main()');
+});
+
+final tafsirPreferencesBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('tafsirPreferencesBoxProvider must be overridden in main()');
+});
+
+final recommendedSetupBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('recommendedSetupBoxProvider must be overridden in main()');
 });

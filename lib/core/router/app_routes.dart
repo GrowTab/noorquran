@@ -13,7 +13,8 @@ class AppRoutes {
   static const String settings = '/settings';
 
   static const String readerPattern = '/reader/:surahNumber';
-  static String reader(int surahNumber) => '/reader/$surahNumber';
+  static String reader(int surahNumber, {int? ayahNumber}) =>
+      ayahNumber == null ? '/reader/$surahNumber' : '/reader/$surahNumber?ayah=$ayahNumber';
 
   static const String juzList = '/juz';
   static const String juzReaderPattern = '/juz-reader/:juzNumber';
@@ -81,6 +82,14 @@ class AppRoutes {
   static const String learnQuranQuiz = '/learn-quran/quiz';
   static const String learnQuranQuizSessionPattern = '/learn-quran/quiz/:quizType';
   static String learnQuranQuizSession(String quizType) => '/learn-quran/quiz/$quizType';
+
+  static const String tafsirPattern = '/tafsir/:surahNumber/:ayahNumber';
+  static String tafsir(int surahNumber, int ayahNumber) => '/tafsir/$surahNumber/$ayahNumber';
+
+  static const String surahIntroductionPattern = '/surah-introduction/:surahNumber';
+  static String surahIntroduction(int surahNumber) => '/surah-introduction/$surahNumber';
+
+  static const String listeningExperienceSettings = '/settings/listening-experience';
 }
 
 extension AppRoutesNavigation on BuildContext {
@@ -99,8 +108,11 @@ extension AppRoutesNavigation on BuildContext {
   /// Switches to the Settings tab.
   void goSettingsTab() => GoRouter.of(this).go(AppRoutes.settings);
 
-  /// Opens the Reader screen for the given Surah number (1-114).
-  void pushSurah(int surahNumber) => GoRouter.of(this).push(AppRoutes.reader(surahNumber));
+  /// Opens the Reader screen for the given Surah number (1-114), optionally
+  /// scrolling straight to a saved Ayah (e.g. resuming from "Continue
+  /// Reading" or a voice command like "Open Surah Yasin Ayah 5").
+  void pushSurah(int surahNumber, {int? ayahNumber}) =>
+      GoRouter.of(this).push(AppRoutes.reader(surahNumber, ayahNumber: ayahNumber));
 
   /// Replaces the current Reader screen with the given Surah number, so
   /// advancing to the next Surah after finishing one doesn't pile up on the
@@ -241,4 +253,21 @@ extension AppRoutesNavigation on BuildContext {
     /// Opens a Quiz session for the given quiz type.
     void pushLearnQuranQuizSession(QuizType quizType) =>
       GoRouter.of(this).push(AppRoutes.learnQuranQuizSession(quizType.name));
+
+  /// Opens the Tafsir screen for a single Ayah.
+  void pushTafsir(int surahNumber, int ayahNumber) =>
+      GoRouter.of(this).push(AppRoutes.tafsir(surahNumber, ayahNumber));
+
+  /// Replaces the current Tafsir screen with an adjacent Ayah (prev/next
+  /// navigation), so browsing verse-by-verse doesn't pile up on the back stack.
+  void pushReplacementTafsir(int surahNumber, int ayahNumber) =>
+      GoRouter.of(this).pushReplacement(AppRoutes.tafsir(surahNumber, ayahNumber));
+
+  /// Opens a Surah's full introduction/background screen.
+  void pushSurahIntroduction(int surahNumber) =>
+      GoRouter.of(this).push(AppRoutes.surahIntroduction(surahNumber));
+
+  /// Opens the Premium Listening Experience settings (listening mode,
+  /// translation language, pauses, reflection duration).
+  void pushListeningExperienceSettings() => GoRouter.of(this).push(AppRoutes.listeningExperienceSettings);
 }

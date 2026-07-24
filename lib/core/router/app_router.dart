@@ -8,6 +8,7 @@ import '../../features/surah/presentation/screens/surah_list_screen.dart';
 import '../../features/search/presentation/screens/search_screen.dart';
 import '../../features/bookmark/presentation/screens/bookmarks_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/listening_experience/presentation/screens/listening_experience_settings_screen.dart';
 import '../../features/reader/presentation/screens/reader_screen.dart';
 import '../../features/juz/presentation/screens/juz_list_screen.dart';
 import '../../features/juz/presentation/screens/juz_reader_screen.dart';
@@ -55,6 +56,8 @@ import '../../features/learn_quran/presentation/screens/daily_lessons_screen.dar
 import '../../features/learn_quran/presentation/screens/quiz_home_screen.dart';
 import '../../features/learn_quran/presentation/screens/quiz_session_screen.dart';
 import '../../features/learn_quran/domain/entities/quiz_result.dart';
+import '../../features/tafsir/presentation/screens/surah_introduction_screen.dart';
+import '../../features/tafsir/presentation/screens/tafsir_screen.dart';
 
 part 'app_routes.dart';
 
@@ -74,6 +77,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => ReaderScreen(
           surahNumber: int.parse(state.pathParameters['surahNumber']!),
+          initialAyahNumber: int.tryParse(state.uri.queryParameters['ayah'] ?? ''),
         ),
       ),
       GoRoute(
@@ -124,6 +128,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.hifzPlanPattern,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => HifzPlanRoute(planId: state.pathParameters['planId']!),
+      ),
+      GoRoute(
+        path: AppRoutes.listeningExperienceSettings,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const ListeningExperienceSettingsScreen(),
       ),
       GoRoute(
         path: AppRoutes.islamicTools,
@@ -299,6 +308,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) =>
             QuizSessionScreen(quizType: QuizType.values.byName(state.pathParameters['quizType']!)),
+      ),
+      GoRoute(
+        path: AppRoutes.tafsirPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => TafsirScreen(
+          surahNumber: int.parse(state.pathParameters['surahNumber']!),
+          ayahNumberInSurah: int.parse(state.pathParameters['ayahNumber']!),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.surahIntroductionPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => SurahIntroductionScreen(
+          surahNumber: int.parse(state.pathParameters['surahNumber']!),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),

@@ -40,3 +40,29 @@ final surahQuickMatchesProvider = Provider<List<SurahQuickMatch>>((ref) {
   final query = ref.watch(searchQueryProvider);
   return ref.watch(getSurahQuickMatchesProvider).call(query);
 });
+
+/// Persisted search history (Hive-backed), latest first, deduplicated, and
+/// capped at 20 entries by [RecentSearchesLocalDataSource]. The Hive box is
+/// opened before `runApp` (see `main.dart`), so the initial read here is
+/// synchronous and survives app restarts.
+class RecentSearchesNotifier extends Notifier<List<String>> {
+  @override
+  List<String> build() => ref.watch(recentSearchesLocalDataSourceProvider).getRecentSearches();
+
+  Future<void> add(String query) async {
+    await ref.read(recentSearchesLocalDataSourceProvider).addSearch(query);
+    state = ref.read(recentSearchesLocalDataSourceProvider).getRecentSearches();
+  }
+
+  Future<void> remove(String query) async {
+    await ref.read(recentSearchesLocalDataSourceProvider).removeSearch(query);
+    state = ref.read(recentSearchesLocalDataSourceProvider).getRecentSearches();
+  }
+
+  Future<void> clear() async {
+    await ref.read(recentSearchesLocalDataSourceProvider).clearAll();
+    state = const [];
+  }
+}
+
+final recentSearchesNotifierProvider = NotifierProvider<RecentSearchesNotifier, List<String>>(RecentSearchesNotifier.new);

@@ -15,6 +15,10 @@ class AchievementContext extends Equatable {
   final int memorizedAyahCount;
   final bool hasCompletedAMemorizationPlan;
   final bool hasSharedAVerse;
+  final int learnQuranLessonsCompleted;
+  final int learnQuranXp;
+  final int learnQuranLongestStreak;
+  final int perfectQuizCount;
 
   const AchievementContext({
     this.totalAyahsRead = 0,
@@ -28,6 +32,10 @@ class AchievementContext extends Equatable {
     this.memorizedAyahCount = 0,
     this.hasCompletedAMemorizationPlan = false,
     this.hasSharedAVerse = false,
+    this.learnQuranLessonsCompleted = 0,
+    this.learnQuranXp = 0,
+    this.learnQuranLongestStreak = 0,
+    this.perfectQuizCount = 0,
   });
 
   @override
@@ -43,5 +51,9 @@ class AchievementContext extends Equatable {
         memorizedAyahCount,
         hasCompletedAMemorizationPlan,
         hasSharedAVerse,
+        learnQuranLessonsCompleted,
+        learnQuranXp,
+        learnQuranLongestStreak,
+        perfectQuizCount,
       ];
 }

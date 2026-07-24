@@ -3,8 +3,9 @@ import '../../domain/entities/surah_lesson.dart';
 import '../../domain/entities/surah_lesson_line.dart';
 
 /// Static seed data for Module 8 (Learn Surahs): Al-Fatiha, Al-Ikhlas,
-/// Al-Falaq, and An-Nas, each broken into line-by-line lessons with a
-/// word-by-word breakdown. Arabic text is standard Uthmani-style; audio
+/// Al-Falaq, An-Nas, Al-Kawthar, Al-Asr, An-Nasr, and Quraysh, each broken
+/// into line-by-line lessons with a word-by-word breakdown. Arabic text is
+/// standard Uthmani-style; audio
 /// assets are wired but not yet bundled (see [SurahLessonLine.audioAssetPath]
 /// and each [ReadingWord.audioAssetPath]).
 ///
@@ -347,6 +348,208 @@ class SurahLessonsLocalDataSourceImpl implements SurahLessonsLocalDataSource {
             ('وَالنَّاسِ', 'Wan-nas', 'and mankind'),
           ]),
           audioAssetPath: 'assets/audio/learn_quran/surahs/an_nas_6.mp3',
+        ),
+      ],
+    ),
+    SurahLesson(
+      id: 'al_kawthar',
+      name: 'Al-Kawthar',
+      lines: [
+        SurahLessonLine(
+          id: 'kawthar_1',
+          arabic: 'إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ',
+          transliteration: 'Inna a\'taynaka al-kawthar',
+          translation: 'Indeed, We have granted you al-Kawthar.',
+          words: _words('kawthar_1', 'al_kawthar', const [
+            ('إِنَّا', 'Inna', 'Indeed, We'),
+            ('أَعْطَيْنَاكَ', 'A\'taynaka', 'have granted you'),
+            ('الْكَوْثَرَ', 'Al-kawthar', 'al-Kawthar'),
+          ]),
+          audioAssetPath: 'assets/audio/learn_quran/surahs/al_kawthar_1.mp3',
+        ),
+        SurahLessonLine(
+          id: 'kawthar_2',
+          arabic: 'فَصَلِّ لِرَبِّكَ وَانْحَرْ',
+          transliteration: 'Fasalli lirabbika wanhar',
+          translation: 'So pray to your Lord and sacrifice.',
+          words: _words('kawthar_2', 'al_kawthar', const [
+            ('فَصَلِّ', 'Fasalli', 'So pray'),
+            ('لِرَبِّكَ', 'Lirabbika', 'to your Lord'),
+            ('وَانْحَرْ', 'Wanhar', 'and sacrifice'),
+          ]),
+          audioAssetPath: 'assets/audio/learn_quran/surahs/al_kawthar_2.mp3',
+        ),
+        SurahLessonLine(
+          id: 'kawthar_3',
+          arabic: 'إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ',
+          transliteration: 'Inna shani\'aka huwa al-abtar',
+          translation: 'Indeed, your enemy is the one cut off.',
+          words: _words('kawthar_3', 'al_kawthar', const [
+            ('إِنَّ', 'Inna', 'Indeed'),
+            ('شَانِئَكَ', 'Shani\'aka', 'your enemy'),
+            ('هُوَ', 'Huwa', 'he is'),
+            ('الْأَبْتَرُ', 'Al-abtar', 'the one cut off'),
+          ]),
+          audioAssetPath: 'assets/audio/learn_quran/surahs/al_kawthar_3.mp3',
+        ),
+      ],
+    ),
+    SurahLesson(
+      id: 'al_asr',
+      name: 'Al-Asr',
+      lines: [
+        SurahLessonLine(
+          id: 'asr_1',
+          arabic: 'وَالْعَصْرِ',
+          transliteration: 'Wal-\'asr',
+          translation: 'By time,',
+          words: _words('asr_1', 'al_asr', const [
+            ('وَالْعَصْرِ', 'Wal-\'asr', 'By time'),
+          ]),
+          audioAssetPath: 'assets/audio/learn_quran/surahs/al_asr_1.mp3',
+        ),
+        SurahLessonLine(
+          id: 'asr_2',
+          arabic: 'إِنَّ الْإِنسَانَ لَفِي خُسْرٍ',
+          transliteration: 'Inna al-insana lafee khusr',
+          translation: 'Indeed, mankind is in loss,',
+          words: _words('asr_2', 'al_asr', const [
+            ('إِنَّ', 'Inna', 'Indeed'),
+            ('الْإِنسَانَ', 'Al-insana', 'mankind'),
+            ('لَفِي', 'Lafee', 'is in'),
+            ('خُسْرٍ', 'Khusr', 'loss'),
+          ]),
+          audioAssetPath: 'assets/audio/learn_quran/surahs/al_asr_2.mp3',
+        ),
+        SurahLessonLine(
+          id: 'asr_3',
+          arabic: 'إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ',
+          transliteration: 'Illa alladheena amanu wa \'amilu as-salihati wa tawasaw bil-haqqi wa tawasaw bis-sabr',
+          translation:
+              'Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience.',
+          words: _words('asr_3', 'al_asr', const [
+            ('إِلَّا', 'Illa', 'Except for'),
+            ('الَّذِينَ', 'Alladheena', 'those who'),
+            ('آمَنُوا', 'Amanu', 'have believed'),
+            ('وَعَمِلُوا', 'Wa \'amilu', 'and done'),
+            ('الصَّالِحَاتِ', 'As-salihati', 'righteous deeds'),
+            ('وَتَوَاصَوْا', 'Wa tawasaw', 'and advised each other'),
+            ('بِالْحَقِّ', 'Bil-haqqi', 'to truth'),
+            ('وَتَوَاصَوْا', 'Wa tawasaw', 'and advised each other'),
+            ('بِالصَّبْرِ', 'Bis-sabr', 'to patience'),
+          ]),
+          audioAssetPath: 'assets/audio/learn_quran/surahs/al_asr_3.mp3',
+        ),
+      ],
+    ),
+    SurahLesson(
+      id: 'an_nasr',
+      name: 'An-Nasr',
+      lines: [
+        SurahLessonLine(
+          id: 'nasr_1',
+          arabic: 'إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ',
+          transliteration: 'Idha ja\'a nasrullahi wal-fath',
+          translation: 'When the victory of Allah has come and the conquest,',
+          words: _words('nasr_1', 'an_nasr', const [
+            ('إِذَا', 'Idha', 'When'),
+            ('جَاءَ', 'Ja\'a', 'has come'),
+            ('نَصْرُ', 'Nasru', 'the victory of'),
+            ('اللَّهِ', 'Allahi', 'Allah'),
+            ('وَالْفَتْحُ', 'Wal-fath', 'and the conquest'),
+          ]),
+          audioAssetPath: 'assets/audio/learn_quran/surahs/an_nasr_1.mp3',
+        ),
+        SurahLessonLine(
+          id: 'nasr_2',
+          arabic: 'وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا',
+          transliteration: 'Wa ra\'ayta an-nasa yadkhuloona fee deenillahi afwaja',
+          translation: 'And you see the people entering into the religion of Allah in multitudes,',
+          words: _words('nasr_2', 'an_nasr', const [
+            ('وَرَأَيْتَ', 'Wa ra\'ayta', 'And you see'),
+            ('النَّاسَ', 'An-nasa', 'the people'),
+            ('يَدْخُلُونَ', 'Yadkhuloona', 'entering'),
+            ('فِي', 'Fee', 'into'),
+            ('دِينِ', 'Deeni', 'the religion of'),
+            ('اللَّهِ', 'Allahi', 'Allah'),
+            ('أَفْوَاجًا', 'Afwaja', 'in multitudes'),
+          ]),
+          audioAssetPath: 'assets/audio/learn_quran/surahs/an_nasr_2.mp3',
+        ),
+        SurahLessonLine(
+          id: 'nasr_3',
+          arabic: 'فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ إِنَّهُ كَانَ تَوَّابًا',
+          transliteration: 'Fasabbih bihamdi rabbika wastaghfirhu, innahu kana tawwaba',
+          translation: 'Then exalt Him with praise of your Lord and ask forgiveness of Him. Indeed, He is ever Accepting of repentance.',
+          words: _words('nasr_3', 'an_nasr', const [
+            ('فَسَبِّحْ', 'Fasabbih', 'Then exalt Him'),
+            ('بِحَمْدِ', 'Bihamdi', 'with praise of'),
+            ('رَبِّكَ', 'Rabbika', 'your Lord'),
+            ('وَاسْتَغْفِرْهُ', 'Wastaghfirhu', 'and ask forgiveness of Him'),
+            ('إِنَّهُ', 'Innahu', 'Indeed, He'),
+            ('كَانَ', 'Kana', 'is ever'),
+            ('تَوَّابًا', 'Tawwaba', 'Accepting of repentance'),
+          ]),
+          audioAssetPath: 'assets/audio/learn_quran/surahs/an_nasr_3.mp3',
+        ),
+      ],
+    ),
+    SurahLesson(
+      id: 'quraysh',
+      name: 'Quraysh',
+      lines: [
+        SurahLessonLine(
+          id: 'quraysh_1',
+          arabic: 'لِإِيلَافِ قُرَيْشٍ',
+          transliteration: 'Li\'eelafi Quraysh',
+          translation: 'For the accustomed security of the Quraysh,',
+          words: _words('quraysh_1', 'quraysh', const [
+            ('لِإِيلَافِ', 'Li\'eelafi', 'For the accustomed security of'),
+            ('قُرَيْشٍ', 'Quraysh', 'the Quraysh'),
+          ]),
+          audioAssetPath: 'assets/audio/learn_quran/surahs/quraysh_1.mp3',
+        ),
+        SurahLessonLine(
+          id: 'quraysh_2',
+          arabic: 'إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ',
+          transliteration: 'Eelafihim rihlata ash-shita\'i was-sayf',
+          translation: 'Their accustomed security in the caravan of winter and summer,',
+          words: _words('quraysh_2', 'quraysh', const [
+            ('إِيلَافِهِمْ', 'Eelafihim', 'Their accustomed security'),
+            ('رِحْلَةَ', 'Rihlata', 'in the caravan of'),
+            ('الشِّتَاءِ', 'Ash-shita\'i', 'winter'),
+            ('وَالصَّيْفِ', 'Was-sayf', 'and summer'),
+          ]),
+          audioAssetPath: 'assets/audio/learn_quran/surahs/quraysh_2.mp3',
+        ),
+        SurahLessonLine(
+          id: 'quraysh_3',
+          arabic: 'فَلْيَعْبُدُوا رَبَّ هَٰذَا الْبَيْتِ',
+          transliteration: 'Falya\'budoo rabba hadha al-bayt',
+          translation: 'Let them worship the Lord of this House,',
+          words: _words('quraysh_3', 'quraysh', const [
+            ('فَلْيَعْبُدُوا', 'Falya\'budoo', 'Let them worship'),
+            ('رَبَّ', 'Rabba', 'the Lord of'),
+            ('هَٰذَا', 'Hadha', 'this'),
+            ('الْبَيْتِ', 'Al-bayt', 'House'),
+          ]),
+          audioAssetPath: 'assets/audio/learn_quran/surahs/quraysh_3.mp3',
+        ),
+        SurahLessonLine(
+          id: 'quraysh_4',
+          arabic: 'الَّذِي أَطْعَمَهُم مِّن جُوعٍ وَآمَنَهُم مِّنْ خَوْفٍ',
+          transliteration: 'Alladhi at\'amahum min ju\'in wa amanahum min khawf',
+          translation: 'Who has fed them, [saving them] from hunger and made them safe from fear.',
+          words: _words('quraysh_4', 'quraysh', const [
+            ('الَّذِي', 'Alladhi', 'Who'),
+            ('أَطْعَمَهُم', 'At\'amahum', 'has fed them'),
+            ('مِّن', 'Min', 'from'),
+            ('جُوعٍ', 'Ju\'in', 'hunger'),
+            ('وَآمَنَهُم', 'Wa amanahum', 'and made them safe'),
+            ('مِّنْ', 'Min', 'from'),
+            ('خَوْفٍ', 'Khawf', 'fear'),
+          ]),
+          audioAssetPath: 'assets/audio/learn_quran/surahs/quraysh_4.mp3',
         ),
       ],
     ),

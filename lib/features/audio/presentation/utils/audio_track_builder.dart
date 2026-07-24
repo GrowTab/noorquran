@@ -18,6 +18,7 @@ class AudioTrackBuilder {
             surahNameArabic: detail.nameArabic,
             ayahNumberInSurah: ayah.numberInSurah,
             audioUrl: AudioConstants.ayahAudioUrl(ayah.globalNumber, reciterEdition),
+            translationText: ayah.translationText,
           ),
       ];
 
@@ -30,6 +31,7 @@ class AudioTrackBuilder {
             surahNameArabic: juzAyah.surahNameEnglish,
             ayahNumberInSurah: juzAyah.ayah.numberInSurah,
             audioUrl: AudioConstants.ayahAudioUrl(juzAyah.ayah.globalNumber, reciterEdition),
+            translationText: juzAyah.ayah.translationText,
           ),
       ];
 }

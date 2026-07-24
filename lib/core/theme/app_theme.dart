@@ -39,6 +39,7 @@ class AppTheme {
         indicatorColor: scheme.primaryContainer,
         elevation: 2,
       ),
+      iconTheme: IconThemeData(color: AppColors.primaryDark, size: 24),
       splashFactory: InkSparkle.splashFactory,
     );
   }
@@ -72,6 +73,7 @@ class AppTheme {
         indicatorColor: scheme.primaryContainer,
         elevation: 2,
       ),
+      iconTheme: IconThemeData(color: AppColors.primaryLight, size: 24),
       splashFactory: InkSparkle.splashFactory,
     );
   }

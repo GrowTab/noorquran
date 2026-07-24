@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../bookmark/presentation/providers/bookmark_providers.dart';
 import '../../../collections/presentation/providers/collection_providers.dart';
 import '../../../hifz/presentation/providers/hifz_providers.dart';
+import '../../../learn_quran/data/learn_quran_di.dart';
 import '../../../notes/presentation/providers/note_providers.dart';
 import '../../../reading_progress/presentation/providers/reading_progress_providers.dart';
 import '../../data/achievements_di.dart';
@@ -20,9 +21,13 @@ final achievementContextProvider = Provider<AchievementContext>((ref) {
   final memorized = ref.watch(memorizedAyahsProvider);
   final plans = ref.watch(memorizationPlansProvider);
   final hasSharedVerse = ref.watch(hasSharedVerseProvider);
+  final learnQuranStats = ref.watch(learnQuranRepositoryProvider).getLearnerStats();
+  final learnQuranQuizResults = ref.watch(learnQuranRepositoryProvider).getQuizResults();
 
   final collectionAyahCount = collections.fold<int>(0, (sum, c) => sum + c.ayahs.length);
   final hasCompletedPlan = plans.any((plan) => ref.watch(planProgressProvider(plan)) >= 1);
+  final perfectQuizCount =
+      learnQuranQuizResults.where((r) => r.totalQuestions > 0 && r.score == r.totalQuestions).length;
 
   return AchievementContext(
     totalAyahsRead: readingStats.totalAyahsRead,
@@ -36,6 +41,10 @@ final achievementContextProvider = Provider<AchievementContext>((ref) {
     memorizedAyahCount: memorized.length,
     hasCompletedAMemorizationPlan: hasCompletedPlan,
     hasSharedAVerse: hasSharedVerse,
+    learnQuranLessonsCompleted: learnQuranStats.completedLessonIds.length,
+    learnQuranXp: learnQuranStats.totalXp,
+    learnQuranLongestStreak: learnQuranStats.longestStreak,
+    perfectQuizCount: perfectQuizCount,
   );
 });
 

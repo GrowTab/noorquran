@@ -82,4 +82,40 @@ final List<AchievementDefinition> kAchievementDefinitions = [
     description: 'Shared a verse for the first time.',
     isUnlocked: (c) => c.hasSharedAVerse,
   ),
+  AchievementDefinition(
+    id: 'learn_first_lesson',
+    title: 'First Lesson',
+    description: 'Completed your first Learn Quran lesson.',
+    isUnlocked: (c) => c.learnQuranLessonsCompleted >= 1,
+  ),
+  AchievementDefinition(
+    id: 'learn_ten_lessons',
+    title: 'Dedicated Learner',
+    description: 'Completed 10 Learn Quran lessons.',
+    isUnlocked: (c) => c.learnQuranLessonsCompleted >= 10,
+  ),
+  AchievementDefinition(
+    id: 'learn_fifty_lessons',
+    title: 'Quran Scholar in the Making',
+    description: 'Completed 50 Learn Quran lessons.',
+    isUnlocked: (c) => c.learnQuranLessonsCompleted >= 50,
+  ),
+  AchievementDefinition(
+    id: 'learn_streak_7',
+    title: 'Learning Streak',
+    description: 'Kept a 7-day Learn Quran streak.',
+    isUnlocked: (c) => c.learnQuranLongestStreak >= 7,
+  ),
+  AchievementDefinition(
+    id: 'learn_xp_500',
+    title: 'Rising Reciter',
+    description: 'Earned 500 XP in Learn Quran.',
+    isUnlocked: (c) => c.learnQuranXp >= 500,
+  ),
+  AchievementDefinition(
+    id: 'learn_perfect_quiz',
+    title: 'Perfect Score',
+    description: 'Answered every question correctly in a Learn Quran quiz.',
+    isUnlocked: (c) => c.perfectQuizCount >= 1,
+  ),
 ];

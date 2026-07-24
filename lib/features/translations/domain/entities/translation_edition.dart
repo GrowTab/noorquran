@@ -24,3 +24,13 @@ const List<TranslationEdition> kAvailableTranslations = [
   TranslationEdition(identifier: 'ur.jalandhry', language: 'Urdu', name: 'Fateh Muhammad Jalandhry'),
   TranslationEdition(identifier: 'ar.muyassar', language: 'Arabic', name: 'Tafsir Al-Muyassar'),
 ];
+
+/// Maps a translation edition's language to a `flutter_tts` language code,
+/// for spoken-translation playback in the Listening Experience.
+extension TranslationEditionSpeech on TranslationEdition {
+  String get ttsLanguageCode => switch (language) {
+        'Urdu' => 'ur-PK',
+        'Arabic' => 'ar-SA',
+        _ => 'en-US',
+      };
+}

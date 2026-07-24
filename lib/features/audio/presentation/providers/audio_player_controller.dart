@@ -113,6 +113,14 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
     await _fadeVolume(from: 0, to: 1);
   }
 
+  /// Plays a single [AudioTrack] to completion, for the Listening
+  /// Experience's Ayah-by-Ayah sequencing — reuses the same [_player]
+  /// instance as [playQueue] rather than creating a second one.
+  Future<void> playSingleAndWaitCompletion(AudioTrack track) async {
+    await playQueue([track], startIndex: 0);
+    await _player.processingStateStream.firstWhere((s) => s == ProcessingState.completed);
+  }
+
   Future<void> togglePlayPause() async {
     if (state.isCasting) {
       final isPlaying = GoogleCastRemoteMediaClient.instance.mediaStatus?.playerState == CastMediaPlayerState.playing;

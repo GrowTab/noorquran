@@ -7,6 +7,8 @@ import '../../../../common/widgets/shimmer_box.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../prayer_times/presentation/providers/prayer_times_providers.dart';
 import '../../../prayer_times/presentation/widgets/next_prayer_countdown_card.dart';
+import '../../../recommended_setup/presentation/providers/recommended_setup_providers.dart';
+import '../../../recommended_setup/presentation/widgets/recommended_setup_sheet.dart';
 import '../providers/home_providers.dart';
 import '../widgets/continue_reading_card.dart';
 import '../widgets/daily_verse_card.dart';
@@ -17,11 +19,27 @@ import '../widgets/surah_tile_card.dart';
 
 /// The Home tab: greeting, continue-reading, daily verse, quick actions,
 /// recently played, and popular Surahs — per the product spec.
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (ref.read(shouldShowRecommendedSetupProvider)) {
+        showRecommendedSetupSheet(context, ref);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final lastRead = ref.watch(lastReadNotifierProvider);
     final dailyVerse = ref.watch(dailyVerseProvider);
     final popularSurahs = ref.watch(popularSurahsProvider);
@@ -59,7 +77,7 @@ class HomeScreen extends ConsumerWidget {
               lastRead.when(
                 data: (value) => ContinueReadingCard(
                   lastRead: value,
-                  onTap: () => context.pushSurah(value?.surahNumber ?? 1),
+                  onTap: () => context.pushSurah(value?.surahNumber ?? 1, ayahNumber: value?.ayahNumber),
                   onTogglePause: value == null
                       ? null
                       : () => ref.read(lastReadNotifierProvider.notifier).togglePause(),
@@ -91,6 +109,7 @@ class HomeScreen extends ConsumerWidget {
                   QuickAction(icon: Icons.download_rounded, label: 'Downloads', onTap: () => context.pushDownloads()),
                   QuickAction(icon: Icons.search_rounded, label: 'Search', onTap: () => context.go(AppRoutes.search)),
                   QuickAction(icon: Icons.access_time_rounded, label: 'Prayer Times', onTap: () => context.pushPrayerTimes()),
+                  QuickAction(icon: Icons.explore_outlined, label: 'Qibla Direction', onTap: () => context.pushQibla()),
                   QuickAction(icon: Icons.mosque_outlined, label: 'Islamic Tools', onTap: () => context.pushIslamicTools()),
                   QuickAction(icon: Icons.topic_outlined, label: 'Topics', onTap: () => context.pushTopics()),
                   QuickAction(icon: Icons.auto_stories_outlined, label: 'Quran Index', onTap: () => context.pushQuranIndex()),
