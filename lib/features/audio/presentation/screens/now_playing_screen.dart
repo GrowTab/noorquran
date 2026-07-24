@@ -196,20 +196,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                       children: [
                         IslamicPatternArt(size: 160, color: AppColors.accentGold),
                         const SizedBox(height: AppSpacing.lg),
-                        Text(
-                          'Quran Ayat is playing',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: AppColors.accentGold,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          track.surahNameEnglish,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
                         if (playerState.isCasting) ...[
                           const SizedBox(height: AppSpacing.sm),
                           Row(
