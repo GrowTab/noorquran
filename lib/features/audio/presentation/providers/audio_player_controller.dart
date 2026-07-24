@@ -10,25 +10,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
+import '../../../home/presentation/providers/home_providers.dart';
+import '../../../reader/presentation/providers/reader_providers.dart';
 import '../../domain/entities/audio_track.dart';
 import '../../domain/entities/repeat_mode.dart';
+import '../utils/audio_track_builder.dart';
 import 'audio_player_state.dart';
+import 'reciter_providers.dart';
 
 const Duration _kFadeDuration = Duration(milliseconds: 600);
+const int _kLastSurahNumber = 114;
 
-/// Owns the single `just_audio` [AudioPlayer] instance for the whole app and
-/// exposes it as an immutable [AudioPlayerState] snapshot. A full Surah's
-/// Ayahs are loaded as a [ConcatenatingAudioSource] so Next/Previous Ayah,
-/// gapless auto-advance, and Repeat Ayah/Surah all come from `just_audio`
-/// directly rather than being reimplemented here. AB-range repeat and the
-/// sleep timer are the two behaviors `just_audio` has no native support for,
-/// so they're layered on top by watching the existing streams.
 class AudioPlayerController extends Notifier<AudioPlayerState> {
   late final AudioPlayer _player;
   Timer? _sleepTimer;
   StreamSubscription<GoogleCastSession?>? _castSessionSub;
   StreamSubscription<GoggleCastMediaStatus?>? _castMediaStatusSub;
   StreamSubscription<Duration>? _castPositionSub;
+
+  /// Whether the active queue is a full-surah playback session (started via
+  /// [playSurah]) as opposed to a one-off single-ayah play (e.g. Verse of the
+  /// Day) — gates both last-read persistence and surah-to-surah auto-advance.
+  bool _isSurahSession = false;
+
+  /// Ayah page numbers by global Ayah number for the surah currently loaded
+  /// via [playSurah], so last-read position can carry a real page number.
+  Map<int, int> _pageByGlobalAyah = const {};
 
   @override
   AudioPlayerState build() {
@@ -55,6 +62,29 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
       state = state.copyWith(currentIndex: index);
       if (state.hasAbRepeatRange && index > state.abRepeatEndIndex!) {
         _player.seek(Duration.zero, index: state.abRepeatStartIndex);
+      }
+      if (_isSurahSession && index >= 0 && index < state.queue.length) {
+        final track = state.queue[index];
+        final fallbackPage = ref.read(lastReadNotifierProvider).valueOrNull?.page ?? 1;
+        ref.read(lastReadNotifierProvider.notifier).updatePosition(
+              surahNumber: track.surahNumber,
+              surahNameArabic: track.surahNameArabic,
+              surahNameEnglish: track.surahNameEnglish,
+              ayahNumber: track.ayahNumberInSurah,
+              page: _pageByGlobalAyah[track.globalAyahNumber] ?? fallbackPage,
+            );
+      }
+    });
+
+    _player.processingStateStream.listen((processingState) {
+      if (processingState != ProcessingState.completed || state.isCasting) return;
+      if (!_isSurahSession || state.queue.isEmpty) return;
+
+      final finishedSurah = state.queue.first.surahNumber;
+      _isSurahSession = false;
+      final nextSurah = finishedSurah + 1;
+      if (nextSurah <= _kLastSurahNumber) {
+        unawaited(playSurah(nextSurah));
       }
     });
 
@@ -103,22 +133,33 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
 
     await _player.setAudioSource(source, initialIndex: startIndex);
     await _player.setVolume(0);
-    // `play()` doesn't resolve until playback stops/pauses/completes, so it
-    // must never be awaited here — doing so previously left the fade-in
-    // running only after the Ayah had already finished playing at volume 0,
-    // i.e. silently. Fire it and let the fade run concurrently. Errors (e.g.
-    // no network for a remote audio source) are caught so they surface via
-    // `playerStateStream` instead of becoming an unhandled async error.
     unawaited(_player.play().catchError((_) {}));
     await _fadeVolume(from: 0, to: 1);
   }
 
-  /// Plays a single [AudioTrack] to completion, for the Listening
-  /// Experience's Ayah-by-Ayah sequencing — reuses the same [_player]
-  /// instance as [playQueue] rather than creating a second one.
   Future<void> playSingleAndWaitCompletion(AudioTrack track) async {
+    _isSurahSession = false;
     await playQueue([track], startIndex: 0);
     await _player.processingStateStream.firstWhere((s) => s == ProcessingState.completed);
+  }
+
+  /// Fetches [surahNumber]'s full text, builds its Ayah-by-Ayah audio queue
+  /// with the user's selected reciter, and plays it starting at
+  /// [startAyahNumber]. While this queue plays, the current Ayah is saved as
+  /// the user's last-read position (so the Home "Continue Reading" card
+  /// resumes here next session), and finishing the surah automatically
+  /// starts the next one.
+  Future<void> playSurah(int surahNumber, {int startAyahNumber = 1}) async {
+    final detail = await ref.read(surahDetailProvider(surahNumber).future);
+    final reciter = ref.read(selectedReciterProvider);
+    final tracks = AudioTrackBuilder.fromSurahDetail(detail, reciter.edition);
+    if (tracks.isEmpty) return;
+
+    _pageByGlobalAyah = {for (final ayah in detail.ayahs) ayah.globalNumber: ayah.page};
+    _isSurahSession = true;
+
+    final startIndex = (startAyahNumber - 1).clamp(0, tracks.length - 1);
+    await playQueue(tracks, startIndex: startIndex);
   }
 
   Future<void> togglePlayPause() async {
@@ -143,6 +184,7 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
   }
 
   Future<void> stop() async {
+    _isSurahSession = false;
     if (state.isCasting) {
       await GoogleCastRemoteMediaClient.instance.stop();
     } else {
@@ -160,14 +202,8 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
     );
   }
 
-  /// Starts casting the current queue to [device]. The rest of the
-  /// transition (pausing local playback, loading the cast queue, mirroring
-  /// playback state) happens automatically once the session connects, via
-  /// the listener set up in [build].
   Future<void> castTo(GoogleCastDevice device) => GoogleCastSessionManager.instance.startSessionWithDevice(device);
 
-  /// Ends the active Cast session and hands playback back to the local
-  /// player, from wherever the TV left off.
   Future<void> stopCasting() => GoogleCastSessionManager.instance.endSessionAndStopCasting();
 
   Future<void> _beginCasting(String? deviceName) async {
@@ -251,8 +287,6 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
     );
   }
 
-  /// Linearly ramps the player's volume over [_kFadeDuration] — used on
-  /// play/pause/stop so tracks don't start or end abruptly.
   Future<void> _fadeVolume({required double from, required double to}) async {
     const steps = 12;
     final stepDuration = _kFadeDuration ~/ steps;
@@ -278,14 +312,10 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
     state = state.copyWith(repeatMode: mode);
   }
 
-  /// Marks the current Ayah as the start of an AB-repeat range.
   void setAbRepeatStart() {
     state = state.copyWith(abRepeatStartIndex: state.currentIndex, clearAbRepeat: false, abRepeatEndIndex: null);
   }
 
-  /// Marks the current Ayah as the end of an AB-repeat range and begins
-  /// looping between the two. No-ops if a start hasn't been set, or if the
-  /// current Ayah is before it.
   void setAbRepeatEnd() {
     final start = state.abRepeatStartIndex;
     if (start == null || state.currentIndex < start) return;
@@ -296,7 +326,6 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
     state = state.copyWith(clearAbRepeat: true);
   }
 
-  /// Stops playback after [duration]. Pass `null` to cancel an active timer.
   void setSleepTimer(Duration? duration) {
     _sleepTimer?.cancel();
     if (duration == null) {

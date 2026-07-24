@@ -6,19 +6,11 @@ import '../../domain/entities/daily_verse.dart';
 import '../../domain/entities/last_read.dart';
 import '../../domain/entities/surah_summary.dart';
 
-/// Each provider exposes `AsyncValue<T>` so the UI can render loading
-/// skeletons, error/retry states, and empty states declaratively without
-/// manual `setState` bookkeeping.
-
 final surahListProvider = FutureProvider<List<SurahSummary>>((ref) async {
   final result = await ref.watch(getSurahListProvider).call();
   return result.fold((failure) => throw failure, (surahs) => surahs);
 });
 
-/// Surahs shown in the "Popular Surahs" section. If the user has marked any
-/// Surahs as favorites, those are shown (so favorites are easy to track from
-/// Home); otherwise this falls back to a curated list of well-known
-/// short/frequently-read Surahs.
 final popularSurahsProvider = Provider<AsyncValue<List<SurahSummary>>>((ref) {
   const curatedNumbers = [1, 36, 55, 67, 18, 112, 113, 114];
   final favoriteNumbers = ref.watch(favoriteSurahNumbersProvider).valueOrNull ?? const [];
@@ -35,10 +27,6 @@ final dailyVerseProvider = FutureProvider<DailyVerse>((ref) async {
   return result.fold((failure) => throw failure, (verse) => verse);
 });
 
-/// Tracks the user's current reading position for the "Continue Reading"
-/// card. Reads from the Reader screen call [updatePosition] as the user
-/// moves through Surahs; [togglePause] lets the user freeze their position
-/// so further reading doesn't silently overwrite it.
 class LastReadNotifier extends AsyncNotifier<LastRead?> {
   @override
   Future<LastRead?> build() async {

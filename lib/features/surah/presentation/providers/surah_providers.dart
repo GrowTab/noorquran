@@ -65,18 +65,31 @@ final favoriteSurahNumbersProvider = StreamProvider<List<int>>((ref) {
 /// Search query typed into the Surah list search bar.
 final surahSearchQueryProvider = StateProvider<String>((ref) => '');
 
+/// Revelation-place filter chip selected above the Surah list.
+enum SurahRevelationFilter { all, makki, madani }
+
+final surahRevelationFilterProvider = StateProvider<SurahRevelationFilter>((ref) => SurahRevelationFilter.all);
+
 /// Derived, filtered list combining [surahListNotifierProvider] with
-/// [surahSearchQueryProvider]. Matches Surah name (Arabic/English),
-/// translation, or Surah number.
+/// [surahSearchQueryProvider] and [surahRevelationFilterProvider]. Matches
+/// Surah name (Arabic/English), translation, or Surah number, and the
+/// selected Makki/Madani chip (the API reports "Meccan"/"Medinan").
 final filteredSurahListProvider = Provider<AsyncValue<List<Surah>>>((ref) {
   final query = ref.watch(surahSearchQueryProvider).trim().toLowerCase();
+  final revelationFilter = ref.watch(surahRevelationFilterProvider);
   return ref.watch(surahListNotifierProvider).whenData((surahs) {
-    if (query.isEmpty) return surahs;
     return surahs.where((s) {
-      return s.nameEnglish.toLowerCase().contains(query) ||
+      final matchesQuery = query.isEmpty ||
+          s.nameEnglish.toLowerCase().contains(query) ||
           s.nameTranslation.toLowerCase().contains(query) ||
           s.nameArabic.contains(query) ||
           s.number.toString() == query;
+      final matchesRevelation = switch (revelationFilter) {
+        SurahRevelationFilter.all => true,
+        SurahRevelationFilter.makki => s.revelationType.toLowerCase().startsWith('mecc'),
+        SurahRevelationFilter.madani => s.revelationType.toLowerCase().startsWith('medin'),
+      };
+      return matchesQuery && matchesRevelation;
     }).toList();
   });
 });

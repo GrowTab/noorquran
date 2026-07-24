@@ -4,10 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/reading_word.dart';
 import '../providers/local_audio_player_provider.dart';
 
-/// Wraps a line/passage's [words] as tappable chips; tapping one plays its
-/// reference audio (if bundled) and expands a small card underneath with
-/// its transliteration/translation. Shared by Interactive Reading (Module 7)
-/// and Learn Surahs (Module 8), which both break text into [ReadingWord]s.
 class TappableWordList extends ConsumerStatefulWidget {
   final List<ReadingWord> words;
 

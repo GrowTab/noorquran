@@ -1,90 +1,100 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../common/widgets/premium_card.dart';
+import '../../../../common/widgets/progress_ring.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../audio/presentation/providers/audio_player_controller.dart';
 import '../../domain/entities/last_read.dart';
 
-/// "Continue Reading" card showing the user's last saved position, or an
-/// invitation to start reading when [lastRead] is null.
-class ContinueReadingCard extends StatelessWidget {
+class ContinueReadingCard extends ConsumerWidget {
   final LastRead? lastRead;
   final VoidCallback onTap;
-
-  /// Toggles whether reading progress keeps auto-updating from the Reader
-  /// screen. Null when there's no saved position yet (nothing to pause).
-  final VoidCallback? onTogglePause;
+  final int currentJuz;
 
   const ContinueReadingCard({
     super.key,
     required this.lastRead,
     required this.onTap,
-    this.onTogglePause,
+    this.currentJuz = 1,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final isPaused = lastRead?.isPaused ?? false;
-    return InkWell(
-      borderRadius: BorderRadius.circular(24),
+    final progress = ((lastRead?.page ?? 0) / 604).clamp(0.0, 1.0);
+    final percent = (progress * 100).round();
+
+    final audioState = ref.watch(audioPlayerControllerProvider);
+    final surahNumber = lastRead?.surahNumber ?? 1;
+    final isThisSurahLoaded = audioState.currentTrack?.surahNumber == surahNumber;
+    final isPlayingThis = isThisSurahLoaded && audioState.isPlaying;
+    final isBuffering = isThisSurahLoaded && audioState.isBuffering;
+
+    return PremiumCard(
       onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(
-            colors: [AppColors.primary, AppColors.primaryDark],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+      child: Row(
+        children: [
+          ProgressRing(
+            progress: lastRead == null ? 0 : progress,
+            size: 52,
+            strokeWidth: 4,
+            center: Text(
+              '$percent%',
+              style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary),
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    lastRead == null ? 'Start Reading' : (isPaused ? 'Paused' : 'Continue Reading'),
-                    style: theme.textTheme.labelLarge?.copyWith(color: Colors.white70),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    lastRead == null ? 'Al-Fatihah' : lastRead!.surahNameEnglish,
-                    style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
-                  ),
-                  if (lastRead != null) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      'Ayah ${lastRead!.ayahNumber} · Page ${lastRead!.page}',
-                      style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            Text(
-              lastRead == null ? 'الفاتحة' : lastRead!.surahNameArabic,
-              style: AppTextStyles.arabicAyah(fontSize: 28, color: AppColors.accentGold, height: 1),
-            ),
-            const SizedBox(width: 8),
-            if (onTogglePause != null)
-              IconButton(
-                tooltip: isPaused ? 'Resume tracking progress' : 'Pause tracking progress',
-                onPressed: onTogglePause,
-                icon: Icon(
-                  isPaused ? Icons.play_circle_fill_rounded : Icons.pause_circle_filled_rounded,
-                  color: Colors.white,
-                  size: 40,
+          const SizedBox(width: AppSpacing.lg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  lastRead == null ? 'Start Reading' : lastRead!.surahNameEnglish,
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
-              )
-            else
-              const Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 40),
-          ],
-        ),
+                const SizedBox(height: 2),
+                Text(
+                  lastRead == null
+                      ? 'Al-Fatihah'
+                      : 'Juz $currentJuz • Ayah ${lastRead!.ayahNumber}',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          InkWell(
+            onTap: () => _handlePlayTap(ref, isPlayingThis, isThisSurahLoaded, surahNumber),
+            borderRadius: BorderRadius.circular(24),
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+              child: isBuffering
+                  ? const Padding(
+                      padding: EdgeInsets.all(14),
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : Icon(
+                      isPlayingThis ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      color: Colors.white,
+                    ),
+            ),
+          ),
+        ],
       ),
     ).animate().fadeIn(duration: 350.ms).slideY(begin: 0.08, end: 0);
+  }
+
+  void _handlePlayTap(WidgetRef ref, bool isPlayingThis, bool isThisSurahLoaded, int surahNumber) {
+    final controller = ref.read(audioPlayerControllerProvider.notifier);
+    if (isPlayingThis || isThisSurahLoaded) {
+      controller.togglePlayPause();
+    } else {
+      controller.playSurah(surahNumber, startAyahNumber: lastRead?.ayahNumber ?? 1);
+    }
   }
 }

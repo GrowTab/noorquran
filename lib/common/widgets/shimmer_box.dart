@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
-/// Reusable loading-skeleton block. Used across features anywhere a
-/// FutureProvider/AsyncValue is in its `loading` state.
 class ShimmerBox extends StatelessWidget {
   final double width;
   final double height;

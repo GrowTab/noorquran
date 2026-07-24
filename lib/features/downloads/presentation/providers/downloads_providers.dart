@@ -7,8 +7,6 @@ class DownloadsNotifier extends Notifier<DownloadStatus> {
   @override
   DownloadStatus build() => ref.watch(downloadsRepositoryProvider).getStatus();
 
-  /// Returns an error message on failure, or `null` on success, so callers
-  /// can surface it (e.g. a SnackBar) without this notifier depending on UI.
   Future<String?> startDownload(String translationEdition) async {
     state = state.copyWith(isDownloading: true, completedSurahs: 0);
 

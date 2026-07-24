@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../library/domain/entities/recent_activity_entry.dart';
+import '../../../library/presentation/providers/library_providers.dart';
 import '../../data/note_di.dart';
 import '../../domain/entities/note.dart';
 
@@ -11,7 +13,15 @@ class NotesNotifier extends Notifier<List<Note>> {
 
   Future<void> add(Note note) async {
     final result = await ref.read(addNoteProvider).call(note);
-    result.fold((_) {}, (_) => _refresh());
+    await result.fold((_) async {}, (_) async {
+      _refresh();
+      await ref.read(recentActivityProvider.notifier).log(RecentActivityEntry(
+            type: RecentActivityType.noteCreated,
+            title: 'Created a Reading Note',
+            subtitle: '${note.surahNameEnglish}, Ayah ${note.ayahNumberInSurah}',
+            timestamp: DateTime.now(),
+          ));
+    });
   }
 
   Future<void> update(Note note) async {

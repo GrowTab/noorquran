@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Failures are the domain-layer representation of errors. Repositories
-/// return `Either<Failure, T>` so use cases never deal with raw exceptions.
 abstract class Failure extends Equatable {
   final String message;
   const Failure(this.message);

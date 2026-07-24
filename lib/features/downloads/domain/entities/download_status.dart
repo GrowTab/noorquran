@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Progress/result of downloading the entire Quran (Arabic text + one
-/// translation edition) for offline use.
 class DownloadStatus extends Equatable {
   final bool isDownloading;
   final int completedSurahs;

@@ -11,10 +11,6 @@ import 'datasources/home_local_datasource.dart';
 import 'datasources/home_remote_datasource.dart';
 import 'repositories/home_repository_impl.dart';
 
-/// Wires the Home feature's data sources, repository, and use cases through
-/// Riverpod. Presentation-layer providers depend only on the use case
-/// providers below, never on the datasources directly.
-
 final homeRemoteDataSourceProvider = Provider<HomeRemoteDataSource>((ref) {
   return HomeRemoteDataSourceImpl(ref.watch(dioProvider));
 });

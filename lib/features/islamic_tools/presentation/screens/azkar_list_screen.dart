@@ -5,8 +5,6 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../domain/entities/azkar_item.dart';
 import '../providers/islamic_tools_providers.dart';
 
-/// List of Azkar/Duas for one category (Morning, Evening, or Daily Duas),
-/// with a per-item tap-to-complete counter for the current session.
 class AzkarListScreen extends ConsumerStatefulWidget {
   final AzkarCategory category;
 

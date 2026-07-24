@@ -8,9 +8,6 @@ import '../../domain/entities/memorization_plan.dart';
 import '../../domain/entities/memorized_ayah.dart';
 import '../providers/hifz_providers.dart';
 
-/// Recall practice for one Memorization Plan: Arabic/translation can be
-/// hidden and revealed per-Ayah on tap, with Mark Memorized / Difficult /
-/// Review actions.
 class HifzPracticeScreen extends ConsumerStatefulWidget {
   final MemorizationPlan plan;
 

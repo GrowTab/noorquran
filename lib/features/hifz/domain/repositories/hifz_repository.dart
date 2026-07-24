@@ -4,8 +4,6 @@ import '../../../../core/error/failures.dart';
 import '../entities/memorization_plan.dart';
 import '../entities/memorized_ayah.dart';
 
-/// Hifz (memorization) data is purely local (Hive) — offline-first by
-/// construction.
 abstract class HifzRepository {
   List<MemorizationPlan> getPlans();
 

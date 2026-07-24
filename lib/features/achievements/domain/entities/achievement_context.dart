@@ -1,8 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Snapshot of cross-feature stats needed to evaluate which achievements
-/// are unlocked. Built in the presentation layer from Reading Progress,
-/// Hifz, Bookmarks, Notes, and Collections state.
 class AchievementContext extends Equatable {
   final int totalAyahsRead;
   final double completionPercentage;

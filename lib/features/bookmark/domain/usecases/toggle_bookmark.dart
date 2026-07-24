@@ -4,7 +4,6 @@ import '../../../../core/error/failures.dart';
 import '../entities/bookmarked_ayah.dart';
 import '../repositories/bookmark_repository.dart';
 
-/// Adds the Ayah if it isn't already bookmarked, otherwise removes it.
 class ToggleBookmark {
   final BookmarkRepository repository;
 

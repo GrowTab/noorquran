@@ -4,6 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../common/widgets/premium_button.dart';
+import '../../../../common/widgets/premium_card.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../data/learn_quran_di.dart';
 import '../../domain/entities/letter_joining_example.dart';
 import '../../domain/entities/lesson_progress.dart';
@@ -44,24 +49,25 @@ class _JoiningLettersScreenState extends ConsumerState<JoiningLettersScreen> {
       appBar: AppBar(title: const Text('Joining Letters')),
       body: SafeArea(
         child: ListView.builder(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl, AppSpacing.sm, AppSpacing.xl, AppSpacing.xxl),
           itemCount: examples.length + 1,
           itemBuilder: (context, index) {
             if (index == examples.length) {
               return Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: FilledButton.icon(
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                child: PremiumButton(
+                  label: 'Matching Exercise',
+                  icon: Icons.extension_outlined,
+                  expand: true,
                   onPressed: () => setState(() => _showMatching = true),
-                  icon: const Icon(Icons.extension_outlined),
-                  label: const Text('Matching Exercise'),
                 ),
               );
             }
             final example = examples[index];
-            return Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: PremiumCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -69,23 +75,26 @@ class _JoiningLettersScreenState extends ConsumerState<JoiningLettersScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Wrap(
-                          spacing: 6,
+                          spacing: AppSpacing.xs + 2,
                           children: example.letters
-                              .map((l) => Text(l, style: theme.textTheme.headlineSmall))
+                              .map((l) => Text(l,
+                                  style: theme.textTheme.headlineSmall
+                                      ?.copyWith(color: AppColors.primary)))
                               .toList(),
                         ),
-                        const SizedBox(width: 16),
-                        const Icon(Icons.arrow_forward_rounded)
+                        const SizedBox(width: AppSpacing.lg),
+                        Icon(Icons.arrow_forward_rounded, color: AppColors.accentGold)
                             .animate(onPlay: (c) => c.repeat())
                             .fadeIn(duration: 500.ms)
                             .then()
                             .fadeOut(duration: 500.ms),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: AppSpacing.lg),
                         Text(example.joinedForm,
-                            style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                            style: theme.textTheme.headlineSmall
+                                ?.copyWith(fontWeight: FontWeight.w700)),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     Text(example.explanation, style: theme.textTheme.bodyMedium),
                   ],
                 ),
@@ -145,11 +154,12 @@ class _MatchingExerciseState extends State<_MatchingExercise> {
       appBar: AppBar(title: const Text('Match the Letters')),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(
             children: [
-              Text('Tap the separate letters, then tap their joined form.', style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 20),
+              Text('Tap the separate letters, then tap their joined form.',
+                  style: theme.textTheme.bodyMedium),
+              const SizedBox(height: AppSpacing.xl),
               Expanded(
                 child: Row(
                   children: [
@@ -159,7 +169,7 @@ class _MatchingExerciseState extends State<_MatchingExercise> {
                           final isMatched = _matched.contains(e.id);
                           final isSelected = _selectedLeft == e.id;
                           return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs + 2),
                             child: _MatchTile(
                               text: e.letters.join(' '),
                               matched: isMatched,
@@ -170,13 +180,13 @@ class _MatchingExerciseState extends State<_MatchingExercise> {
                         }).toList(),
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: AppSpacing.lg),
                     Expanded(
                       child: Column(
                         children: _shuffledRight.map((e) {
                           final isMatched = _matched.contains(e.id);
                           return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs + 2),
                             child: _MatchTile(
                               text: e.joinedForm,
                               matched: isMatched,
@@ -190,7 +200,8 @@ class _MatchingExerciseState extends State<_MatchingExercise> {
                   ],
                 ),
               ),
-              Text('${_matched.length} / ${widget.examples.length} matched', style: theme.textTheme.bodyMedium),
+              Text('${_matched.length} / ${widget.examples.length} matched',
+                  style: theme.textTheme.bodyMedium),
             ],
           ),
         ),
@@ -211,13 +222,13 @@ class _MatchTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     Color color = theme.colorScheme.surfaceContainerHigh;
-    if (matched) color = Colors.green.withValues(alpha: 0.25);
-    if (selected) color = theme.colorScheme.primary.withValues(alpha: 0.25);
+    if (matched) color = AppColors.success.withValues(alpha: 0.22);
+    if (selected) color = AppColors.primary.withValues(alpha: 0.2);
     return Material(
       color: color,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadius.smRadius,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.smRadius,
         onTap: onTap,
         child: Container(
           height: 52,
@@ -225,6 +236,6 @@ class _MatchTile extends StatelessWidget {
           child: Text(text, style: theme.textTheme.titleMedium),
         ),
       ),
-    );
+    ).animate(target: matched ? 1 : 0).scaleXY(begin: 1, end: 0.97, duration: 200.ms);
   }
 }

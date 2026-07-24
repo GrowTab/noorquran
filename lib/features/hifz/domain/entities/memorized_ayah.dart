@@ -1,11 +1,7 @@
 import 'package:equatable/equatable.dart';
 
-/// Spaced-repetition review intervals (days) applied after each successful
-/// review — a simplified fixed-interval scheme rather than a full SM-2.
 const List<int> kReviewIntervalsDays = [1, 3, 7, 14, 30];
 
-/// A single Ayah the user has marked as memorized, tracked for spaced-
-/// repetition review and optionally flagged as "difficult".
 class MemorizedAyah extends Equatable {
   final int globalAyahNumber;
   final int surahNumber;

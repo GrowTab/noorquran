@@ -15,6 +15,9 @@ class AppSettings extends Equatable {
   final bool showWordMeanings;
   final String translationEdition;
   final String reciterEdition;
+  final String userName;
+  final String? profileImagePath;
+  final bool nameSetupPromptShown;
 
   const AppSettings({
     this.themeMode = AppThemeMode.system,
@@ -25,6 +28,9 @@ class AppSettings extends Equatable {
     this.showWordMeanings = false,
     this.translationEdition = 'en.sahih',
     this.reciterEdition = 'ar.alafasy',
+    this.userName = '',
+    this.profileImagePath,
+    this.nameSetupPromptShown = false,
   });
 
   AppSettings copyWith({
@@ -36,6 +42,10 @@ class AppSettings extends Equatable {
     bool? showWordMeanings,
     String? translationEdition,
     String? reciterEdition,
+    String? userName,
+    String? profileImagePath,
+    bool clearProfileImagePath = false,
+    bool? nameSetupPromptShown,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -46,6 +56,9 @@ class AppSettings extends Equatable {
         showWordMeanings: showWordMeanings ?? this.showWordMeanings,
         translationEdition: translationEdition ?? this.translationEdition,
         reciterEdition: reciterEdition ?? this.reciterEdition,
+        userName: userName ?? this.userName,
+        profileImagePath: clearProfileImagePath ? null : (profileImagePath ?? this.profileImagePath),
+        nameSetupPromptShown: nameSetupPromptShown ?? this.nameSetupPromptShown,
       );
 
   @override
@@ -58,5 +71,8 @@ class AppSettings extends Equatable {
         showWordMeanings,
         translationEdition,
         reciterEdition,
+        userName,
+        profileImagePath,
+        nameSetupPromptShown,
       ];
 }

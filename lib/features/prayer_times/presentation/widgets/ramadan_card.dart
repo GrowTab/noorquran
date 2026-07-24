@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/prayer_timings.dart';
 import 'gradient_card.dart';
 
@@ -19,8 +20,20 @@ class RamadanCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Ramadan Mubarak', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Icon(Icons.nightlight_round, color: Colors.white, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                'Ramadan Mubarak',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -42,11 +55,19 @@ class _TimeColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 13)),
-        Text(DateFormat.jm().format(time), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        Text(
+          label,
+          style: theme.textTheme.labelMedium?.copyWith(color: Colors.white.withValues(alpha: 0.85)),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          DateFormat.jm().format(time),
+          style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+        ),
       ],
     );
   }

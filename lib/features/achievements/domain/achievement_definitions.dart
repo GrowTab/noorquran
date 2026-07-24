@@ -1,8 +1,6 @@
 import 'entities/achievement.dart';
 import 'entities/achievement_context.dart';
 
-/// All achievements the app currently tracks. Each is a pure function of
-/// [AchievementContext] so evaluation never needs a database round-trip.
 final List<AchievementDefinition> kAchievementDefinitions = [
   AchievementDefinition(
     id: 'first_ayah',

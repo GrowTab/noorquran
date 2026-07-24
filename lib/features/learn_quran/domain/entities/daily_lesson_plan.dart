@@ -2,9 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import 'lesson_progress.dart';
 
-/// A single deterministically-picked "lesson of the day" for Module 10. Not
-/// ML-driven — just a fixed rotating picker over module order (see
-/// `daily_lesson_providers.dart`).
 class DailyLessonPlan extends Equatable {
   final DateTime date;
   final LearnQuranModuleType moduleType;

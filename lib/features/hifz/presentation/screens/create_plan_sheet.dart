@@ -5,8 +5,6 @@ import '../../../../core/constants/surah_meta.dart';
 import '../../domain/entities/memorization_plan.dart';
 import '../providers/hifz_providers.dart';
 
-/// Bottom sheet to create a new Memorization Plan: pick a Surah, an Ayah
-/// range within it, and a daily Ayah target.
 class CreatePlanSheet extends ConsumerStatefulWidget {
   const CreatePlanSheet({super.key});
 

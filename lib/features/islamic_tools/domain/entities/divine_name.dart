@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// One of the 99 Names of Allah (Asma-ul-Husna).
 class DivineName extends Equatable {
   final int number;
   final String arabic;

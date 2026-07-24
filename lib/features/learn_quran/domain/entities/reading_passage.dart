@@ -2,8 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import 'reading_word.dart';
 
-/// A short passage broken into tappable words, backing Module 7
-/// (Interactive Reading).
 class ReadingPassage extends Equatable {
   final String id;
   final String title;

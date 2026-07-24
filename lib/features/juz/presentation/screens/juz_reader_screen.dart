@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../common/widgets/app_skeleton.dart';
 import '../../../../common/widgets/ayah_card.dart';
 import '../../../../common/widgets/error_retry_view.dart';
-import '../../../../common/widgets/shimmer_box.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../audio/presentation/providers/audio_player_controller.dart';
 import '../../../audio/presentation/providers/reciter_providers.dart';
 import '../../../audio/presentation/utils/audio_track_builder.dart';
@@ -17,8 +18,6 @@ import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../../sharing/presentation/screens/verse_share_screen.dart';
 import '../providers/juz_providers.dart';
 
-/// Reads through an entire Juz's Ayahs, with a Surah-name header inserted
-/// whenever the Ayah stream crosses into a new Surah.
 class JuzReaderScreen extends ConsumerWidget {
   final int juzNumber;
 
@@ -60,7 +59,7 @@ class JuzReaderScreen extends ConsumerWidget {
       ),
       body: detail.when(
         data: (d) => ListView.builder(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           itemCount: d.ayahs.length,
           itemBuilder: (context, index) {
             final juzAyah = d.ayahs[index];
@@ -71,7 +70,7 @@ class JuzReaderScreen extends ConsumerWidget {
               children: [
                 if (isNewSurah)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 12, top: 4),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.md, top: AppSpacing.xs),
                     child: Text(
                       juzAyah.surahNameEnglish,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -146,11 +145,11 @@ class JuzReaderScreen extends ConsumerWidget {
           },
         ),
         loading: () => ListView.builder(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           itemCount: 6,
           itemBuilder: (context, index) => const Padding(
-            padding: EdgeInsets.only(bottom: 16),
-            child: ShimmerBox(height: 140),
+            padding: EdgeInsets.only(bottom: AppSpacing.md),
+            child: AppSkeleton(height: 140),
           ),
         ),
         error: (error, stack) => ErrorRetryView(

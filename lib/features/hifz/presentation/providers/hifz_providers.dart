@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../library/domain/entities/recent_activity_entry.dart';
+import '../../../library/presentation/providers/library_providers.dart';
 import '../../data/hifz_di.dart';
 import '../../domain/entities/memorization_plan.dart';
 import '../../domain/entities/memorized_ayah.dart';
@@ -10,7 +12,15 @@ class MemorizationPlansNotifier extends Notifier<List<MemorizationPlan>> {
 
   Future<void> create(MemorizationPlan plan) async {
     final result = await ref.read(createPlanProvider).call(plan);
-    result.fold((_) {}, (_) => _refresh());
+    await result.fold((_) async {}, (_) async {
+      _refresh();
+      await ref.read(recentActivityProvider.notifier).log(RecentActivityEntry(
+            type: RecentActivityType.hifzStarted,
+            title: 'Started a Hifz Plan',
+            subtitle: '${plan.surahNameEnglish}, Ayah ${plan.startAyah}-${plan.endAyah}',
+            timestamp: DateTime.now(),
+          ));
+    });
   }
 
   Future<void> delete(String id) async {
@@ -68,7 +78,6 @@ final difficultAyahsProvider = Provider<List<MemorizedAyah>>((ref) {
   return ref.watch(memorizedAyahsProvider).where((a) => a.isDifficult).toList();
 });
 
-/// Fraction of a plan's Ayahs that are already marked memorized.
 final planProgressProvider = Provider.family<double, MemorizationPlan>((ref, plan) {
   final memorized = ref.watch(memorizedAyahsProvider);
   final memorizedInRange = memorized

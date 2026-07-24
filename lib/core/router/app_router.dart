@@ -58,20 +58,38 @@ import '../../features/learn_quran/presentation/screens/quiz_session_screen.dart
 import '../../features/learn_quran/domain/entities/quiz_result.dart';
 import '../../features/tafsir/presentation/screens/surah_introduction_screen.dart';
 import '../../features/tafsir/presentation/screens/tafsir_screen.dart';
+import '../../features/onboarding/presentation/screens/splash_screen.dart';
+import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
+import '../../features/hadith/presentation/screens/hadith_collections_screen.dart';
+import '../../features/hadith/presentation/screens/hadith_books_screen.dart';
+import '../../features/hadith/presentation/screens/hadith_chapters_screen.dart';
+import '../../features/hadith/presentation/screens/hadith_list_screen.dart';
+import '../../features/hadith/presentation/screens/hadith_detail_screen.dart';
+import '../../features/hadith/presentation/screens/hadith_search_screen.dart';
+import '../../features/hadith/domain/entities/hadith_collection.dart';
+import '../../features/library/presentation/screens/library_screen.dart';
+import '../../features/library/presentation/screens/library_coming_soon_screen.dart';
 
 part 'app_routes.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
-/// Route provider so navigation can eventually depend on auth/onboarding
-/// state. For now it exposes a static [GoRouter] using a [StatefulShellRoute]
-/// to host the five bottom-navigation tabs required by the spec.
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: AppRoutes.home,
+    initialLocation: AppRoutes.splash,
     debugLogDiagnostics: false,
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.onboarding,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const OnboardingScreen(),
+      ),
       GoRoute(
         path: AppRoutes.readerPattern,
         parentNavigatorKey: rootNavigatorKey,
@@ -324,6 +342,57 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           surahNumber: int.parse(state.pathParameters['surahNumber']!),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.hadithCollections,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const HadithCollectionsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.hadithSearch,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => HadithSearchScreen(
+          initialCollectionId: state.uri.queryParameters['collection'] ?? kAvailableHadithCollections.first.id,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.hadithDetailPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => HadithDetailScreen(
+          collectionId: state.pathParameters['collectionId']!,
+          hadithNumber: int.parse(state.pathParameters['hadithNumber']!),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.hadithListPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => HadithListScreen(
+          collectionId: state.pathParameters['collectionId']!,
+          bookNumber: int.parse(state.pathParameters['bookNumber']!),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.hadithChaptersPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => HadithChaptersScreen(
+          collectionId: state.pathParameters['collectionId']!,
+          bookNumber: int.parse(state.pathParameters['bookNumber']!),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.hadithBooksPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => HadithBooksScreen(
+          collectionId: state.pathParameters['collectionId']!,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.libraryComingSoonPattern,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => LibraryComingSoonScreen(
+          title: _libraryComingSoonTitle(state.pathParameters['section']!),
+          icon: _libraryComingSoonIcon(state.pathParameters['section']!),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => AppShell(navigationShell: navigationShell),
         branches: [
@@ -363,6 +432,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: AppRoutes.library,
+                pageBuilder: (context, state) => const NoTransitionPage(child: LibraryScreen()),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: AppRoutes.settings,
                 pageBuilder: (context, state) => const NoTransitionPage(child: SettingsScreen()),
               ),
@@ -373,3 +450,33 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+String _libraryComingSoonTitle(String section) {
+  switch (section) {
+    case 'duas':
+      return 'Duas';
+    case 'adhkar':
+      return 'Adhkar';
+    case 'islamic-books':
+      return 'Islamic Books';
+    case 'seerah':
+      return 'Prophets & Seerah';
+    default:
+      return 'Coming Soon';
+  }
+}
+
+IconData _libraryComingSoonIcon(String section) {
+  switch (section) {
+    case 'duas':
+      return Icons.favorite_border_rounded;
+    case 'adhkar':
+      return Icons.self_improvement_rounded;
+    case 'islamic-books':
+      return Icons.library_books_rounded;
+    case 'seerah':
+      return Icons.groups_rounded;
+    default:
+      return Icons.hourglass_empty_rounded;
+  }
+}

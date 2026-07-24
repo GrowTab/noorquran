@@ -102,8 +102,6 @@ class HifzRepositoryImpl implements HifzRepository {
     }
   }
 
-  /// On a successful review, moves to the next spaced-repetition interval;
-  /// on a failed one, resets to the first interval so it comes up again soon.
   MemorizedAyah _advance(MemorizedAyah ayah, {required bool remembered}) {
     final nextStage = remembered ? (ayah.reviewStage + 1).clamp(0, kReviewIntervalsDays.length - 1) : 0;
     final intervalDays = kReviewIntervalsDays[nextStage];

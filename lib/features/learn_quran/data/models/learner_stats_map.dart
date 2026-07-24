@@ -1,8 +1,5 @@
 import '../../domain/entities/learner_stats.dart';
 
-/// Untyped `Map<String, dynamic>` <-> [LearnerStats] conversion, matching the
-/// rest of the app's convention of storing plain maps in Hive boxes without
-/// TypeAdapter codegen.
 extension LearnerStatsMap on LearnerStats {
   Map<String, dynamic> toMap() => {
         'totalXp': totalXp,

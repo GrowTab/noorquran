@@ -5,10 +5,6 @@ import '../../../../core/error/exceptions.dart';
 import '../models/daily_verse_model.dart';
 import '../models/surah_summary_model.dart';
 
-/// Talks to https://alquran.cloud/api directly. All responses pass through
-/// Dio's cache interceptor (configured in [DioClient]), so a call made once
-/// online remains servable offline for up to 30 days without any extra code
-/// here.
 abstract class HomeRemoteDataSource {
   Future<List<SurahSummaryModel>> getSurahList();
   Future<DailyVerseModel> getAyah(int globalAyahNumber);

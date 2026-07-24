@@ -8,19 +8,12 @@ import '../constants/quran_com_api_constants.dart';
 import '../network/dio_client.dart';
 import '../network/network_info.dart';
 
-/// App-wide singletons shared across every feature. Each feature's own
-/// providers depend on these rather than instantiating Dio/Hive themselves,
-/// keeping the dependency graph explicit and testable (easy to override in
-/// widget/unit tests via `ProviderScope(overrides: [...])`).
-
 final connectivityProvider = Provider<Connectivity>((ref) => Connectivity());
 
 final networkInfoProvider = Provider<NetworkInfo>((ref) {
   return NetworkInfoImpl(ref.watch(connectivityProvider));
 });
 
-/// Must be overridden in `main.dart` after `Hive.initFlutter()` and opening
-/// the cache box, since box creation is asynchronous.
 final httpCacheStoreProvider = Provider<CacheStore>((ref) {
   throw UnimplementedError('httpCacheStoreProvider must be overridden in main()');
 });
@@ -29,15 +22,10 @@ final dioProvider = Provider<Dio>((ref) {
   return DioClient.create(ref.watch(httpCacheStoreProvider));
 });
 
-/// Separate Dio instance for the Quran.com Content API (Tafsir texts, Surah
-/// backgrounds, word-by-word), which has a different base URL than the
-/// AlQuran Cloud API [dioProvider] is configured for. Shares the same HTTP
-/// cache store so Tafsir responses also survive offline.
 final quranComDioProvider = Provider<Dio>((ref) {
   return DioClient.create(ref.watch(httpCacheStoreProvider), baseUrl: QuranComApiConstants.baseUrl);
 });
 
-/// Must be overridden in `main.dart` with the opened box instances.
 final settingsBoxProvider = Provider<Box>((ref) {
   throw UnimplementedError('settingsBoxProvider must be overridden in main()');
 });
@@ -128,4 +116,24 @@ final tafsirPreferencesBoxProvider = Provider<Box>((ref) {
 
 final recommendedSetupBoxProvider = Provider<Box>((ref) {
   throw UnimplementedError('recommendedSetupBoxProvider must be overridden in main()');
+});
+
+final hadithCacheBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('hadithCacheBoxProvider must be overridden in main()');
+});
+
+final hadithBookmarksBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('hadithBookmarksBoxProvider must be overridden in main()');
+});
+
+final hadithFavoritesBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('hadithFavoritesBoxProvider must be overridden in main()');
+});
+
+final hadithNotesBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('hadithNotesBoxProvider must be overridden in main()');
+});
+
+final recentActivityBoxProvider = Provider<Box>((ref) {
+  throw UnimplementedError('recentActivityBoxProvider must be overridden in main()');
 });

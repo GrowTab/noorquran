@@ -4,10 +4,6 @@ import 'package:intl/intl.dart';
 import '../../features/prayer_times/domain/entities/prayer_name.dart';
 import '../../features/prayer_times/domain/entities/prayer_timings.dart';
 
-/// Bridges today's prayer data to the native Android home-screen widget
-/// (`PrayerWidgetProvider`) via `home_widget`'s shared-preferences-backed
-/// data channel. iOS WidgetKit needs a Xcode extension target that can't be
-/// created from file edits alone — see the module's known limitations.
 class HomeWidgetService {
   const HomeWidgetService();
 

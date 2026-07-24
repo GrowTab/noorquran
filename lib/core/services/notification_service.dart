@@ -5,10 +5,6 @@ import '../../features/prayer_times/domain/entities/prayer_name.dart';
 import '../../features/prayer_times/domain/entities/prayer_settings.dart';
 import '../../features/prayer_times/domain/entities/prayer_timings.dart';
 
-/// Schedules local notifications for enabled prayers using their configured
-/// per-prayer offset. Call [init] once in `main.dart` (after
-/// `tz.initializeTimeZones()`), then [scheduleForToday] whenever today's
-/// timings/settings are (re)loaded.
 class NotificationService {
   static const String _adhanChannelId = 'prayer_adhan_channel';
   static const String _silentChannelId = 'prayer_silent_channel';
@@ -45,8 +41,6 @@ class NotificationService {
     await iosPlugin?.requestPermissions(alert: true, badge: true, sound: true);
   }
 
-  /// Cancels any previously scheduled prayer notifications and schedules
-  /// today's enabled ones, per their configured offset/silent setting.
   Future<void> scheduleForToday({required PrayerTimings timings, required PrayerSettings settings}) async {
     await cancelAll();
 

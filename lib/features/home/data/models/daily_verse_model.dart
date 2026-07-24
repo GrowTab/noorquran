@@ -1,9 +1,5 @@
 import '../../domain/entities/daily_verse.dart';
 
-/// Built from the combined response of `GET /ayah/{n}/{arabicEdition}` and
-/// `GET /ayah/{n}/{translationEdition}` (the AlQuran Cloud "ayah" endpoint
-/// returns one edition at a time, so the datasource fetches both and merges
-/// them into this model).
 class DailyVerseModel extends DailyVerse {
   const DailyVerseModel({
     required super.surahNumber,

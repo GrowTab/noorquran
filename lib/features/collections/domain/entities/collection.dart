@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// An Ayah saved inside a [Collection], with enough context to render it
-/// without re-fetching the Surah.
 class CollectionAyah extends Equatable {
   final int globalAyahNumber;
   final int surahNumber;
@@ -36,8 +34,6 @@ class CollectionAyah extends Equatable {
       ];
 }
 
-/// A user-organized group of verses, e.g. "Favorites", "Ramadan", "Duas", or
-/// a custom collection the user created.
 class Collection extends Equatable {
   final String id;
   final String name;

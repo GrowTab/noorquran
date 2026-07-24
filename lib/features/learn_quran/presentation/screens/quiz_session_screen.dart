@@ -8,6 +8,7 @@ import '../../domain/entities/lesson_progress.dart';
 import '../../domain/entities/quiz_result.dart';
 import '../providers/alphabet_providers.dart';
 import '../providers/harakat_providers.dart';
+import '../providers/local_audio_player_provider.dart';
 import '../providers/quiz_providers.dart';
 import '../providers/reading_providers.dart';
 
@@ -15,8 +16,9 @@ class _QuizItem {
   final String id;
   final String prompt;
   final String label;
+  final String? audioAssetPath;
 
-  const _QuizItem({required this.id, required this.prompt, required this.label});
+  const _QuizItem({required this.id, required this.prompt, required this.label, this.audioAssetPath});
 }
 
 const int _kQuestionCount = 10;
@@ -243,8 +245,12 @@ class _QuizSessionScreenState extends ConsumerState<QuizSessionScreen> {
           }
         }
         return items;
-      case QuizType.letterRecognition:
       case QuizType.audioQuiz:
+        return ref
+            .read(arabicLettersProvider)
+            .map((l) => _QuizItem(id: l.id, prompt: l.letter, label: l.name, audioAssetPath: l.audioAssetPath))
+            .toList();
+      case QuizType.letterRecognition:
       case QuizType.matchingGame:
       case QuizType.typingPractice:
         return ref.read(arabicLettersProvider).map((l) => _QuizItem(id: l.id, prompt: l.letter, label: l.name)).toList();
@@ -317,6 +323,9 @@ class _QuizSessionScreenState extends ConsumerState<QuizSessionScreen> {
     final question = _questions[_index];
     final others = _allItems!.where((i) => i.id != question.id).toList()..shuffle(_rand);
     final options = ([question, ...others.take(3)]..shuffle(_rand));
+    final audioState = widget.quizType == QuizType.audioQuiz ? ref.watch(localAudioPlayerProvider) : null;
+    final isAudioLoading =
+        audioState != null && audioState.assetPath == question.audioAssetPath && audioState.isLoading;
 
     return Scaffold(
       appBar: AppBar(title: Text('Question ${_index + 1}/${_questions.length}')),
@@ -326,11 +335,32 @@ class _QuizSessionScreenState extends ConsumerState<QuizSessionScreen> {
           child: Column(
             children: [
               Text(
-                widget.quizType == QuizType.wordQuiz ? 'What does this word mean/sound like?' : 'What is this?',
+                widget.quizType == QuizType.wordQuiz
+                    ? 'What does this word mean/sound like?'
+                    : widget.quizType == QuizType.audioQuiz
+                        ? 'Listen and identify the letter'
+                        : 'What is this?',
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 20),
-              Text(question.prompt, style: theme.textTheme.displayMedium),
+              if (widget.quizType == QuizType.audioQuiz && question.audioAssetPath != null) ...[
+                FilledButton.icon(
+                  onPressed: isAudioLoading
+                      ? null
+                      : () => ref.read(localAudioPlayerProvider.notifier).play(question.audioAssetPath!),
+                  icon: isAudioLoading
+                      ? const SizedBox(
+                          width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.volume_up_rounded),
+                  label: const Text('Play sound'),
+                ),
+                if (audioState?.assetPath == question.audioAssetPath && audioState?.error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(audioState!.error!, style: TextStyle(color: theme.colorScheme.error)),
+                  ),
+              ] else
+                Text(question.prompt, style: theme.textTheme.displayMedium),
               const SizedBox(height: 24),
               ...options.map((opt) {
                 final isSelected = _selected == opt.id;

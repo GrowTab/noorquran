@@ -5,8 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/hifz_providers.dart';
 import 'hifz_practice_screen.dart';
 
-/// Resolves a Plan id (from the route) to a [MemorizationPlan] before
-/// handing off to [HifzPracticeScreen], which needs the full plan.
 class HifzPlanRoute extends ConsumerWidget {
   final String planId;
 

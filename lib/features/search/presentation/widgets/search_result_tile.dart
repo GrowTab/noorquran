@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/search_result.dart';
 
 /// A single Ayah match, with the search keyword highlighted within the
@@ -13,7 +16,7 @@ class SearchResultTile extends StatelessWidget {
 
   List<TextSpan> _highlighted(BuildContext context) {
     final theme = Theme.of(context);
-    final baseStyle = theme.textTheme.bodyMedium;
+    final baseStyle = theme.textTheme.bodyMedium?.copyWith(height: 1.5);
     final highlightStyle = baseStyle?.copyWith(fontWeight: FontWeight.w800, color: theme.colorScheme.primary);
 
     if (keyword.trim().isEmpty) return [TextSpan(text: result.matchedText, style: baseStyle)];
@@ -40,23 +43,45 @@ class SearchResultTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${result.surahNameEnglish} : ${result.ayahNumberInSurah}',
-                style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.outline),
-              ),
-              const SizedBox(height: 6),
-              RichText(text: TextSpan(children: _highlighted(context))),
-            ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Material(
+        color: theme.colorScheme.surface,
+        borderRadius: AppRadius.lgRadius,
+        child: InkWell(
+          borderRadius: AppRadius.lgRadius,
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            decoration: BoxDecoration(
+              borderRadius: AppRadius.lgRadius,
+              border: Border.all(color: theme.colorScheme.onSurface.withValues(alpha: 0.06)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.accentGold.withValues(alpha: 0.12),
+                        borderRadius: AppRadius.smRadius,
+                      ),
+                      child: Text(
+                        '${result.surahNameEnglish} : ${result.ayahNumberInSurah}',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: AppColors.accentGold,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                RichText(text: TextSpan(children: _highlighted(context))),
+              ],
+            ),
           ),
         ),
       ),

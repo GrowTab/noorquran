@@ -1,18 +1,15 @@
-/// Base configuration for the AlQuran Cloud API.
-/// Docs: https://alquran.cloud/api
+
 class ApiConstants {
   const ApiConstants._();
 
   static const String baseUrl = 'https://api.alquran.cloud/v1';
 
-  // Editions
   static const String quranUthmaniEdition = 'quran-uthmani';
   static const String defaultTranslationEditionEn = 'en.sahih';
   static const String defaultTranslationEditionUr = 'ur.jalandhry';
   static const String defaultTranslationEditionAr = 'ar.muyassar';
   static const String defaultAudioEdition = 'ar.alafasy';
 
-  // Endpoints (relative to baseUrl)
   static String surahList() => '/surah';
   static String surahByNumber(int number, {String edition = quranUthmaniEdition}) =>
       '/surah/$number/$edition';

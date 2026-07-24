@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+
 class QuickAction {
   final IconData icon;
   final String label;
@@ -9,8 +12,6 @@ class QuickAction {
   const QuickAction({required this.icon, required this.label, required this.onTap});
 }
 
-/// Grid of quick-access shortcuts: Read Quran, Juz, Bookmarks, Downloads,
-/// Search, Prayer Times (future).
 class QuickActionsGrid extends StatelessWidget {
   final List<QuickAction> actions;
 
@@ -25,14 +26,14 @@ class QuickActionsGrid extends StatelessWidget {
       itemCount: actions.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 4,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 8,
+        mainAxisSpacing: AppSpacing.lg,
+        crossAxisSpacing: AppSpacing.sm,
         childAspectRatio: 0.85,
       ),
       itemBuilder: (context, index) {
         final action = actions[index];
         return InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: AppRadius.mdRadius,
           onTap: action.onTap,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -41,21 +42,21 @@ class QuickActionsGrid extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(16),
+                  color: theme.colorScheme.surfaceContainerHigh,
+                  borderRadius: AppRadius.mdRadius,
                 ),
-                child: Icon(action.icon, color: theme.colorScheme.onPrimaryContainer),
+                child: Icon(action.icon, color: theme.colorScheme.primary, size: 22),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 action.label,
                 textAlign: TextAlign.center,
                 maxLines: 2,
-                style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12),
+                style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurface),
               ),
             ],
           ),
-        ).animate().fadeIn(duration: 300.ms, delay: (40 * index).ms);
+        ).animate().fadeIn(duration: 300.ms, delay: (30 * index).ms);
       },
     );
   }

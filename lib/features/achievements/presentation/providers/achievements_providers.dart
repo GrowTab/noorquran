@@ -11,8 +11,6 @@ import '../../domain/achievement_definitions.dart';
 import '../../domain/entities/achievement.dart';
 import '../../domain/entities/achievement_context.dart';
 
-/// Combines Reading Progress, Hifz, Bookmarks, Notes, and Collections state
-/// into the flat snapshot achievement rules are evaluated against.
 final achievementContextProvider = Provider<AchievementContext>((ref) {
   final readingStats = ref.watch(readingStatsProvider);
   final bookmarks = ref.watch(bookmarksNotifierProvider);
@@ -52,8 +50,6 @@ final hasSharedVerseProvider = Provider<bool>((ref) {
   return ref.watch(achievementsRepositoryProvider).getHasSharedVerse();
 });
 
-/// Every achievement, evaluated live against [achievementContextProvider]
-/// and enriched with the persisted first-unlocked timestamp (if recorded).
 class AchievementsNotifier extends Notifier<List<Achievement>> {
   @override
   List<Achievement> build() {
@@ -70,9 +66,6 @@ class AchievementsNotifier extends Notifier<List<Achievement>> {
     ];
   }
 
-  /// Persists the unlock timestamp for any achievement that is newly met
-  /// but not yet recorded. Call this from the UI (not during build) —
-  /// e.g. once when the Achievements screen opens.
   Future<void> syncUnlocks() async {
     final now = DateTime.now();
     final unlockedAt = ref.read(getUnlockedAtProvider).call();
@@ -87,6 +80,4 @@ class AchievementsNotifier extends Notifier<List<Achievement>> {
 
 final achievementsProvider = NotifierProvider<AchievementsNotifier, List<Achievement>>(AchievementsNotifier.new);
 
-/// Call after a verse is successfully shared, so the "Spread the Light"
-/// achievement can unlock.
 final markVerseSharedActionProvider = Provider((ref) => () => ref.read(markVerseSharedProvider).call());

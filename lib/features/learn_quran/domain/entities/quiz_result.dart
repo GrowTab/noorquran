@@ -2,8 +2,6 @@ import 'package:equatable/equatable.dart';
 
 enum QuizType { letterRecognition, harakatQuiz, wordQuiz, audioQuiz, matchingGame, typingPractice }
 
-/// The outcome of one completed quiz attempt, backing Module 11 (Quiz Mode)
-/// and the "total quiz attempts" stat surfaced by Module 12 (Progress).
 class QuizResult extends Equatable {
   final String id;
   final QuizType quizType;

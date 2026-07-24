@@ -10,8 +10,6 @@ extension AzkarCategoryLabel on AzkarCategory {
       };
 }
 
-/// A single Dhikr / Dua entry: Arabic text, transliteration, translation,
-/// how many times it's recited, and (for Duas) its source reference.
 class AzkarItem extends Equatable {
   final String id;
   final AzkarCategory category;

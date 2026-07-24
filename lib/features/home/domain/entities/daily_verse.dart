@@ -1,8 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// A single Ayah with its translation, used for the Home screen's "Daily
-/// Verse" card. Deliberately separate from the Reader feature's richer Ayah
-/// entity to avoid coupling Home to Reader internals.
 class DailyVerse extends Equatable {
   final int surahNumber;
   final String surahNameEnglish;

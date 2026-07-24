@@ -10,10 +10,6 @@ import 'harakat_providers.dart' show harakatLessonId;
 import 'reading_providers.dart' show readingLessonId;
 import 'tajweed_providers.dart' show tajweedLessonId;
 
-/// Fixed rotation over the modules that have a working screen today. Picked
-/// deterministically from the day of year so every learner gets the same
-/// "lesson of the day" on a given date, and it stays stable across app
-/// restarts within the same day.
 const List<LearnQuranModuleType> _kDailyRotation = [
   LearnQuranModuleType.alphabet,
   LearnQuranModuleType.letterShapes,
@@ -45,8 +41,6 @@ class DailyLessonPlanNotifier extends Notifier<DailyLessonPlan> {
     }
 
     final plan = _generatePlan(repository, today);
-    // Fire-and-forget: persisting today's freshly-picked plan so a restart
-    // later today returns the same plan instead of re-rolling it.
     repository.saveTodaysLessonPlan(plan);
     return plan;
   }

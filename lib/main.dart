@@ -23,7 +23,7 @@ Future<void> main() async {
 
   await JustAudioBackground.init(
     androidNotificationChannelId: 'com.noorquran.audio',
-    androidNotificationChannelName: 'Noor Quran Playback',
+    androidNotificationChannelName: 'Noor Al-Quran Playback',
     androidNotificationOngoing: true,
   );
 
@@ -62,6 +62,11 @@ Future<void> main() async {
   final tafsirCacheBox = await Hive.openBox(HiveBoxes.tafsirCache);
   final tafsirPreferencesBox = await Hive.openBox(HiveBoxes.tafsirPreferences);
   final recommendedSetupBox = await Hive.openBox(HiveBoxes.recommendedSetup);
+  final hadithCacheBox = await Hive.openBox(HiveBoxes.hadithCache);
+  final hadithBookmarksBox = await Hive.openBox(HiveBoxes.hadithBookmarks);
+  final hadithFavoritesBox = await Hive.openBox(HiveBoxes.hadithFavorites);
+  final hadithNotesBox = await Hive.openBox(HiveBoxes.hadithNotes);
+  final recentActivityBox = await Hive.openBox(HiveBoxes.recentActivity);
   final httpCacheStore = HiveCacheStore(null, hiveBoxName: HiveBoxes.httpCache);
 
   runApp(
@@ -90,6 +95,11 @@ Future<void> main() async {
         tafsirCacheBoxProvider.overrideWithValue(tafsirCacheBox),
         tafsirPreferencesBoxProvider.overrideWithValue(tafsirPreferencesBox),
         recommendedSetupBoxProvider.overrideWithValue(recommendedSetupBox),
+        hadithCacheBoxProvider.overrideWithValue(hadithCacheBox),
+        hadithBookmarksBoxProvider.overrideWithValue(hadithBookmarksBox),
+        hadithFavoritesBoxProvider.overrideWithValue(hadithFavoritesBox),
+        hadithNotesBoxProvider.overrideWithValue(hadithNotesBox),
+        recentActivityBoxProvider.overrideWithValue(recentActivityBox),
         httpCacheStoreProvider.overrideWithValue(httpCacheStore),
       ],
       child: const NoorQuranApp(),
@@ -106,7 +116,7 @@ class NoorQuranApp extends ConsumerWidget {
     final appThemeMode = ref.watch(settingsNotifierProvider).themeMode;
 
     return MaterialApp.router(
-      title: 'Noor Quran',
+      title: 'Noor Al-Quran',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

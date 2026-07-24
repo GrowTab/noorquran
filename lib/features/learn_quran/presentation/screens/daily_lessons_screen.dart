@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../common/widgets/premium_button.dart';
+import '../../../../common/widgets/premium_card.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/daily_lesson_plan.dart';
 import '../../domain/entities/lesson_progress.dart';
 import '../providers/daily_lesson_providers.dart';
@@ -74,55 +79,55 @@ class DailyLessonsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Daily Lessons')),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(
             children: [
-              Text("Today's Pick", style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 64,
-                        height: 64,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(18),
+              Text("Today's Pick", style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))
+                  .animate()
+                  .fadeIn(duration: 300.ms),
+              const SizedBox(height: AppSpacing.lg),
+              PremiumCard(
+                child: Column(
+                  children: [
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [theme.colorScheme.primary, theme.colorScheme.primaryContainer],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
-                        child: Icon(_moduleIcon(plan.moduleType), size: 32, color: theme.colorScheme.onPrimaryContainer),
+                        borderRadius: AppRadius.lgRadius,
                       ),
-                      const SizedBox(height: 12),
-                      Text(_moduleLabel(plan.moduleType), style: theme.textTheme.titleLarge),
-                      const SizedBox(height: 4),
-                      Text(
-                        '~${plan.estimatedMinutes} min',
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                      ),
-                      const SizedBox(height: 20),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          onPressed: () => _startLesson(context, plan),
-                          icon: const Icon(Icons.play_arrow_rounded),
-                          label: const Text('Start Lesson'),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: plan.completed ? null : () => ref.read(todaysLessonPlanProvider.notifier).markCompleted(),
-                          icon: Icon(plan.completed ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded),
-                          label: Text(plan.completed ? 'Completed today' : 'Mark as done (+$kDailyLessonXp XP)'),
-                        ),
-                      ),
-                    ],
-                  ),
+                      child: Icon(_moduleIcon(plan.moduleType), size: 32, color: Colors.white),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(_moduleLabel(plan.moduleType), style: theme.textTheme.titleLarge),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      '~${plan.estimatedMinutes} min',
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                    PremiumButton(
+                      label: 'Start Lesson',
+                      icon: Icons.play_arrow_rounded,
+                      expand: true,
+                      onPressed: () => _startLesson(context, plan),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    PremiumButton(
+                      label: plan.completed ? 'Completed today' : 'Mark as done (+$kDailyLessonXp XP)',
+                      icon: plan.completed ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded,
+                      expand: true,
+                      variant: PremiumButtonVariant.secondary,
+                      onPressed: plan.completed ? null : () => ref.read(todaysLessonPlanProvider.notifier).markCompleted(),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 16),
+              ).animate().fadeIn(duration: 350.ms, delay: 80.ms).slideY(begin: 0.06, end: 0),
+              const SizedBox(height: AppSpacing.lg),
               Text(
                 'A new pick rotates in every day across every module you\'ve unlocked.',
                 textAlign: TextAlign.center,

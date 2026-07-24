@@ -2,11 +2,6 @@ import '../../domain/entities/reading_passage.dart';
 import '../../domain/entities/reading_word.dart';
 import 'surah_lessons_local_datasource.dart';
 
-/// Static seed data for Module 7 (Interactive Reading): a graded ladder that
-/// starts at 2-letter words and works up to full Surahs (the latter derived
-/// from Module 8's canonical Surah word lists rather than duplicating text,
-/// per the shared-content note in the task spec). Ordering in [getAllPassages]
-/// is the intended learning sequence, from easiest to hardest.
 abstract class ReadingPassagesLocalDataSource {
   List<ReadingPassage> getAllPassages();
 }

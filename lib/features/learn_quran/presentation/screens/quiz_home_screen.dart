@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../common/widgets/premium_card.dart';
+import '../../../../common/widgets/section_header.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/quiz_result.dart';
 import '../providers/quiz_providers.dart';
 
@@ -27,34 +33,77 @@ class QuizHomeScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Quiz')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.md, AppSpacing.xl, AppSpacing.xxl),
           children: [
-            Text('Choose a Quiz', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            ..._kPlayableQuizTypes.map((type) {
+            const SectionHeader(title: 'Choose a Quiz'),
+            const SizedBox(height: AppSpacing.xs),
+            ..._kPlayableQuizTypes.indexed.map((entry) {
+              final (i, type) = entry;
               final best = results.where((r) => r.quizType == type).fold<int>(0, (max, r) => r.score > max ? r.score : max);
               final attempts = results.where((r) => r.quizType == type).length;
-              return Card(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.quiz_rounded)),
-                  title: Text(quizTypeLabel(type)),
-                  subtitle: Text(attempts == 0 ? 'Not attempted yet' : 'Best score: $best · $attempts attempt(s)'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
+              return Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: PremiumCard(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   onTap: () => context.pushLearnQuranQuizSession(type),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [AppColors.primary, AppColors.secondary],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: AppRadius.mdRadius,
+                        ),
+                        child: const Icon(Icons.quiz_rounded, color: Colors.white),
+                      ),
+                      const SizedBox(width: AppSpacing.lg),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(quizTypeLabel(type), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 2),
+                            Text(
+                              attempts == 0 ? 'Not attempted yet' : 'Best score: $best · $attempts attempt(s)',
+                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_right_rounded, color: theme.colorScheme.onSurfaceVariant),
+                    ],
+                  ),
                 ),
-              );
+              ).animate().fadeIn(duration: 250.ms, delay: (40 * i).ms).slideY(begin: 0.08, end: 0);
             }),
             if (results.isNotEmpty) ...[
-              const SizedBox(height: 20),
-              Text('Recent Attempts', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 12),
-              ...results.reversed.take(10).map(
-                (r) => ListTile(
-                  dense: true,
-                  leading: const Icon(Icons.history_rounded),
-                  title: Text(quizTypeLabel(r.quizType)),
-                  trailing: Text('${r.score}/${r.totalQuestions}'),
+              const SizedBox(height: AppSpacing.lg),
+              const SectionHeader(title: 'Recent Attempts'),
+              PremiumCard(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Column(
+                  children: results.reversed.take(10).indexed.map((entry) {
+                    final (i, r) = entry;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+                      child: Row(
+                        children: [
+                          Icon(Icons.history_rounded, size: 20, color: theme.colorScheme.onSurfaceVariant),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(child: Text(quizTypeLabel(r.quizType), style: theme.textTheme.bodyMedium)),
+                          Text(
+                            '${r.score}/${r.totalQuestions}',
+                            style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                    ).animate().fadeIn(duration: 200.ms, delay: (30 * i).ms);
+                  }).toList(),
                 ),
               ),
             ],

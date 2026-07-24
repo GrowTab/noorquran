@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Standard graceful-error UI: message + retry action. Used wherever an
-/// `AsyncValue` enters its `error` state (offline, server failure, etc.).
+import '../../core/theme/app_spacing.dart';
+import 'premium_button.dart';
+
 class ErrorRetryView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
@@ -10,17 +11,18 @@ class ErrorRetryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.xxxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off_rounded, size: 48, color: Theme.of(context).colorScheme.error),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
-            const SizedBox(height: 16),
-            FilledButton.tonal(onPressed: onRetry, child: const Text('Retry')),
+            Icon(Icons.cloud_off_rounded, size: 44, color: theme.colorScheme.error.withValues(alpha: 0.8)),
+            const SizedBox(height: AppSpacing.md),
+            Text(message, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: AppSpacing.xl),
+            PremiumButton(label: 'Retry', onPressed: onRetry, variant: PremiumButtonVariant.secondary),
           ],
         ),
       ),

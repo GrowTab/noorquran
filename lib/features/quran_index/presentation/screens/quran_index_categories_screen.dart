@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../common/widgets/premium_card.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/index_entry.dart';
 import '../providers/quran_index_providers.dart';
 
@@ -29,23 +33,70 @@ class QuranIndexCategoriesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Quran Index')),
       body: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         itemCount: QuranIndexCategory.values.length,
         itemBuilder: (context, index) {
           final category = QuranIndexCategory.values[index];
           final count = entries.where((e) => e.category == category).length;
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: theme.colorScheme.primaryContainer,
-                child: Icon(_kCategoryIcons[category], color: theme.colorScheme.onPrimaryContainer),
-              ),
-              title: Text(category.label, style: const TextStyle(fontWeight: FontWeight.w700)),
-              trailing: Text('$count', style: theme.textTheme.bodyMedium),
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: PremiumCard(
               onTap: () => context.pushQuranIndexCategory(category.name),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                      borderRadius: AppRadius.mdRadius,
+                    ),
+                    child: Icon(
+                      _kCategoryIcons[category],
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      category.label,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      borderRadius: AppRadius.smRadius,
+                    ),
+                    child: Text(
+                      '$count',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                  Icon(
+                    Icons.chevron_right,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
             ),
-          );
+          )
+              .animate(delay: Duration(milliseconds: 30 * index))
+              .fadeIn(duration: const Duration(milliseconds: 250))
+              .slideY(begin: 0.05, end: 0);
         },
       ),
     );

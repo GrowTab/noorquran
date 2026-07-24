@@ -1,8 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// One Tajweed (recitation) rule backing Module 5. [highlightedLetterIndices]
-/// are character positions within [exampleAyahArabic] that the detail screen
-/// renders in an accent color to point out where the rule applies.
 class TajweedRule extends Equatable {
   final String id;
   final String name;

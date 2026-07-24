@@ -1,7 +1,5 @@
 import '../../domain/entities/letter_joining_example.dart';
 
-/// Static seed data for Module 4 (Joining Letters) — small set of common
-/// letter-joining examples.
 abstract class LetterJoiningLocalDataSource {
   List<LetterJoiningExample> getAllExamples();
 }

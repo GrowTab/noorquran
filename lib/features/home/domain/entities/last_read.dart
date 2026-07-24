@@ -1,8 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Tracks the user's most recent reading position for the "Continue Reading"
-/// card. Persisted locally (Hive) — there is no server-side sync since the
-/// API is read-only.
 class LastRead extends Equatable {
   final int surahNumber;
   final String surahNameArabic;

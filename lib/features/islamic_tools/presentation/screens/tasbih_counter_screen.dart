@@ -5,7 +5,6 @@ import '../providers/islamic_tools_providers.dart';
 
 const List<String> _kCommonDhikr = ['SubhanAllah', 'Alhamdulillah', 'Allahu Akbar', 'La ilaha illallah', 'Astaghfirullah'];
 
-/// Digital Tasbih (dhikr) counter with a configurable target.
 class TasbihCounterScreen extends ConsumerWidget {
   const TasbihCounterScreen({super.key});
 

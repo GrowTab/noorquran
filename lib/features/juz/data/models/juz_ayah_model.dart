@@ -1,9 +1,6 @@
 import '../../../reader/data/models/ayah_model.dart';
 import '../../domain/entities/juz_ayah.dart';
 
-/// Built from one entry of the `ayahs` array in `GET /juz/{n}/{edition}`,
-/// which — unlike the Surah endpoint — nests a `surah` object per Ayah since
-/// a Juz spans multiple Surahs.
 class JuzAyahModel extends JuzAyah {
   const JuzAyahModel({required super.ayah, required super.surahNumber, required super.surahNameEnglish});
 

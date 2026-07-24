@@ -2,10 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import 'letter_forms.dart';
 
-/// One letter of the Arabic alphabet with everything the Module 1 (Alphabet)
-/// lesson screen needs: the glyph itself, pronunciation guidance, a worked
-/// example word, and its four positional [forms] (used here for static
-/// display, and reused as-is by the future Letter Shapes module).
 class ArabicLetter extends Equatable {
   final String id;
   final String letter;

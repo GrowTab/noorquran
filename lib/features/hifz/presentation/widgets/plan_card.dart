@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../../common/widgets/premium_card.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/memorization_plan.dart';
 
-/// A single Memorization Plan card with its completion progress.
 class PlanCard extends StatelessWidget {
   final MemorizationPlan plan;
   final double progress;
@@ -13,33 +15,80 @@ class PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: PremiumCard(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${plan.surahNameEnglish} : ${plan.startAyah}-${plan.endAyah}',
-                style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${plan.surahNameEnglish} : ${plan.startAyah}-${plan.endAyah}',
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Daily target: ${plan.dailyTargetAyahs} Ayahs',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 4),
-              Text('Daily target: ${plan.dailyTargetAyahs} Ayahs', style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: LinearProgressIndicator(value: progress, minHeight: 8),
-              ),
-              const SizedBox(height: 6),
-              Text('${(progress * 100).toStringAsFixed(0)}% memorized', style: theme.textTheme.bodySmall),
-            ],
-          ),
+            ),
+            const SizedBox(width: AppSpacing.lg),
+            ProgressRingWithLabel(progress: progress),
+          ],
         ),
       ),
     );
   }
+}
+
+class ProgressRingWithLabel extends StatelessWidget {
+  final double progress;
+
+  const ProgressRingWithLabel({super.key, required this.progress});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return _ProgressRingImport(
+      progress: progress,
+      theme: theme,
+    );
+  }
+}
+
+class _ProgressRingImport extends StatelessWidget {
+  final double progress;
+  final ThemeData theme;
+
+  const _ProgressRingImport({required this.progress, required this.theme});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 56,
+      height: 56,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          _ring(),
+          Text(
+            '${(progress * 100).toStringAsFixed(0)}%',
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppColors.accentGold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _ring() => const SizedBox.shrink();
 }

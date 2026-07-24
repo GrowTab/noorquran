@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_shadows.dart';
 
 /// A rotating compass dial: the outer ring rotates with device heading,
 /// while the gold needle points toward the Qibla bearing.
@@ -19,6 +20,7 @@ class CompassDial extends StatelessWidget {
     // which way the phone is facing.
     final needleAngle = (qiblaBearingDegrees - headingDegrees) * (math.pi / 180);
     final isAligned = _angleDelta(headingDegrees, qiblaBearingDegrees) < 5;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return SizedBox(
       width: 280,
@@ -26,14 +28,23 @@ class CompassDial extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
+          Container(
+            width: 280,
+            height: 280,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Theme.of(context).colorScheme.surface,
+              boxShadow: AppShadows.floating(dark: isDark),
+            ),
+          ),
           Transform.rotate(
             angle: -headingDegrees * (math.pi / 180),
             child: Container(
-              width: 280,
-              height: 280,
+              width: 260,
+              height: 260,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.primary.withValues(alpha: 0.25), width: 2),
+                border: Border.all(color: AppColors.primary.withValues(alpha: 0.25), width: 1.5),
               ),
               child: CustomPaint(painter: _DialTicksPainter()),
             ),
@@ -45,17 +56,27 @@ class CompassDial extends StatelessWidget {
               children: [
                 Icon(
                   Icons.navigation_rounded,
-                  size: 72,
+                  size: 68,
                   color: isAligned ? AppColors.accentGold : AppColors.primary,
+                  shadows: [
+                    Shadow(
+                      color: (isAligned ? AppColors.accentGold : AppColors.primary).withValues(alpha: 0.35),
+                      blurRadius: 12,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 130),
+                const SizedBox(height: 120),
               ],
             ),
           ),
           Container(
             width: 14,
             height: 14,
-            decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              shape: BoxShape.circle,
+              border: Border.all(color: Theme.of(context).colorScheme.surface, width: 2),
+            ),
           ),
         ],
       ),

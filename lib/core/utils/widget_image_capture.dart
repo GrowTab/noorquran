@@ -4,8 +4,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Renders whatever is wrapped in a [RepaintBoundary] (identified by
-/// [boundaryKey]) to PNG bytes, for image sharing/export features.
 class WidgetImageCapture {
   const WidgetImageCapture._();
 

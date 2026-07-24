@@ -7,8 +7,6 @@ import 'package:printing/printing.dart';
 
 import '../../features/prayer_times/domain/entities/prayer_timings.dart';
 
-/// Builds and shares/prints a monthly prayer-timetable PDF, using
-/// `printing`'s share sheet (which layers on top of `share_plus`).
 class PdfExportService {
   const PdfExportService();
 
@@ -50,7 +48,6 @@ class PdfExportService {
     return doc.save();
   }
 
-  /// Shares the generated PDF via the platform share sheet.
   Future<void> shareMonthlyCalendar({
     required List<PrayerTimings> timings,
     required String monthLabel,
@@ -60,7 +57,6 @@ class PdfExportService {
     await Printing.sharePdf(bytes: bytes, filename: 'prayer-times-$monthLabel.pdf');
   }
 
-  /// Opens the native print dialog for the generated PDF.
   Future<void> printMonthlyCalendar({
     required List<PrayerTimings> timings,
     required String monthLabel,

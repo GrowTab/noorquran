@@ -3,8 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
-/// Recording session state for the Pronunciation/Practice screens'
-/// "record yourself" feature: start/stop and the resulting file, only.
 class MicRecorderState extends Equatable {
   final bool isRecording;
   final String? recordedFilePath;
@@ -23,9 +21,6 @@ class MicRecorderState extends Equatable {
   List<Object?> get props => [isRecording, recordedFilePath, error];
 }
 
-/// Thin wrapper around the `record` package's [AudioRecorder]. Deliberately
-/// scoped to capture + playback only — see [stop] for where a pronunciation
-/// score would eventually be computed.
 class MicRecorderNotifier extends Notifier<MicRecorderState> {
   late final AudioRecorder _recorder;
 
@@ -55,9 +50,6 @@ class MicRecorderNotifier extends Notifier<MicRecorderState> {
     try {
       final path = await _recorder.stop();
       state = state.copyWith(isRecording: false, recordedFilePath: path);
-      // scoring/comparison engine intentionally deferred — needs a
-      // speech-analysis service decision. For now the user just plays back
-      // [recordedFilePath] next to the reference audio and compares by ear.
     } catch (_) {
       state = state.copyWith(isRecording: false, error: 'Could not save the recording.');
     }

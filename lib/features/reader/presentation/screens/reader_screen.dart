@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../../../common/widgets/app_skeleton.dart';
 import '../../../../common/widgets/ayah_card.dart';
 import '../../../../common/widgets/error_retry_view.dart';
-import '../../../../common/widgets/shimmer_box.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../audio/presentation/providers/audio_player_controller.dart';
 import '../../../audio/presentation/providers/audio_player_state.dart';
@@ -265,8 +267,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       floatingActionButton: (!_followAudio && currentTrack != null)
           ? FloatingActionButton.extended(
               onPressed: _followNow,
-              icon: const Icon(Icons.my_location),
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.my_location_rounded),
               label: const Text('Follow Audio'),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
             )
           : null,
       body: detail.when(
@@ -284,13 +289,16 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text(d.nameArabic, style: AppTextStyles.arabicAyah(fontSize: 30, height: 1)),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                child: Text(
+                  d.nameArabic,
+                  style: AppTextStyles.arabicAyah(fontSize: 30, height: 1, color: AppColors.accentGold),
+                ),
               ),
               Expanded(
                 child: ListView.builder(
                   controller: _scrollController,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
                   itemCount: d.ayahs.length,
                   itemBuilder: (context, index) {
                     final ayah = d.ayahs[index];
@@ -368,11 +376,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           ),
         ),
         loading: () => ListView.builder(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           itemCount: 6,
           itemBuilder: (context, index) => const Padding(
-            padding: EdgeInsets.only(bottom: 16),
-            child: ShimmerBox(height: 140),
+            padding: EdgeInsets.only(bottom: AppSpacing.md),
+            child: AppSkeleton(height: 140),
           ),
         ),
         error: (error, _) => ErrorRetryView(

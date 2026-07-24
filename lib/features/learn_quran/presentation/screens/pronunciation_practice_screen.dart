@@ -52,7 +52,7 @@ class _PronunciationPracticeScreenState extends ConsumerState<PronunciationPract
             const SizedBox(height: 20),
             Center(
               child: FilledButton.icon(
-                onPressed: audioState.isLoading
+                onPressed: audioState.assetPath == letter.audioAssetPath && audioState.isLoading
                     ? null
                     : () => ref.read(localAudioPlayerProvider.notifier).play(letter.audioAssetPath),
                 icon: const Icon(Icons.play_arrow_rounded),

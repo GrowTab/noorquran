@@ -3,7 +3,6 @@ import 'package:dartz/dartz.dart';
 import '../../../../core/error/failures.dart';
 import '../entities/collection.dart';
 
-/// Collections are purely local (Hive) — offline-first by construction.
 abstract class CollectionRepository {
   List<Collection> getCollections();
 

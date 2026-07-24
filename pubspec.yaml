@@ -1,5 +1,5 @@
 name: noor_quran
-description: "Noor Quran - A complete Holy Quran application."
+description: "Noor Al-Quran - A complete Holy Quran application."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -33,6 +33,7 @@ dependencies:
   hive_flutter: ^1.1.0
   flutter_secure_storage: ^9.2.4
   path_provider: ^2.1.5
+  image_picker: ^1.1.2
 
   # Offline database
   drift: ^2.22.1
@@ -104,8 +105,8 @@ flutter:
     - assets/audio/learn_quran/words/
     - assets/audio/learn_quran/surahs/
     - assets/data/learn_quran/
+    - assets/images/
   # assets:
-  #   - assets/images/
   #   - assets/icons/
   # fonts:
   #   - family: UthmanicHafs

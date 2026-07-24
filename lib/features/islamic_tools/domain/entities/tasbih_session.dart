@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Persisted state of the Tasbih (dhikr) counter.
 class TasbihSession extends Equatable {
   final String dhikrText;
   final int count;

@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// A user-defined memorization goal: memorize a Surah (or a range of Ayahs
-/// within it) at a given daily pace.
 class MemorizationPlan extends Equatable {
   final String id;
   final int surahNumber;

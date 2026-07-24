@@ -4,9 +4,6 @@ import '../../../../core/error/exceptions.dart';
 import '../../domain/entities/last_read.dart';
 import '../models/surah_summary_model.dart';
 
-/// Persists Home-related state that has no server counterpart: last reading
-/// position and recently played Surahs. Backed by Hive boxes injected via
-/// Riverpod (see `core/di/core_providers.dart`).
 abstract class HomeLocalDataSource {
   LastRead? getLastRead();
   Future<void> saveLastRead(LastRead lastRead);

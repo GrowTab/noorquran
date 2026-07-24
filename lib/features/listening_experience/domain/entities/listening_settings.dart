@@ -12,6 +12,7 @@ class ListeningSettings extends Equatable {
   final int pauseBetweenArabicAndTranslationSeconds;
   final int pauseBetweenAyahsSeconds;
   final ReflectionDuration reflectionDuration;
+  final String? preferredNarratorVoiceId;
 
   const ListeningSettings({
     this.mode = ListeningMode.quranOnly,
@@ -19,6 +20,7 @@ class ListeningSettings extends Equatable {
     this.pauseBetweenArabicAndTranslationSeconds = 1,
     this.pauseBetweenAyahsSeconds = 1,
     this.reflectionDuration = ReflectionDuration.s10,
+    this.preferredNarratorVoiceId,
   });
 
   ListeningSettings copyWith({
@@ -27,6 +29,7 @@ class ListeningSettings extends Equatable {
     int? pauseBetweenArabicAndTranslationSeconds,
     int? pauseBetweenAyahsSeconds,
     ReflectionDuration? reflectionDuration,
+    String? preferredNarratorVoiceId,
   }) =>
       ListeningSettings(
         mode: mode ?? this.mode,
@@ -35,6 +38,7 @@ class ListeningSettings extends Equatable {
             pauseBetweenArabicAndTranslationSeconds ?? this.pauseBetweenArabicAndTranslationSeconds,
         pauseBetweenAyahsSeconds: pauseBetweenAyahsSeconds ?? this.pauseBetweenAyahsSeconds,
         reflectionDuration: reflectionDuration ?? this.reflectionDuration,
+        preferredNarratorVoiceId: preferredNarratorVoiceId ?? this.preferredNarratorVoiceId,
       );
 
   @override
@@ -44,5 +48,6 @@ class ListeningSettings extends Equatable {
         pauseBetweenArabicAndTranslationSeconds,
         pauseBetweenAyahsSeconds,
         reflectionDuration,
+        preferredNarratorVoiceId,
       ];
 }

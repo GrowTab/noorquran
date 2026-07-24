@@ -1,10 +1,6 @@
 import '../../domain/entities/arabic_letter.dart';
 import '../../domain/entities/letter_forms.dart';
 
-/// Static seed data for the 28 letters of the Arabic alphabet. There is no
-/// network or Hive involvement here — the letters never change, so this is
-/// simply a hardcoded list, mirroring how `AudioRepository.getReciters()`
-/// treats its own static reference data.
 abstract class ArabicLettersLocalDataSource {
   List<ArabicLetter> getAllLetters();
 }

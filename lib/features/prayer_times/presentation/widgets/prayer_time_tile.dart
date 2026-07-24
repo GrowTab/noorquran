@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/prayer_name.dart';
 
 class PrayerTimeTile extends StatelessWidget {
@@ -20,31 +22,48 @@ class PrayerTimeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final highlighted = isCurrent || isNext;
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
       decoration: BoxDecoration(
-        color: highlighted ? AppColors.primary.withValues(alpha: 0.1) : null,
-        borderRadius: BorderRadius.circular(14),
+        color: highlighted ? AppColors.primary.withValues(alpha: 0.1) : Colors.transparent,
+        borderRadius: AppRadius.mdRadius,
         border: isNext ? Border.all(color: AppColors.accentGold, width: 1.5) : null,
       ),
       child: Row(
         children: [
-          Icon(_iconFor(name), color: highlighted ? AppColors.primary : Colors.grey, size: 22),
-          const SizedBox(width: 12),
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: highlighted
+                  ? AppColors.primary.withValues(alpha: 0.16)
+                  : theme.colorScheme.surfaceContainerHighest,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              _iconFor(name),
+              color: highlighted ? AppColors.primary : theme.colorScheme.onSurfaceVariant,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
               name.label,
-              style: TextStyle(fontWeight: highlighted ? FontWeight.bold : FontWeight.w500, fontSize: 16),
+              style: (highlighted ? theme.textTheme.titleMedium : theme.textTheme.bodyLarge)?.copyWith(
+                fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
           ),
           Text(
             DateFormat.jm().format(time),
-            style: TextStyle(
-              fontWeight: highlighted ? FontWeight.bold : FontWeight.normal,
-              fontSize: 16,
-              color: highlighted ? AppColors.primary : null,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: highlighted ? FontWeight.w700 : FontWeight.w500,
+              color: highlighted ? AppColors.primary : theme.colorScheme.onSurface,
             ),
           ),
         ],

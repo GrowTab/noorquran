@@ -1,8 +1,5 @@
 import '../../domain/entities/practice_stats.dart';
 
-/// Untyped `Map<String, dynamic>` <-> [PracticeStats] conversion, matching
-/// the rest of the app's convention of storing plain maps in Hive boxes
-/// without TypeAdapter codegen.
 extension PracticeStatsMap on PracticeStats {
   Map<String, dynamic> toMap() => {
         'practiceSessionsCompleted': practiceSessionsCompleted,

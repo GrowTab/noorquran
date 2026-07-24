@@ -130,7 +130,11 @@ class ListeningSessionController extends Notifier<ListeningSessionState> {
     if (track.translationText.isEmpty) return;
     state = state.copyWith(phase: ListeningStepPhase.playingTranslation);
     final language = translationByIdentifier(settings.translationEdition).ttsLanguageCode;
-    await ref.read(translationSpeechDataSourceProvider).speak(track.translationText, languageCode: language);
+    await ref.read(translationSpeechDataSourceProvider).speak(
+          track.translationText,
+          languageCode: language,
+          preferredVoiceId: settings.preferredNarratorVoiceId,
+        );
   }
 
   Future<void> _pauseBetweenSteps(ListeningSettings settings, int gen) async {

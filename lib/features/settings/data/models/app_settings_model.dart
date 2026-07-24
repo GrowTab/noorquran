@@ -11,6 +11,9 @@ class AppSettingsModel extends AppSettings {
     super.showWordMeanings,
     super.translationEdition,
     super.reciterEdition,
+    super.userName,
+    super.profileImagePath,
+    super.nameSetupPromptShown,
   });
 
   factory AppSettingsModel.fromJson(Map<String, dynamic> json) => AppSettingsModel(
@@ -25,6 +28,9 @@ class AppSettingsModel extends AppSettings {
         showWordMeanings: json['showWordMeanings'] as bool? ?? false,
         translationEdition: json['translationEdition'] as String? ?? 'en.sahih',
         reciterEdition: json['reciterEdition'] as String? ?? 'ar.alafasy',
+        userName: json['userName'] as String? ?? '',
+        profileImagePath: json['profileImagePath'] as String?,
+        nameSetupPromptShown: json['nameSetupPromptShown'] as bool? ?? false,
       );
 
   factory AppSettingsModel.fromEntity(AppSettings settings) => AppSettingsModel(
@@ -36,6 +42,9 @@ class AppSettingsModel extends AppSettings {
         showWordMeanings: settings.showWordMeanings,
         translationEdition: settings.translationEdition,
         reciterEdition: settings.reciterEdition,
+        userName: settings.userName,
+        profileImagePath: settings.profileImagePath,
+        nameSetupPromptShown: settings.nameSetupPromptShown,
       );
 
   Map<String, dynamic> toJson() => {
@@ -47,5 +56,8 @@ class AppSettingsModel extends AppSettings {
         'showWordMeanings': showWordMeanings,
         'translationEdition': translationEdition,
         'reciterEdition': reciterEdition,
+        'userName': userName,
+        'profileImagePath': profileImagePath,
+        'nameSetupPromptShown': nameSetupPromptShown,
       };
 }

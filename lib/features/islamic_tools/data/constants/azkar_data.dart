@@ -1,7 +1,5 @@
 import '../../domain/entities/azkar_item.dart';
 
-/// A curated set of well-known Morning/Evening Azkar and daily Duas,
-/// bundled as static reference data.
 const List<AzkarItem> kAzkarData = [
   AzkarItem(
     id: 'morning_1',

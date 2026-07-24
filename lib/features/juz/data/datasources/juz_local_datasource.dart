@@ -2,9 +2,6 @@ import '../../../../core/constants/juz_boundaries.dart';
 import '../../../../core/constants/surah_meta.dart';
 import '../models/juz_summary_model.dart';
 
-/// Derives the 30 Juz boundaries from the static [kJuzStarts]/
-/// [kSurahMetaTable] reference data — no network or disk I/O needed, so
-/// the Juz list always works offline.
 abstract class JuzLocalDataSource {
   List<JuzSummaryModel> getAllJuz();
 }

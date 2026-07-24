@@ -2,8 +2,6 @@ import 'package:equatable/equatable.dart';
 
 import 'reading_word.dart';
 
-/// One ayah (line) of a short Surah lesson, with a word-by-word breakdown
-/// reusing [ReadingWord] from Module 7. Backs Module 8 (Learn Surahs).
 class SurahLessonLine extends Equatable {
   final String id;
   final String arabic;

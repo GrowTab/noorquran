@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../common/widgets/app_skeleton.dart';
 import '../../../../common/widgets/error_retry_view.dart';
-import '../../../../common/widgets/shimmer_box.dart';
+import '../../../../common/widgets/premium_card.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../providers/prayer_location_providers.dart';
 import '../providers/prayer_times_providers.dart';
 import '../widgets/hijri_date_banner.dart';
@@ -19,6 +22,7 @@ class PrayerTimesScreen extends ConsumerWidget {
     final todayAsync = ref.watch(todayTimingsProvider);
     final countdownAsync = ref.watch(prayerCountdownProvider);
     final locationAsync = ref.watch(prayerLocationNotifierProvider);
+    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -47,23 +51,43 @@ class PrayerTimesScreen extends ConsumerWidget {
           ref.invalidate(tomorrowTimingsProvider);
         },
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.md,
+            AppSpacing.xl,
+            AppSpacing.xxxl,
+          ),
           children: [
             locationAsync.when(
-              data: (location) => Text(location.displayName, style: Theme.of(context).textTheme.titleMedium),
-              loading: () => const ShimmerBox(height: 20),
+              data: (location) => Row(
+                children: [
+                  Icon(Icons.place_rounded, size: 18, color: theme.colorScheme.onSurfaceVariant),
+                  const SizedBox(width: AppSpacing.xs),
+                  Expanded(
+                    child: Text(
+                      location.displayName,
+                      style: theme.textTheme.titleMedium,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              loading: () => const AppSkeleton(height: 20, width: 180),
               error: (_, _) => const SizedBox.shrink(),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
             countdownAsync.when(
-              data: (countdown) => NextPrayerCountdownCard(countdown: countdown),
-              loading: () => const ShimmerBox(height: 140),
+              data: (countdown) => NextPrayerCountdownCard(countdown: countdown)
+                  .animate()
+                  .fadeIn(duration: 300.ms)
+                  .slideY(begin: 0.05, end: 0, duration: 300.ms),
+              loading: () => AppSkeleton(height: 140, borderRadius: BorderRadius.circular(24)),
               error: (error, _) => ErrorRetryView(
                 message: 'Could not load prayer timings. Check your connection.',
                 onRetry: () => ref.invalidate(todayTimingsProvider),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpacing.xl),
             todayAsync.when(
               data: (timings) {
                 final countdown = countdownAsync.asData?.value;
@@ -71,23 +95,38 @@ class PrayerTimesScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     HijriDateBanner(hijriDate: timings.hijriDate, gregorianDate: timings.date),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.lg),
                     if (timings.hijriDate.isRamadan) ...[
-                      RamadanCard(timings: timings),
-                      const SizedBox(height: 16),
+                      RamadanCard(timings: timings).animate().fadeIn(duration: 300.ms),
+                      const SizedBox(height: AppSpacing.lg),
                     ],
-                    ...timings.timesByPrayer.entries.map(
-                      (entry) => PrayerTimeTile(
-                        name: entry.key,
-                        time: entry.value,
-                        isCurrent: countdown?.currentPrayer == entry.key,
-                        isNext: countdown?.nextPrayer == entry.key,
+                    PremiumCard(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.sm,
+                      ),
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < timings.timesByPrayer.length; i++)
+                            Builder(builder: (context) {
+                              final entry = timings.timesByPrayer.entries.elementAt(i);
+                              return PrayerTimeTile(
+                                name: entry.key,
+                                time: entry.value,
+                                isCurrent: countdown?.currentPrayer == entry.key,
+                                isNext: countdown?.nextPrayer == entry.key,
+                              )
+                                  .animate()
+                                  .fadeIn(duration: 250.ms, delay: (i * 40).ms)
+                                  .slideY(begin: 0.05, end: 0, duration: 250.ms, delay: (i * 40).ms);
+                            }),
+                        ],
                       ),
                     ),
                   ],
                 );
               },
-              loading: () => const ShimmerBox(height: 320),
+              loading: () => AppSkeleton(height: 320, borderRadius: BorderRadius.circular(20)),
               error: (error, _) => ErrorRetryView(
                 message: 'Could not load prayer timings.',
                 onRetry: () => ref.invalidate(todayTimingsProvider),

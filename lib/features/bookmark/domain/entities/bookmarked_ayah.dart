@@ -1,8 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// A single Ayah the user has saved for later, with enough context (Surah
-/// names, Arabic text, translation) to render a Bookmarks list without
-/// re-fetching the Surah.
 class BookmarkedAyah extends Equatable {
   final int globalAyahNumber;
   final int surahNumber;

@@ -4,8 +4,6 @@ import '../../../../core/error/failures.dart';
 import '../entities/last_read.dart';
 import '../repositories/home_repository.dart';
 
-/// Persists the user's current reading position, called by the Reader
-/// feature whenever the visible Ayah changes.
 class SaveLastRead {
   final HomeRepository repository;
 

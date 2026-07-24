@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/tafsir_source.dart';
 
 /// Lets the user switch between authentic Tafsir collections (Ibn Kathir,
@@ -19,12 +21,14 @@ class TafsirSourceDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final validId = sources.any((s) => s.id == selectedId) ? selectedId : sources.first.id;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(14),
+        color: theme.colorScheme.surfaceContainerHigh.withValues(alpha: isDark ? 0.7 : 1),
+        borderRadius: AppRadius.mdRadius,
+        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.15)),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<int>(

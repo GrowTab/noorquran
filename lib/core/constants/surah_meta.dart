@@ -1,7 +1,4 @@
-/// Static reference data for all 114 Surahs (number, English name, Ayah
-/// count). This mirrors what AlQuran Cloud's `GET /surah` returns but is
-/// bundled locally so Juz boundary computation works fully offline without
-/// requiring a prior network call.
+
 class SurahMeta {
   final int number;
   final String nameEnglish;

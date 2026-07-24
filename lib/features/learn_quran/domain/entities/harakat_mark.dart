@@ -1,8 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// One Arabic diacritic ("harakah") backing Module 3. [symbol] is the
-/// standalone Unicode combining mark; [exampleLetterCombination] shows it
-/// already combined with a base letter for display (e.g. "بَ").
 class HarakatMark extends Equatable {
   final String id;
   final String symbol;

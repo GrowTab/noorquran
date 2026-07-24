@@ -1,9 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Every planned "Learn Quran" submodule, in product order. Only [alphabet]
-/// has a working screen today — the rest are placeholders so progress
-/// tracking, routing, and the dashboard can be built out module-by-module
-/// without reshaping this enum later.
 enum LearnQuranModuleType {
   alphabet,
   letterShapes,
@@ -20,10 +16,6 @@ enum LearnQuranModuleType {
 
 enum LessonStatus { notStarted, inProgress, completed }
 
-/// The generic unit of progress every module (Alphabet today, Harakat/
-/// Tajweed/Quiz/etc. later) records one of per lesson. Kept module-agnostic
-/// on purpose — [lessonId] is just a string key namespaced per module (e.g.
-/// `alphabet_<letterId>`) so no schema change is needed as new modules land.
 class LessonProgress extends Equatable {
   final String lessonId;
   final LearnQuranModuleType moduleType;

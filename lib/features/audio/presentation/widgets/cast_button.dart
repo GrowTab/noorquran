@@ -5,9 +5,6 @@ import '../../../../core/theme/app_colors.dart';
 import '../providers/audio_player_controller.dart';
 import '../providers/cast_controller.dart';
 
-/// Lets the user cast the current Surah's audio to a Chromecast device on
-/// the same network. Tapping it while disconnected opens a device picker;
-/// while connected, it offers to stop casting.
 class CastButton extends ConsumerWidget {
   const CastButton({super.key});
 
@@ -92,8 +89,6 @@ class CastButton extends ConsumerWidget {
   }
 }
 
-/// Shared rounded-sheet chrome (drag handle, icon badge, title/subtitle) for
-/// both the device picker and the "connected" sheet.
 class _CastSheetShell extends StatelessWidget {
   final IconData icon;
   final String title;

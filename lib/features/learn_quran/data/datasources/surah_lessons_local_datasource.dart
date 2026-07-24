@@ -2,17 +2,6 @@ import '../../domain/entities/reading_word.dart';
 import '../../domain/entities/surah_lesson.dart';
 import '../../domain/entities/surah_lesson_line.dart';
 
-/// Static seed data for Module 8 (Learn Surahs): Al-Fatiha, Al-Ikhlas,
-/// Al-Falaq, An-Nas, Al-Kawthar, Al-Asr, An-Nasr, and Quraysh, each broken
-/// into line-by-line lessons with a word-by-word breakdown. Arabic text is
-/// standard Uthmani-style; audio
-/// assets are wired but not yet bundled (see [SurahLessonLine.audioAssetPath]
-/// and each [ReadingWord.audioAssetPath]).
-///
-/// NOTE: per-word translations below are short simplified glosses (not full
-/// scholarly word-for-word renderings) — a deliberate simplification so the
-/// tappable word breakdown has *something* meaningful per word without
-/// requiring a full morphological dataset.
 abstract class SurahLessonsLocalDataSource {
   List<SurahLesson> getAllSurahs();
 }

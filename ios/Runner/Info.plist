@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Noor Quran</string>
+	<string>Noor Al-Quran</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -27,13 +27,17 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Noor Quran uses your location to show accurate prayer times and the Qibla direction for your area.</string>
+	<string>Noor Al-Quran uses your location to show accurate prayer times and the Qibla direction for your area.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Noor Quran uses the local network to discover Chromecast devices so you can cast Surah recitations to your TV.</string>
+	<string>Noor Al-Quran uses the local network to discover Chromecast devices so you can cast Surah recitations to your TV.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Noor Quran uses your microphone to let you control the app and navigate the Quran with your voice.</string>
+	<string>Noor Al-Quran uses your microphone to let you control the app and navigate the Quran with your voice.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Noor Quran uses speech recognition to understand your voice commands.</string>
+	<string>Noor Al-Quran uses speech recognition to understand your voice commands.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Noor Al-Quran needs access to your photo library so you can set a profile picture.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Noor Al-Quran needs access to your camera so you can take a profile picture.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_CC1AD845._googlecast._tcp</string>

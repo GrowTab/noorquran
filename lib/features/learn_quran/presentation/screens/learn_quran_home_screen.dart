@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../common/widgets/progress_ring.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_shadows.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../domain/entities/lesson_progress.dart';
 import '../providers/learn_quran_home_providers.dart';
 
@@ -83,7 +87,7 @@ class LearnQuranHomeScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Learn Quran')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxl),
           children: [
             _StatsHeader(
               level: stats.level,
@@ -91,9 +95,9 @@ class LearnQuranHomeScreen extends ConsumerWidget {
               levelProgress: stats.levelProgress,
               streak: stats.currentStreak,
             ).animate().fadeIn(duration: 350.ms).slideY(begin: 0.08, end: 0),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpacing.xxl),
             Text('Modules', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -138,15 +142,17 @@ class _StatsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [theme.colorScheme.primary, theme.colorScheme.primaryContainer],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: AppRadius.xlRadius,
+        boxShadow: AppShadows.floating(dark: isDark),
       ),
       child: Row(
         children: [
@@ -155,9 +161,9 @@ class _StatsHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Level $level', style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xs),
                 Text('$xp XP total', style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.85))),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.md),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: LinearProgressIndicator(
@@ -170,11 +176,11 @@ class _StatsHeader extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: AppSpacing.lg),
           Column(
             children: [
               const Icon(Icons.local_fire_department_rounded, color: Colors.orangeAccent, size: 32),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xs),
               Text('$streak', style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
               Text('day streak', style: theme.textTheme.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.85))),
             ],
@@ -195,42 +201,69 @@ class _ModuleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final locked = !module.isAvailable;
 
-    return Material(
-      color: locked ? theme.colorScheme.surfaceContainerHighest : module.color.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: locked ? theme.colorScheme.outlineVariant : module.color,
-                  borderRadius: BorderRadius.circular(14),
+    return Container(
+      decoration: BoxDecoration(
+        color: locked ? theme.colorScheme.surfaceContainerHighest : theme.colorScheme.surface,
+        borderRadius: AppRadius.lgRadius,
+        boxShadow: AppShadows.subtle(dark: isDark),
+        border: Border.all(color: module.color.withValues(alpha: locked ? 0 : 0.16)),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: AppRadius.lgRadius,
+        child: InkWell(
+          borderRadius: AppRadius.lgRadius,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: locked ? theme.colorScheme.outlineVariant : module.color,
+                    borderRadius: AppRadius.mdRadius,
+                  ),
+                  child: Icon(module.icon, color: Colors.white),
                 ),
-                child: Icon(module.icon, color: Colors.white),
-              ),
-              const Spacer(),
-              Text(
-                module.title,
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 4),
-              if (locked)
-                Text('Coming soon', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline))
-              else
+                const Spacer(),
                 Text(
-                  '$completedCount lessons done',
-                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  module.title,
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
-            ],
+                const SizedBox(height: AppSpacing.xs),
+                if (locked)
+                  Text('Coming soon', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline))
+                else
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: ProgressRing(
+                          progress: completedCount > 0 ? 1 : 0,
+                          size: 14,
+                          strokeWidth: 2,
+                          color: module.color,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: Text(
+                          '$completedCount lessons done',
+                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
       ),

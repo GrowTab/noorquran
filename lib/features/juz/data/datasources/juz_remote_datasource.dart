@@ -4,8 +4,6 @@ import '../../../../core/constants/api_constants.dart';
 import '../../../../core/error/exceptions.dart';
 import '../models/juz_detail_model.dart';
 
-/// Fetches a Juz's Arabic text and translation from
-/// `GET /juz/{n}/{edition}` on https://alquran.cloud/api.
 abstract class JuzRemoteDataSource {
   Future<JuzDetailModel> getJuzDetail({required int juzNumber, required String translationEdition});
 }

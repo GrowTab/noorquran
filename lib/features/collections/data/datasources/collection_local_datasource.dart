@@ -2,9 +2,6 @@ import 'package:hive/hive.dart';
 
 import '../models/collection_model.dart';
 
-/// Preset collection names seeded the first time the Collections box is
-/// read, per the spec's default categories. Users may still delete or add
-/// to any of these — they are not special-cased beyond the initial seed.
 const List<String> kPresetCollectionNames = [
   'Favorites',
   'Ramadan',

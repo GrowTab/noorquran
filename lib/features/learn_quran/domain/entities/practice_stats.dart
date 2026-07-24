@@ -1,9 +1,5 @@
 import 'package:equatable/equatable.dart';
 
-/// Simple session-level aggregate for Module 9 (Practice Mode). No
-/// automated pronunciation scoring exists — [lastSelfRatings] just tallies
-/// how the learner self-rated ("Needs work" / "Good" / "Great") their most
-/// recent session, by-ear only.
 class PracticeStats extends Equatable {
   final int practiceSessionsCompleted;
   final int needsWorkCount;

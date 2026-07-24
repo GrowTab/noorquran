@@ -1,9 +1,6 @@
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
-/// Thin wrapper over `geolocator` for GPS location used by Prayer Times
-/// and Qibla. Falls back to the device's last-known location when a fresh
-/// fix cannot be obtained (e.g. indoors, or permission just granted).
 class LocationService {
   const LocationService();
 
@@ -13,7 +10,6 @@ class LocationService {
 
   Future<LocationPermission> requestPermission() => Geolocator.requestPermission();
 
-  /// Returns `true` if location permission is granted (while-in-use or always).
   Future<bool> ensurePermission() async {
     var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
@@ -22,8 +18,6 @@ class LocationService {
     return permission == LocationPermission.always || permission == LocationPermission.whileInUse;
   }
 
-  /// Fresh GPS fix, falling back to the last-known position if a fresh fix
-  /// fails (timeout, indoors, etc). Returns `null` if neither is available.
   Future<Position?> getCurrentPosition() async {
     try {
       return await Geolocator.getCurrentPosition(
@@ -34,8 +28,6 @@ class LocationService {
     }
   }
 
-  /// Reverse-geocodes coordinates into a (city, country) pair.
-  /// Returns `null` if geocoding fails (e.g. no network, unsupported platform).
   Future<(String?, String?)?> reverseGeocode(double latitude, double longitude) async {
     try {
       final placemarks = await placemarkFromCoordinates(latitude, longitude);

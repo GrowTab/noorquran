@@ -12,8 +12,6 @@ import '../../domain/repositories/home_repository.dart';
 import '../datasources/home_local_datasource.dart';
 import '../datasources/home_remote_datasource.dart';
 
-/// Total number of Ayahs in the Quran (1-indexed globally), used to derive
-/// a stable "verse of the day" without a dedicated API endpoint.
 const int _totalAyahCount = 6236;
 
 class HomeRepositoryImpl implements HomeRepository {

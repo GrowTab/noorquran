@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../common/widgets/error_retry_view.dart';
+import '../../../../common/widgets/premium_card.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../providers/qibla_providers.dart';
 import '../widgets/calibration_sheet.dart';
 import '../widgets/compass_dial.dart';
@@ -61,25 +64,47 @@ class _QiblaContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CompassDial(headingDegrees: headingDegrees, qiblaBearingDegrees: bearingDegrees),
-        const SizedBox(height: 24),
-        Text(
-          '${bearingDegrees.toStringAsFixed(1)}°',
-          style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: AppColors.primary),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          distanceKm != null ? '${distanceKm!.toStringAsFixed(0)} km to the Kaaba' : 'Direction to the Kaaba',
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        if (compassUnavailable) ...[
-          const SizedBox(height: 12),
-          const Text('Compass sensor unavailable on this device.', style: TextStyle(color: AppColors.error)),
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CompassDial(headingDegrees: headingDegrees, qiblaBearingDegrees: bearingDegrees)
+              .animate()
+              .fadeIn(duration: 400.ms)
+              .scale(begin: const Offset(0.94, 0.94), curve: Curves.easeOutCubic),
+          const SizedBox(height: AppSpacing.xl),
+          PremiumCard(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.lg),
+            child: Column(
+              children: [
+                Text(
+                  '${bearingDegrees.toStringAsFixed(1)}°',
+                  style: theme.textTheme.displaySmall?.copyWith(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  distanceKm != null ? '${distanceKm!.toStringAsFixed(0)} km to the Kaaba' : 'Direction to the Kaaba',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                if (compassUnavailable) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Compass sensor unavailable on this device.',
+                    style: theme.textTheme.bodySmall?.copyWith(color: AppColors.error),
+                  ),
+                ],
+              ],
+            ),
+          ).animate().fadeIn(duration: 400.ms, delay: 120.ms).moveY(begin: 12, end: 0, curve: Curves.easeOutCubic),
         ],
-      ],
+      ),
     );
   }
 }

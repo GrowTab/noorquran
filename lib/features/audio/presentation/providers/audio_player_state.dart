@@ -4,8 +4,6 @@ import 'package:just_audio/just_audio.dart';
 import '../../domain/entities/audio_track.dart';
 import '../../domain/entities/repeat_mode.dart';
 
-/// Everything the Mini Player, Now Playing screen, and Reader auto-highlight
-/// need to know about current playback, in one immutable snapshot.
 class AudioPlayerState extends Equatable {
   final List<AudioTrack> queue;
   final int currentIndex;
@@ -97,8 +95,6 @@ class AudioPlayerState extends Equatable {
       ];
 }
 
-/// Maps `just_audio`'s [LoopMode] to our domain-facing [RepeatMode] and back,
-/// keeping the mapping in one place instead of scattered inline.
 extension RepeatModeMapping on RepeatMode {
   LoopMode toLoopMode() => switch (this) {
         RepeatMode.none => LoopMode.off,

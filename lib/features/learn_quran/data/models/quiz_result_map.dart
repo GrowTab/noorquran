@@ -1,8 +1,5 @@
 import '../../domain/entities/quiz_result.dart';
 
-/// Untyped `Map<String, dynamic>` <-> [QuizResult] conversion, matching the
-/// rest of the app's convention of storing plain maps in Hive boxes without
-/// TypeAdapter codegen.
 extension QuizResultMap on QuizResult {
   Map<String, dynamic> toMap() => {
         'id': id,

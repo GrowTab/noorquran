@@ -1,9 +1,6 @@
 import '../../domain/entities/daily_lesson_plan.dart';
 import '../../domain/entities/lesson_progress.dart';
 
-/// Untyped `Map<String, dynamic>` <-> [DailyLessonPlan] conversion, matching
-/// the rest of the app's convention of storing plain maps in Hive boxes
-/// without TypeAdapter codegen.
 extension DailyLessonPlanMap on DailyLessonPlan {
   Map<String, dynamic> toMap() => {
         'date': date.toIso8601String(),

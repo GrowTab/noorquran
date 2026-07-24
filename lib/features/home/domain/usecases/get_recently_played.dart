@@ -4,7 +4,6 @@ import '../../../../core/error/failures.dart';
 import '../entities/surah_summary.dart';
 import '../repositories/home_repository.dart';
 
-/// Fetches the "Recently Played" audio list for the Home screen.
 class GetRecentlyPlayed {
   final HomeRepository repository;
 

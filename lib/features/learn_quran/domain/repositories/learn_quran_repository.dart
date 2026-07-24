@@ -10,13 +10,6 @@ import '../entities/reading_passage.dart';
 import '../entities/surah_lesson.dart';
 import '../entities/tajweed_rule.dart';
 
-/// Contract for the Learn Quran feature. Static seed data (letters,
-/// harakat, tajweed rules, reading passages, surah lessons, joining
-/// examples) is never persisted — only progress/stats/quiz-results/practice-
-/// stats live in Hive. Every module reuses [getLessonProgress] /
-/// [saveLessonProgress] / [recordLessonCompletion] keyed by its own
-/// [LearnQuranModuleType] — no new repository methods should be needed for
-/// that shared XP/streak system.
 abstract class LearnQuranRepository {
   List<ArabicLetter> getAllLetters();
   ArabicLetter? getLetterById(String id);
@@ -41,12 +34,6 @@ abstract class LearnQuranRepository {
   LearnerStats getLearnerStats();
   Future<void> updateLearnerStats(LearnerStats stats);
 
-  /// Marks [lessonId] (in [moduleType]) as completed, awarding [xpEarned]
-  /// XP, and updates both [LessonProgress] and [LearnerStats] — including
-  /// streak logic — in one call:
-  /// - if [LearnerStats.lastActivityDate] was yesterday: streak +1
-  /// - if the gap is more than one day: streak resets to 1
-  /// - if already recorded today: streak is left unchanged (no-op on streak)
   Future<void> recordLessonCompletion(
     String lessonId,
     LearnQuranModuleType moduleType, {

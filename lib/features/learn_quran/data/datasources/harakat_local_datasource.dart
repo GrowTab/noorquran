@@ -1,6 +1,5 @@
 import '../../domain/entities/harakat_mark.dart';
 
-/// Static seed data for the 9 harakat (diacritics) covered by Module 3.
 abstract class HarakatLocalDataSource {
   List<HarakatMark> getAllHarakat();
 }

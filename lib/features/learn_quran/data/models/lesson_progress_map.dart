@@ -1,8 +1,5 @@
 import '../../domain/entities/lesson_progress.dart';
 
-/// Untyped `Map<String, dynamic>` <-> [LessonProgress] conversion, matching
-/// the rest of the app's convention of storing plain maps in Hive boxes
-/// without TypeAdapter codegen.
 extension LessonProgressMap on LessonProgress {
   Map<String, dynamic> toMap() => {
         'lessonId': lessonId,

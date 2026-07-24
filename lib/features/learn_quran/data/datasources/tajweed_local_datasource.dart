@@ -1,8 +1,5 @@
 import '../../domain/entities/tajweed_rule.dart';
 
-/// Static seed data for the Tajweed rules covered by Module 5, spanning
-/// Makharij (articulation points), Sifaat (letter characteristics), and the
-/// core recitation rules (Ghunnah, Qalqalah, Ikhfa, Idgham, Iqlab, Madd).
 abstract class TajweedLocalDataSource {
   List<TajweedRule> getAllRules();
 }

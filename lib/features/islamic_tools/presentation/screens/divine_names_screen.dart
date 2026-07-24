@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../providers/islamic_tools_providers.dart';
 
-/// Grid of the 99 Names of Allah (Asma-ul-Husna), favoritable.
 class DivineNamesScreen extends ConsumerWidget {
   const DivineNamesScreen({super.key});
 

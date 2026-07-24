@@ -3,13 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../features/reader/domain/entities/ayah.dart';
 
-/// A single Ayah, rendered identically wherever Quran text is shown: verse-
-/// number badge, Arabic text, translation, and a row of actions (play,
-/// bookmark, copy, share, tafsir). Shared by the Surah Reader and Juz
-/// Reader screens.
 class AyahCard extends StatelessWidget {
   final Ayah ayah;
   final String surahNameEnglish;
@@ -49,13 +47,17 @@ class AyahCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(18),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: isPlaying ? theme.colorScheme.primaryContainer.withValues(alpha: 0.35) : theme.colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(20),
-        border: isPlaying ? Border.all(color: AppColors.accentGold, width: 1.5) : null,
+        color: isPlaying ? AppColors.accentGold.withValues(alpha: 0.08) : theme.colorScheme.surface,
+        borderRadius: AppRadius.lgRadius,
+        border: Border.all(
+          color: isPlaying ? AppColors.accentGold.withValues(alpha: 0.5) : theme.colorScheme.onSurface.withValues(alpha: 0.06),
+          width: isPlaying ? 1.5 : 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,13 +65,20 @@ class AyahCard extends StatelessWidget {
           Row(
             children: [
               if (showVerseNumber)
-                CircleAvatar(
-                  radius: 14,
-                  backgroundColor: theme.colorScheme.primaryContainer,
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isPlaying ? AppColors.accentGold.withValues(alpha: 0.18) : theme.colorScheme.surfaceContainerHigh,
+                    shape: BoxShape.circle,
+                  ),
                   child: Text(
                     '${ayah.numberInSurah}',
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(fontSize: 12, color: theme.colorScheme.onPrimaryContainer, fontWeight: FontWeight.w700),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: isPlaying ? AppColors.accentGold : theme.colorScheme.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               const Spacer(),
@@ -150,7 +159,7 @@ class AyahCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.md),
           Text(
             ayah.arabicText,
             textAlign: TextAlign.right,
@@ -158,7 +167,9 @@ class AyahCard extends StatelessWidget {
             style: AppTextStyles.arabicAyah(fontSize: arabicFontSize, height: lineHeight),
           ),
           if (showTranslation) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
+            Divider(color: theme.colorScheme.onSurface.withValues(alpha: 0.06)),
+            const SizedBox(height: AppSpacing.sm),
             Text(ayah.translationText, style: theme.textTheme.bodyMedium),
           ],
         ],

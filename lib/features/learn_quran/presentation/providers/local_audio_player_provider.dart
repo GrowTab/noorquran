@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
-/// Snapshot of a single local-asset playback session: which asset is
-/// loaded/playing, and any error encountered (missing asset, decode
-/// failure, etc.) so the UI can show inline feedback instead of crashing.
+const _kPlayTimeout = Duration(seconds: 8);
+const _kNotAvailableMessage = 'Recording not available yet.';
+
 class LocalAudioPlayerState extends Equatable {
   final String? assetPath;
   final bool isLoading;
@@ -36,11 +38,6 @@ class LocalAudioPlayerState extends Equatable {
   List<Object?> get props => [assetPath, isLoading, isPlaying, error];
 }
 
-/// Thin, reusable wrapper around a single `just_audio` [AudioPlayer] for
-/// playing short local asset clips (letter/word pronunciations) with
-/// unlimited replay. Reused as-is by the Harakat/Tajweed/Pronunciation
-/// lesson screens once those modules exist — nothing here is Alphabet-
-/// specific.
 class LocalAudioPlayerNotifier extends Notifier<LocalAudioPlayerState> {
   late final AudioPlayer _player;
 
@@ -61,23 +58,31 @@ class LocalAudioPlayerNotifier extends Notifier<LocalAudioPlayerState> {
     return const LocalAudioPlayerState();
   }
 
-  /// Plays [assetPath] (e.g. `assets/audio/learn_quran/letters/alif.mp3`)
-  /// from the start. Safe to call repeatedly for unlimited replay.
   Future<void> play(String assetPath) async {
     state = state.copyWith(assetPath: assetPath, isLoading: true, clearError: true);
     try {
-      await _player.setAsset(assetPath);
-      await _player.seek(Duration.zero);
-      await _player.play();
+      await Future(() async {
+        await _player.setAsset(assetPath);
+        await _player.seek(Duration.zero);
+        await _player.play();
+      }).timeout(_kPlayTimeout);
       state = state.copyWith(isLoading: false);
+    } on TimeoutException {
+      state = state.copyWith(isLoading: false, isPlaying: false, error: _kNotAvailableMessage);
     } on PlayerException catch (e) {
-      state = state.copyWith(isLoading: false, isPlaying: false, error: 'Audio unavailable (${e.code}).');
+      final message = _looksLikeMissingAsset(e) ? _kNotAvailableMessage : 'Audio playback failed (${e.code}).';
+      state = state.copyWith(isLoading: false, isPlaying: false, error: message);
     } catch (_) {
-      // Covers missing-asset errors, which surface as a generic Exception
-      // (not PlayerException) on some platforms when the asset simply
-      // doesn't exist in the bundle.
-      state = state.copyWith(isLoading: false, isPlaying: false, error: 'Audio unavailable.');
+      state = state.copyWith(isLoading: false, isPlaying: false, error: _kNotAvailableMessage);
     }
+  }
+
+  bool _looksLikeMissingAsset(PlayerException e) {
+    final message = e.message?.toLowerCase() ?? '';
+    return message.contains('asset') ||
+        message.contains('not found') ||
+        message.contains('no such file') ||
+        message.contains('unable to load');
   }
 
   Future<void> stop() async {

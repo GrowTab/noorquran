@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../../../common/widgets/premium_card.dart';
 import '../../../../core/router/app_router.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
 
-/// Hub for the Islamic Tools: 99 Names, Tasbih Counter, Morning/Evening
-/// Azkar, and Daily Duas.
 class IslamicToolsHubScreen extends StatelessWidget {
   const IslamicToolsHubScreen({super.key});
 
@@ -21,23 +23,45 @@ class IslamicToolsHubScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Islamic Tools')),
       body: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         itemCount: tiles.length,
         itemBuilder: (context, index) {
           final (icon, title, subtitle, onTap) = tiles[index];
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: theme.colorScheme.primaryContainer,
-                child: Icon(icon, color: theme.colorScheme.onPrimaryContainer),
-              ),
-              title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text(subtitle),
-              trailing: const Icon(Icons.chevron_right),
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.md),
+            child: PremiumCard(
+              padding: const EdgeInsets.all(AppSpacing.md),
               onTap: onTap,
+              child: Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHigh,
+                      borderRadius: AppRadius.mdRadius,
+                    ),
+                    child: Icon(icon, color: theme.colorScheme.primary, size: 24),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: theme.colorScheme.outline),
+                ],
+              ),
             ),
-          );
+          ).animate().fadeIn(duration: 300.ms, delay: (40 * index).ms).slideY(begin: 0.05, end: 0);
         },
       ),
     );

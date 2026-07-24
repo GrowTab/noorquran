@@ -1,8 +1,5 @@
 import 'surah_meta.dart';
 
-/// Where a Juz begins in the Mushaf, as (surahNumber, ayahNumberInSurah).
-/// Standard published Juz boundaries — independent of any API, since
-/// AlQuran Cloud has no dedicated "Juz metadata" endpoint.
 class JuzStart {
   final int surahNumber;
   final int ayahNumber;
@@ -43,7 +40,6 @@ const List<JuzStart> kJuzStarts = [
   JuzStart(78, 1),
 ];
 
-/// A Juz's full boundary: where it starts and ends, in (surah, ayah) terms.
 class JuzBoundary {
   final int juzNumber;
   final int startSurahNumber;
@@ -60,9 +56,6 @@ class JuzBoundary {
   });
 }
 
-/// Computes all 30 Juz boundaries from [kJuzStarts] and [kSurahMetaTable].
-/// A Juz ends one Ayah before the next Juz begins (or at the very last Ayah
-/// of the Quran for Juz 30).
 List<JuzBoundary> computeJuzBoundaries() {
   final ayahCountBySurah = {for (final s in kSurahMetaTable) s.number: s.ayahCount};
 

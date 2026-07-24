@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/settings_di.dart';
@@ -26,6 +28,30 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setShowWordMeanings(bool value) => _update((s) => s.copyWith(showWordMeanings: value));
   Future<void> setTranslationEdition(String edition) => _update((s) => s.copyWith(translationEdition: edition));
   Future<void> setReciterEdition(String edition) => _update((s) => s.copyWith(reciterEdition: edition));
+
+  Future<void> setUserName(String name) => _update((s) => s.copyWith(userName: name.trim()));
+
+  Future<void> markNameSetupPromptShown() => _update((s) => s.copyWith(nameSetupPromptShown: true));
+
+  /// Replaces the profile picture, deleting the previously stored file (if
+  /// any) so old photos never linger on disk.
+  Future<void> setProfileImagePath(String newPath) async {
+    final previousPath = state.profileImagePath;
+    await _update((s) => s.copyWith(profileImagePath: newPath));
+    if (previousPath != null && previousPath != newPath) {
+      final oldFile = File(previousPath);
+      if (await oldFile.exists()) await oldFile.delete();
+    }
+  }
+
+  Future<void> removeProfileImage() async {
+    final previousPath = state.profileImagePath;
+    await _update((s) => s.copyWith(clearProfileImagePath: true));
+    if (previousPath != null) {
+      final oldFile = File(previousPath);
+      if (await oldFile.exists()) await oldFile.delete();
+    }
+  }
 }
 
 final settingsNotifierProvider = NotifierProvider<SettingsNotifier, AppSettings>(SettingsNotifier.new);

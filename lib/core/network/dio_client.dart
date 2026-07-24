@@ -3,11 +3,6 @@ import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 import '../constants/api_constants.dart';
 
-/// Builds the singleton [Dio] instance used by all remote data sources.
-/// Responses are cached via [CacheStore] so previously fetched Surahs/Ayahs
-/// remain available for a period even without an explicit offline sync,
-/// satisfying the "graceful offline" requirement on top of the dedicated
-/// Drift-backed offline database.
 class DioClient {
   const DioClient._();
 
@@ -35,7 +30,7 @@ class DioClient {
       LogInterceptor(
         requestBody: false,
         responseBody: false,
-        logPrint: (_) {}, // wired to a real logger in production builds
+        logPrint: (_) {},
       ),
     );
 

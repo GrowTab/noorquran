@@ -1,18 +1,25 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../library/domain/entities/recent_activity_entry.dart';
+import '../../../library/presentation/providers/library_providers.dart';
 import '../../data/collection_di.dart';
 import '../../domain/entities/collection.dart';
 
-/// Holds the full collection list in memory so every screen reacts
-/// instantly to create/delete/add/remove without re-reading Hive on every
-/// build.
 class CollectionsNotifier extends Notifier<List<Collection>> {
   @override
   List<Collection> build() => ref.watch(getCollectionsProvider).call();
 
   Future<void> create(String name) async {
     final result = await ref.read(createCollectionProvider).call(name);
-    result.fold((_) {}, (_) => _refresh());
+    await result.fold((_) async {}, (_) async {
+      _refresh();
+      await ref.read(recentActivityProvider.notifier).log(RecentActivityEntry(
+            type: RecentActivityType.collectionCreated,
+            title: "Created '$name' Collection",
+            subtitle: 'New collection',
+            timestamp: DateTime.now(),
+          ));
+    });
   }
 
   Future<void> delete(String id) async {

@@ -6,8 +6,6 @@ import '../providers/hifz_providers.dart';
 import '../widgets/plan_card.dart';
 import 'create_plan_sheet.dart';
 
-/// Hifz (memorization) dashboard: active plans with progress, a due-for-
-/// review count, and a difficult-verses count.
 class HifzDashboardScreen extends ConsumerWidget {
   const HifzDashboardScreen({super.key});
 
