@@ -13,6 +13,7 @@ abstract class IslamicToolsLocalDataSource {
 class IslamicToolsLocalDataSourceImpl implements IslamicToolsLocalDataSource {
   static const String _favoritesKey = 'favorite_divine_names';
   static const String _tasbihKey = 'tasbih_session';
+  static const int _maxHistoryEntries = 200;
 
   final Box islamicToolsBox;
 
@@ -33,17 +34,50 @@ class IslamicToolsLocalDataSourceImpl implements IslamicToolsLocalDataSource {
   TasbihSession getTasbihSession() {
     final raw = islamicToolsBox.get(_tasbihKey) as Map<dynamic, dynamic>?;
     if (raw == null) return const TasbihSession();
+    final rawHistory = raw['history'] as List<dynamic>? ?? const [];
+    final history = rawHistory
+        .cast<Map<dynamic, dynamic>>()
+        .map((e) => TasbihHistoryEntry(
+              phraseId: e['phraseId'] as String? ?? '',
+              title: e['title'] as String? ?? '',
+              count: e['count'] as int? ?? 0,
+              target: e['target'] as int? ?? 0,
+              completedAt: DateTime.fromMillisecondsSinceEpoch(e['completedAt'] as int? ?? 0),
+            ))
+        .toList();
     return TasbihSession(
-      dhikrText: raw['dhikrText'] as String? ?? 'SubhanAllah',
+      phraseId: raw['phraseId'] as String? ?? 'subhanallah',
+      title: raw['title'] as String? ?? 'SubhanAllah',
+      arabicText: raw['arabicText'] as String? ?? 'سُبْحَانَ اللَّهِ',
+      meaning: raw['meaning'] as String? ?? 'Glory be to Allah',
       count: raw['count'] as int? ?? 0,
       target: raw['target'] as int? ?? 33,
+      vibrateEnabled: raw['vibrateEnabled'] as bool? ?? true,
+      history: history,
     );
   }
 
   @override
-  Future<void> saveTasbihSession(TasbihSession session) => islamicToolsBox.put(_tasbihKey, {
-        'dhikrText': session.dhikrText,
-        'count': session.count,
-        'target': session.target,
-      });
+  Future<void> saveTasbihSession(TasbihSession session) {
+    final boundedHistory = session.history.take(_maxHistoryEntries).toList();
+    return islamicToolsBox.put(_tasbihKey, {
+      'phraseId': session.phraseId,
+      'title': session.title,
+      'arabicText': session.arabicText,
+      'meaning': session.meaning,
+      'count': session.count,
+      'target': session.target,
+      'vibrateEnabled': session.vibrateEnabled,
+      'history': [
+        for (final e in boundedHistory)
+          {
+            'phraseId': e.phraseId,
+            'title': e.title,
+            'count': e.count,
+            'target': e.target,
+            'completedAt': e.completedAt.millisecondsSinceEpoch,
+          },
+      ],
+    });
+  }
 }

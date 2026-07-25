@@ -36,13 +36,42 @@ class TasbihSessionNotifier extends Notifier<TasbihSession> {
     await ref.read(saveTasbihSessionProvider).call(session);
   }
 
-  Future<void> increment() => _persist(state.copyWith(count: state.count + 1));
+  Future<void> increment() {
+    final newCount = state.count + 1;
+    if (state.target > 0 && newCount >= state.target) {
+      final entry = TasbihHistoryEntry(
+        phraseId: state.phraseId,
+        title: state.title,
+        count: newCount,
+        target: state.target,
+        completedAt: DateTime.now(),
+      );
+      return _persist(state.copyWith(count: 0, history: [entry, ...state.history]));
+    }
+    return _persist(state.copyWith(count: newCount));
+  }
 
   Future<void> reset() => _persist(state.copyWith(count: 0));
 
   Future<void> setTarget(int target) => _persist(state.copyWith(target: target));
 
-  Future<void> setDhikrText(String text) => _persist(state.copyWith(dhikrText: text, count: 0));
+  Future<void> selectPhrase({
+    required String phraseId,
+    required String title,
+    required String arabicText,
+    required String meaning,
+    required int target,
+  }) =>
+      _persist(state.copyWith(
+        phraseId: phraseId,
+        title: title,
+        arabicText: arabicText,
+        meaning: meaning,
+        target: target,
+        count: 0,
+      ));
+
+  Future<void> toggleVibrate() => _persist(state.copyWith(vibrateEnabled: !state.vibrateEnabled));
 }
 
 final tasbihSessionProvider = NotifierProvider<TasbihSessionNotifier, TasbihSession>(TasbihSessionNotifier.new);
