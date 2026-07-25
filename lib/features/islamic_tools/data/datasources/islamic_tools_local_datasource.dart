@@ -1,5 +1,6 @@
 import 'package:hive/hive.dart';
 
+import '../../domain/entities/custom_wird_item.dart';
 import '../../domain/entities/tasbih_session.dart';
 
 abstract class IslamicToolsLocalDataSource {
@@ -8,11 +9,15 @@ abstract class IslamicToolsLocalDataSource {
 
   TasbihSession getTasbihSession();
   Future<void> saveTasbihSession(TasbihSession session);
+
+  List<CustomWirdItem> getCustomWirdItems();
+  Future<void> saveCustomWirdItems(List<CustomWirdItem> items);
 }
 
 class IslamicToolsLocalDataSourceImpl implements IslamicToolsLocalDataSource {
   static const String _favoritesKey = 'favorite_divine_names';
   static const String _tasbihKey = 'tasbih_session';
+  static const String _customWirdItemsKey = 'custom_wird_items';
   static const int _maxHistoryEntries = 200;
 
   final Box islamicToolsBox;
@@ -80,4 +85,35 @@ class IslamicToolsLocalDataSourceImpl implements IslamicToolsLocalDataSource {
       ],
     });
   }
+
+  @override
+  List<CustomWirdItem> getCustomWirdItems() {
+    final raw = islamicToolsBox.get(_customWirdItemsKey) as List<dynamic>? ?? const [];
+    return raw
+        .cast<Map<dynamic, dynamic>>()
+        .map((e) => CustomWirdItem(
+              id: e['id'] as String? ?? '',
+              title: e['title'] as String? ?? '',
+              arabicText: e['arabicText'] as String? ?? '',
+              meaning: e['meaning'] as String? ?? '',
+              surahNumber: e['surahNumber'] as int? ?? 1,
+              ayahNumber: e['ayahNumber'] as int?,
+              defaultTarget: e['defaultTarget'] as int? ?? 33,
+            ))
+        .toList();
+  }
+
+  @override
+  Future<void> saveCustomWirdItems(List<CustomWirdItem> items) => islamicToolsBox.put(_customWirdItemsKey, [
+        for (final item in items)
+          {
+            'id': item.id,
+            'title': item.title,
+            'arabicText': item.arabicText,
+            'meaning': item.meaning,
+            'surahNumber': item.surahNumber,
+            'ayahNumber': item.ayahNumber,
+            'defaultTarget': item.defaultTarget,
+          },
+      ]);
 }

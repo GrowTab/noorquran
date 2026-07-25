@@ -91,6 +91,7 @@ dev_dependencies:
   json_serializable: ^6.9.0
   drift_dev: ^2.22.1
   mocktail: ^1.0.4
+  path_provider_platform_interface: ^2.1.2
 
 flutter:
   uses-material-design: true

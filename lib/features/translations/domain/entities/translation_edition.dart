@@ -17,12 +17,17 @@ const List<TranslationEdition> kAvailableTranslations = [
   TranslationEdition(identifier: 'ar.muyassar', language: 'Arabic', name: 'Tafsir Al-Muyassar'),
 ];
 
+/// Shared by [TranslationEditionSpeech.ttsLanguageCode] and any other
+/// consumer that only has the language string (e.g. translation-audio
+/// sources choosing a TTS fallback), so the mapping lives in one place.
+String ttsLanguageCodeFor(String language) => switch (language) {
+      'Urdu' => 'ur-PK',
+      'Arabic' => 'ar-SA',
+      _ => 'en-US',
+    };
+
 extension TranslationEditionSpeech on TranslationEdition {
-  String get ttsLanguageCode => switch (language) {
-        'Urdu' => 'ur-PK',
-        'Arabic' => 'ar-SA',
-        _ => 'en-US',
-      };
+  String get ttsLanguageCode => ttsLanguageCodeFor(language);
 
   String get flagEmoji => switch (language) {
         'Urdu' => '🇵🇰',

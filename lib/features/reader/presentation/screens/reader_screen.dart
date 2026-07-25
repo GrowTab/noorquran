@@ -16,6 +16,8 @@ import '../../../audio/presentation/providers/reciter_providers.dart';
 import '../../../audio/presentation/utils/audio_track_builder.dart';
 import '../../../listening_experience/presentation/providers/listening_session_controller.dart';
 import '../../../listening_experience/presentation/providers/listening_session_state.dart';
+import '../../../listening_experience/presentation/providers/listening_settings_providers.dart';
+import '../../../translations/presentation/providers/translation_providers.dart';
 import '../../../bookmark/domain/entities/bookmarked_ayah.dart';
 import '../../../bookmark/presentation/providers/bookmark_providers.dart';
 import '../../../collections/domain/entities/collection.dart';
@@ -378,9 +380,12 @@ class _ListeningStatusBanner extends ConsumerWidget {
     final track = session.currentTrack;
     if (!session.isActive || track == null) return const SizedBox.shrink();
 
+    final translationLanguage =
+        translationByIdentifier(ref.watch(listeningSettingsProvider).translationEdition).language;
+
     final (icon, label) = switch (session.phase) {
       ListeningStepPhase.playingArabic => ('🎙', 'Quran Recitation'),
-      ListeningStepPhase.playingTranslation => ('🌍', 'Translation'),
+      ListeningStepPhase.playingTranslation => ('🌍', '$translationLanguage Translation'),
       ListeningStepPhase.pausing => ('⏸', 'Pausing'),
       ListeningStepPhase.reflecting => ('🤲', 'Reflecting'),
       ListeningStepPhase.idle => ('▶', 'Listening'),

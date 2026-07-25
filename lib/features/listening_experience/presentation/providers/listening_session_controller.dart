@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../audio/domain/entities/audio_track.dart';
 import '../../../audio/presentation/providers/audio_player_controller.dart';
-import '../../../translations/domain/entities/translation_edition.dart';
+import '../../../reader/data/reader_di.dart';
 import '../../../translations/presentation/providers/translation_providers.dart';
 import '../../data/listening_experience_di.dart';
 import '../../domain/entities/listening_mode.dart';
@@ -16,6 +16,12 @@ import 'listening_settings_providers.dart';
 class ListeningSessionController extends Notifier<ListeningSessionState> {
   int _generation = 0;
   Completer<void>? _manualContinueCompleter;
+
+  /// translationEdition -> globalAyahNumber -> translation text, fetched
+  /// lazily so the session always speaks the translation the user picked in
+  /// Listening Settings — not whatever edition happened to be baked into the
+  /// queue when it was built from the Reader screen.
+  final Map<String, Map<int, String>> _translationCache = {};
 
   @override
   ListeningSessionState build() {
@@ -35,7 +41,7 @@ class ListeningSessionController extends Notifier<ListeningSessionState> {
     _manualContinueCompleter?.complete();
     _manualContinueCompleter = null;
     await ref.read(audioPlayerControllerProvider.notifier).stop();
-    await ref.read(translationSpeechDataSourceProvider).stop();
+    await ref.read(translationPlaybackServiceProvider).stop();
     state = const ListeningSessionState();
   }
 
@@ -43,6 +49,24 @@ class ListeningSessionController extends Notifier<ListeningSessionState> {
     _manualContinueCompleter?.complete();
     _manualContinueCompleter = null;
   }
+
+  /// Jumps to [index] in the current queue, killing whatever is currently
+  /// playing first — unlike a settings change (which the generation check
+  /// already handles at the next `await` boundary), a skip must interrupt
+  /// audio that's mid-playback right now, not just stop scheduling more of
+  /// it.
+  Future<void> jumpTo(int index) async {
+    if (!state.isActive || index < 0 || index >= state.queue.length) return;
+    final queue = state.queue;
+    _generation++;
+    await ref.read(audioPlayerControllerProvider.notifier).stop();
+    await ref.read(translationPlaybackServiceProvider).stop();
+    await start(queue, startIndex: index);
+  }
+
+  Future<void> skipToNext() => jumpTo(state.currentIndex + 1);
+
+  Future<void> skipToPrevious() => jumpTo(state.currentIndex - 1);
 
   bool _stale(int gen) => gen != _generation;
 
@@ -121,18 +145,47 @@ class ListeningSessionController extends Notifier<ListeningSessionState> {
   }
 
   Future<void> _playTranslation(AudioTrack track, ListeningSettings settings, int gen) async {
-    if (track.translationText.isEmpty) return;
+    if (_stale(gen)) return;
     state = state.copyWith(phase: ListeningStepPhase.playingTranslation);
-    final language = translationByIdentifier(settings.translationEdition).ttsLanguageCode;
+    final language = translationByIdentifier(settings.translationEdition).language;
     try {
-      await ref.read(translationSpeechDataSourceProvider).speak(
-            track.translationText,
-            languageCode: language,
+      await ref.read(translationPlaybackServiceProvider).play(
+            track: track,
+            language: language,
+            textProvider: () => _translationTextFor(track, settings.translationEdition),
           );
     } catch (_) {
-      // Translation speech unavailable for this ayah — skip it only, the
-      // session continues with the next step/ayah.
+      // Translation audio unavailable for this ayah (and TTS fallback also
+      // failed) — skip it only, the session continues with the next
+      // step/ayah.
     }
+  }
+
+  /// Resolves ayah translation text for [translationEdition], fetching and
+  /// caching a whole surah at a time. The queue passed into [start] is built
+  /// from the Reader screen and carries whatever translation edition the
+  /// Reader/Settings screen last used, which is frequently a different
+  /// edition than the one picked in Listening Settings — so `track
+  /// .translationText` cannot be trusted here and must be re-resolved
+  /// against the edition the user actually chose for listening.
+  Future<String> _translationTextFor(AudioTrack track, String translationEdition) async {
+    final cached = _translationCache[translationEdition]?[track.globalAyahNumber];
+    if (cached != null) return cached;
+
+    final result = await ref.read(getSurahDetailProvider).call(
+          surahNumber: track.surahNumber,
+          translationEdition: translationEdition,
+        );
+    return result.fold(
+      (_) => track.translationText,
+      (detail) {
+        final bySurah = _translationCache.putIfAbsent(translationEdition, () => {});
+        for (final ayah in detail.ayahs) {
+          bySurah[ayah.globalNumber] = ayah.translationText;
+        }
+        return bySurah[track.globalAyahNumber] ?? track.translationText;
+      },
+    );
   }
 
   Future<void> _pauseBetweenSteps(ListeningSettings settings, int gen) async {

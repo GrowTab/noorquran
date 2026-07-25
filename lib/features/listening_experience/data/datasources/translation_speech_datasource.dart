@@ -52,9 +52,17 @@ class TranslationSpeechDataSource {
 
     final curated = kCuratedMaleNarrators[languageKey.split('-').first] ?? const [];
     for (final narrator in curated) {
-      final match = available.where((v) => v['name'] == narrator.voiceName).firstOrNull;
+      final match = available
+          .where((v) => (v['name'] ?? '').toLowerCase() == narrator.voiceName.toLowerCase())
+          .firstOrNull;
       if (match != null) return match;
     }
+
+    final explicitMale = available.where((v) {
+      final name = (v['name'] ?? '').toLowerCase();
+      return name.contains('male') && !name.contains('female');
+    }).firstOrNull;
+    if (explicitMale != null) return explicitMale;
 
     final nonFemale = available.where((v) {
       final name = (v['name'] ?? '').toLowerCase();
@@ -67,12 +75,19 @@ class TranslationSpeechDataSource {
     try {
       final dynamic raw = await _tts.getVoices;
       if (raw is! List) return [];
+      // Match on the language subtag only (e.g. "en", "ur", "ar") — devices
+      // report locale in inconsistent formats ("en-US", "en_US", "eng-USA"),
+      // and requiring a full region match here was excluding every voice on
+      // some devices, silently falling back to the OS default voice (often
+      // female) instead of ever finding a male one.
+      final targetLang = languageKey.split('-').first.split('_').first;
       final voices = <Map<String, String>>[];
       for (final entry in raw) {
         if (entry is! Map) continue;
         final map = entry.map((key, value) => MapEntry(key.toString(), value?.toString() ?? ''));
-        final locale = (map['locale'] ?? '').toLowerCase();
-        if (locale.startsWith(languageKey)) voices.add(map);
+        final locale = (map['locale'] ?? '').toLowerCase().replaceAll('_', '-');
+        final localeLang = locale.split('-').first;
+        if (localeLang == targetLang) voices.add(map);
       }
       return voices;
     } catch (_) {

@@ -8,16 +8,21 @@ void main() {
 
   const channel = MethodChannel('flutter_tts');
   final calls = <MethodCall>[];
+  List<Map<String, String>> mockVoices = const [];
 
   setUp(() {
     calls.clear();
+    mockVoices = const [];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
       calls.add(call);
       switch (call.method) {
         case 'awaitSpeakCompletion':
         case 'setLanguage':
+        case 'setVoice':
         case 'speak':
           return 1;
+        case 'getVoices':
+          return mockVoices;
       }
       return null;
     });
@@ -64,5 +69,61 @@ void main() {
     await dataSource.speak('', languageCode: 'en-US');
 
     expect(calls, isEmpty);
+  });
+
+  test('picks a male voice even when the device reports locale with an underscore', () async {
+    // Regression: devices reporting "en_US" (underscore) instead of "en-US"
+    // used to match nothing against the "en-us" prefix check, so setVoice
+    // was skipped entirely and the OS default (often female) voice was used.
+    mockVoices = const [
+      {'name': 'Samantha', 'locale': 'en_US'},
+      {'name': 'Aaron', 'locale': 'en_US'},
+    ];
+    final dataSource = TranslationSpeechDataSource(tts: FlutterTts());
+
+    await dataSource.speak('Hello', languageCode: 'en-US');
+
+    final setVoiceCall = calls.firstWhere((c) => c.method == 'setVoice');
+    expect((setVoiceCall.arguments as Map)['name'], 'Aaron');
+  });
+
+  test('prefers a curated male narrator when available', () async {
+    mockVoices = const [
+      {'name': 'Karen', 'locale': 'en-US'},
+      {'name': 'en-us-x-iom-local', 'locale': 'en-US'},
+      {'name': 'Aaron', 'locale': 'en-US'},
+    ];
+    final dataSource = TranslationSpeechDataSource(tts: FlutterTts());
+
+    await dataSource.speak('Hello', languageCode: 'en-US');
+
+    final setVoiceCall = calls.firstWhere((c) => c.method == 'setVoice');
+    expect((setVoiceCall.arguments as Map)['name'], 'en-us-x-iom-local');
+  });
+
+  test('falls back to any voice explicitly named male when no curated match exists', () async {
+    mockVoices = const [
+      {'name': 'French Female', 'locale': 'fr-FR'},
+      {'name': 'French Male', 'locale': 'fr-FR'},
+    ];
+    final dataSource = TranslationSpeechDataSource(tts: FlutterTts());
+
+    await dataSource.speak('Bonjour', languageCode: 'fr-FR');
+
+    final setVoiceCall = calls.firstWhere((c) => c.method == 'setVoice');
+    expect((setVoiceCall.arguments as Map)['name'], 'French Male');
+  });
+
+  test('never picks a voice whose name hints female when a non-female option exists', () async {
+    mockVoices = const [
+      {'name': 'Joanna', 'locale': 'ur-PK'},
+      {'name': 'SomeUnknownVoice', 'locale': 'ur-PK'},
+    ];
+    final dataSource = TranslationSpeechDataSource(tts: FlutterTts());
+
+    await dataSource.speak('Hello', languageCode: 'ur-PK');
+
+    final setVoiceCall = calls.firstWhere((c) => c.method == 'setVoice');
+    expect((setVoiceCall.arguments as Map)['name'], 'SomeUnknownVoice');
   });
 }

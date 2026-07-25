@@ -14,6 +14,7 @@ import '../../data/constants/tasbih_phrases_data.dart';
 import '../../domain/entities/azkar_item.dart';
 import '../../domain/entities/tasbih_session.dart';
 import '../providers/islamic_tools_providers.dart';
+import '../widgets/wird_quran_picker.dart';
 
 class _WirdItem {
   final String id;
@@ -21,6 +22,7 @@ class _WirdItem {
   final String arabicText;
   final String meaning;
   final int defaultTarget;
+  final bool isCustom;
 
   const _WirdItem({
     required this.id,
@@ -28,6 +30,7 @@ class _WirdItem {
     required this.arabicText,
     required this.meaning,
     required this.defaultTarget,
+    this.isCustom = false,
   });
 }
 
@@ -40,6 +43,24 @@ class TasbihCounterScreen extends ConsumerStatefulWidget {
 
 class _TasbihCounterScreenState extends ConsumerState<TasbihCounterScreen> {
   final FlutterTts _tts = FlutterTts();
+  String? _playingItemId;
+
+  static const List<String> _arabicVoiceCandidates = ['ar-SA', 'ar-001', 'ar'];
+
+  @override
+  void initState() {
+    super.initState();
+    _tts.awaitSpeakCompletion(true);
+    _tts.setCompletionHandler(() {
+      if (mounted) setState(() => _playingItemId = null);
+    });
+    _tts.setCancelHandler(() {
+      if (mounted) setState(() => _playingItemId = null);
+    });
+    _tts.setErrorHandler((message) {
+      if (mounted) setState(() => _playingItemId = null);
+    });
+  }
 
   @override
   void dispose() {
@@ -47,8 +68,54 @@ class _TasbihCounterScreenState extends ConsumerState<TasbihCounterScreen> {
     super.dispose();
   }
 
+  Future<String?> _firstAvailableArabicVoice() async {
+    for (final candidate in _arabicVoiceCandidates) {
+      try {
+        final available = await _tts.isLanguageAvailable(candidate);
+        if (available == true || available == 1) return candidate;
+      } catch (_) {
+        // Keep checking remaining candidates.
+      }
+    }
+    return null;
+  }
+
+  Future<void> _togglePlay(BuildContext context, _WirdItem item) async {
+    if (_playingItemId == item.id) {
+      await _tts.stop();
+      if (mounted) setState(() => _playingItemId = null);
+      return;
+    }
+
+    await _tts.stop();
+    final voice = await _firstAvailableArabicVoice();
+    if (!context.mounted) return;
+
+    if (voice == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No Arabic voice is installed on this device.')),
+      );
+      return;
+    }
+
+    try {
+      await _tts.setLanguage(voice);
+      if (!mounted) return;
+      setState(() => _playingItemId = item.id);
+      await _tts.speak(item.arabicText);
+    } catch (_) {
+      if (context.mounted) {
+        setState(() => _playingItemId = null);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not play this recitation. Please try again.')),
+        );
+      }
+    }
+  }
+
   List<_WirdItem> _wirdItems(WidgetRef ref) {
     final duas = ref.watch(azkarProvider(AzkarCategory.dailyDua));
+    final customItems = ref.watch(customWirdItemsProvider);
     return [
       for (final p in kTasbihPhrases)
         _WirdItem(id: p.id, title: p.title, arabicText: p.arabicText, meaning: p.meaning, defaultTarget: p.defaultTarget),
@@ -60,7 +127,84 @@ class _TasbihCounterScreenState extends ConsumerState<TasbihCounterScreen> {
           meaning: d.translation,
           defaultTarget: d.repeatCount > 1 ? d.repeatCount : 10,
         ),
+      for (final c in customItems)
+        _WirdItem(
+          id: c.id,
+          title: c.title,
+          arabicText: c.arabicText,
+          meaning: c.meaning,
+          defaultTarget: c.defaultTarget,
+          isCustom: true,
+        ),
     ];
+  }
+
+  Future<void> _addFromQuran(BuildContext context) async {
+    final choice = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: const Text('Whole Surah'),
+              subtitle: const Text('Recite a Surah while counting'),
+              onTap: () => Navigator.pop(sheetContext, false),
+            ),
+            ListTile(
+              leading: const Icon(Icons.bookmark_add_outlined),
+              title: const Text('Specific Ayah'),
+              subtitle: const Text('Pick one Ayah from a Surah'),
+              onTap: () => Navigator.pop(sheetContext, true),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !context.mounted) return;
+
+    final item = await showWirdQuranPicker(context, pickAyah: choice);
+    if (item == null || !context.mounted) return;
+
+    await ref.read(customWirdItemsProvider.notifier).add(item);
+    await ref.read(tasbihSessionProvider.notifier).selectPhrase(
+          phraseId: item.id,
+          title: item.title,
+          arabicText: item.arabicText,
+          meaning: item.meaning,
+          target: item.defaultTarget,
+        );
+  }
+
+  Future<void> _removeCustomItem(BuildContext context, _WirdItem item, List<_WirdItem> items) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Remove from list?'),
+        content: Text('"${item.title}" will be removed from your recitation list.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Remove')),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    await ref.read(customWirdItemsProvider.notifier).remove(item.id);
+
+    final session = ref.read(tasbihSessionProvider);
+    if (session.phraseId != item.id) return;
+    final remaining = items.where((e) => e.id != item.id).toList();
+    if (remaining.isEmpty) return;
+    final fallback = remaining.first;
+    await ref.read(tasbihSessionProvider.notifier).selectPhrase(
+          phraseId: fallback.id,
+          title: fallback.title,
+          arabicText: fallback.arabicText,
+          meaning: fallback.meaning,
+          target: fallback.defaultTarget,
+        );
   }
 
   @override
@@ -95,14 +239,6 @@ class _TasbihCounterScreenState extends ConsumerState<TasbihCounterScreen> {
         leading: const BackButton(),
         title: const Text('Tasbeeh'),
         actions: [
-          IconButton(
-            tooltip: 'Listen',
-            icon: const Icon(Icons.volume_up_outlined),
-            onPressed: () async {
-              await _tts.setLanguage('en-US');
-              await _tts.speak(current.meaning);
-            },
-          ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.lg),
             child: ProfileAvatar(imagePath: profileImagePath, size: 34),
@@ -113,10 +249,24 @@ class _TasbihCounterScreenState extends ConsumerState<TasbihCounterScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.xxxl),
           children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Recite', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                IconButton(
+                  tooltip: 'Add from Quran',
+                  icon: const Icon(Icons.filter_list_rounded),
+                  onPressed: () => _addFromQuran(context),
+                ),
+              ],
+            ),
             _WirdCard(
               item: current,
               onPrevious: items.isEmpty ? null : () => selectItem(items[(currentIndex - 1 + items.length) % items.length]),
               onNext: items.isEmpty ? null : () => selectItem(items[(currentIndex + 1) % items.length]),
+              isPlaying: _playingItemId == current.id,
+              onPlayToggle: () => _togglePlay(context, current),
+              onDelete: current.isCustom ? () => _removeCustomItem(context, current, items) : null,
             ),
             const SizedBox(height: AppSpacing.xxl),
             _CounterRing(
@@ -294,8 +444,18 @@ class _WirdCard extends StatelessWidget {
   final _WirdItem item;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
+  final bool isPlaying;
+  final VoidCallback onPlayToggle;
+  final VoidCallback? onDelete;
 
-  const _WirdCard({required this.item, this.onPrevious, this.onNext});
+  const _WirdCard({
+    required this.item,
+    this.onPrevious,
+    this.onNext,
+    required this.isPlaying,
+    required this.onPlayToggle,
+    this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -309,6 +469,14 @@ class _WirdCard extends StatelessWidget {
             Expanded(
               child: Column(
                 children: [
+                  if (item.isCustom)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                      child: Text(
+                        'FROM QURAN',
+                        style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline),
+                      ),
+                    ),
                   Text(
                     item.arabicText,
                     textAlign: TextAlign.center,
@@ -327,6 +495,24 @@ class _WirdCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(
+                        tooltip: isPlaying ? 'Pause' : 'Play this dua',
+                        icon: Icon(isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill, color: AppColors.primary),
+                        iconSize: 32,
+                        onPressed: onPlayToggle,
+                      ),
+                      if (onDelete != null)
+                        IconButton(
+                          tooltip: 'Delete',
+                          icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+                          onPressed: onDelete,
+                        ),
+                    ],
                   ),
                 ],
               ),

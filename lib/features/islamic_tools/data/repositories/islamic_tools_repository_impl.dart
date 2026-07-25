@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/azkar_item.dart';
+import '../../domain/entities/custom_wird_item.dart';
 import '../../domain/entities/divine_name.dart';
 import '../../domain/entities/tasbih_session.dart';
 import '../../domain/repositories/islamic_tools_repository.dart';
@@ -46,6 +47,19 @@ class IslamicToolsRepositoryImpl implements IslamicToolsRepository {
       return const Right(unit);
     } catch (_) {
       return const Left(CacheFailure('Failed to save the Tasbih counter.'));
+    }
+  }
+
+  @override
+  List<CustomWirdItem> getCustomWirdItems() => localDataSource.getCustomWirdItems();
+
+  @override
+  Future<Either<Failure, Unit>> saveCustomWirdItems(List<CustomWirdItem> items) async {
+    try {
+      await localDataSource.saveCustomWirdItems(items);
+      return const Right(unit);
+    } catch (_) {
+      return const Left(CacheFailure('Failed to save the custom wird item.'));
     }
   }
 }

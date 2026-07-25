@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/islamic_tools_di.dart';
 import '../../domain/entities/azkar_item.dart';
+import '../../domain/entities/custom_wird_item.dart';
 import '../../domain/entities/divine_name.dart';
 import '../../domain/entities/tasbih_session.dart';
 
@@ -75,3 +76,24 @@ class TasbihSessionNotifier extends Notifier<TasbihSession> {
 }
 
 final tasbihSessionProvider = NotifierProvider<TasbihSessionNotifier, TasbihSession>(TasbihSessionNotifier.new);
+
+class CustomWirdItemsNotifier extends Notifier<List<CustomWirdItem>> {
+  @override
+  List<CustomWirdItem> build() => ref.watch(getCustomWirdItemsProvider).call();
+
+  Future<void> _persist(List<CustomWirdItem> items) async {
+    state = items;
+    await ref.read(saveCustomWirdItemsProvider).call(items);
+  }
+
+  Future<void> add(CustomWirdItem item) {
+    final withoutDuplicate = state.where((e) => e.id != item.id).toList();
+    return _persist([...withoutDuplicate, item]);
+  }
+
+  Future<void> remove(String id) => _persist(state.where((e) => e.id != id).toList());
+}
+
+final customWirdItemsProvider = NotifierProvider<CustomWirdItemsNotifier, List<CustomWirdItem>>(
+  CustomWirdItemsNotifier.new,
+);
