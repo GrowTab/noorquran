@@ -9,7 +9,6 @@ class ListeningSettingsModel extends ListeningSettings {
     super.pauseBetweenArabicAndTranslationSeconds,
     super.pauseBetweenAyahsSeconds,
     super.reflectionDuration,
-    super.preferredNarratorVoiceId,
   });
 
   factory ListeningSettingsModel.fromJson(Map<String, dynamic> json) => ListeningSettingsModel(
@@ -24,7 +23,6 @@ class ListeningSettingsModel extends ListeningSettings {
           (r) => r.name == json['reflectionDuration'],
           orElse: () => ReflectionDuration.s10,
         ),
-        preferredNarratorVoiceId: json['preferredNarratorVoiceId'] as String?,
       );
 
   factory ListeningSettingsModel.fromEntity(ListeningSettings settings) => ListeningSettingsModel(
@@ -33,7 +31,6 @@ class ListeningSettingsModel extends ListeningSettings {
         pauseBetweenArabicAndTranslationSeconds: settings.pauseBetweenArabicAndTranslationSeconds,
         pauseBetweenAyahsSeconds: settings.pauseBetweenAyahsSeconds,
         reflectionDuration: settings.reflectionDuration,
-        preferredNarratorVoiceId: settings.preferredNarratorVoiceId,
       );
 
   Map<String, dynamic> toJson() => {
@@ -42,6 +39,5 @@ class ListeningSettingsModel extends ListeningSettings {
         'pauseBetweenArabicAndTranslationSeconds': pauseBetweenArabicAndTranslationSeconds,
         'pauseBetweenAyahsSeconds': pauseBetweenAyahsSeconds,
         'reflectionDuration': reflectionDuration.name,
-        'preferredNarratorVoiceId': preferredNarratorVoiceId,
       };
 }

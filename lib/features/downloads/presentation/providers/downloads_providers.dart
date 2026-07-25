@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../data/downloads_di.dart';
 import '../../domain/entities/download_status.dart';
 
@@ -8,18 +9,35 @@ class DownloadsNotifier extends Notifier<DownloadStatus> {
   DownloadStatus build() => ref.watch(downloadsRepositoryProvider).getStatus();
 
   Future<String?> startDownload(String translationEdition) async {
-    state = state.copyWith(isDownloading: true, completedSurahs: 0);
+    state = state.copyWith(isDownloading: true, isWaitingForNetwork: false);
 
     final result = await ref.read(downloadEntireQuranProvider).call(
           translationEdition: translationEdition,
-          onProgress: (completed, total) {
-            state = state.copyWith(isDownloading: true, completedSurahs: completed, totalSurahs: total);
+          onProgress: ({
+            required completed,
+            required total,
+            required downloadedBytes,
+            required totalBytes,
+            required currentSurahName,
+          }) {
+            state = state.copyWith(
+              isDownloading: true,
+              isWaitingForNetwork: false,
+              completedSurahs: completed,
+              totalSurahs: total,
+              downloadedBytes: downloadedBytes,
+              totalBytes: totalBytes,
+              currentSurahName: currentSurahName,
+            );
+          },
+          onWaitingForNetwork: (waiting) {
+            state = state.copyWith(isWaitingForNetwork: waiting);
           },
         );
 
     return result.fold(
       (failure) {
-        state = state.copyWith(isDownloading: false);
+        state = state.copyWith(isDownloading: false, isWaitingForNetwork: false);
         return failure.message;
       },
       (_) {
@@ -29,10 +47,20 @@ class DownloadsNotifier extends Notifier<DownloadStatus> {
           totalSurahs: 114,
           downloadedTranslationEdition: translationEdition,
           completedAt: DateTime.now(),
+          downloadedBytes: state.downloadedBytes,
+          totalBytes: state.totalBytes,
         );
         return null;
       },
     );
+  }
+
+  /// Starts the download only if it isn't already complete or already running.
+  /// Safe to call repeatedly (e.g. from onboarding) without restarting progress.
+  Future<void> ensureQuranDownloaded() async {
+    if (state.isComplete || state.isDownloading) return;
+    final translationEdition = ref.read(settingsNotifierProvider).translationEdition;
+    await startDownload(translationEdition);
   }
 
   Future<void> clearDownloads() async {

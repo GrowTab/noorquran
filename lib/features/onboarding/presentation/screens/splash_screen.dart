@@ -14,7 +14,8 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends ConsumerState<SplashScreen>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _fade;
   late final Animation<double> _scale;
@@ -22,9 +23,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
     _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
-    _scale = Tween<double>(begin: 0.9, end: 1).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
+    _scale = Tween<double>(
+      begin: 0.9,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
     _controller.forward();
     _navigateNext();
   }
@@ -33,8 +40,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
     await Future.delayed(const Duration(milliseconds: 1800));
     if (!mounted) return;
     final settingsBox = ref.read(settingsBoxProvider);
-    final hasOnboarded = settingsBox.get(OnboardingPrefs.hasCompletedOnboardingKey, defaultValue: false) as bool;
-    GoRouter.of(context).go(hasOnboarded ? AppRoutes.home : AppRoutes.onboarding);
+    final hasOnboarded =
+        settingsBox.get(
+              OnboardingPrefs.hasCompletedOnboardingKey,
+              defaultValue: false,
+            )
+            as bool;
+    GoRouter.of(
+      context,
+    ).go(hasOnboarded ? AppRoutes.home : AppRoutes.onboarding);
   }
 
   @override
@@ -43,47 +57,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
     super.dispose();
   }
 
-  static const List<Offset> _dotPositions = [
-    Offset(0.4, 0.06),
-    Offset(0.55, 0.10),
-    Offset(0.18, 0.14),
-    Offset(0.68, 0.18),
-    Offset(0.31, 0.20),
-    Offset(0.86, 0.24),
-    Offset(0.22, 0.29),
-    Offset(0.9, 0.4),
-    Offset(0.15, 0.44),
-    Offset(0.48, 0.83),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
+      backgroundColor: isDark
+          ? AppColors.backgroundDark
+          : AppColors.backgroundLight,
       body: Stack(
         children: [
           Positioned.fill(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return Stack(
-                  children: [
-                    for (final dot in _dotPositions)
-                      Positioned(
-                        left: constraints.maxWidth * dot.dx,
-                        top: constraints.maxHeight * dot.dy,
-                        child: Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: (isDark ? Colors.white : AppColors.primary).withValues(alpha: 0.06),
-                          ),
-                        ),
-                      ),
-                  ],
-                );
-              },
+            child: Image.asset(
+              'assets/images/background.png',
+              fit: BoxFit.cover,
             ),
           ),
           Center(
@@ -122,15 +108,29 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
                     const SizedBox(height: 32),
                     Text(
                       'DIVINE LIGHT FOR THE SOUL',
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(letterSpacing: 3),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelMedium?.copyWith(letterSpacing: 3),
                     ),
                     const SizedBox(height: 64),
                     RichText(
                       text: TextSpan(
                         style: Theme.of(context).textTheme.headlineMedium,
                         children: [
-                          TextSpan(text: 'Noor ', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
-                          TextSpan(text: 'Al-Quran', style: TextStyle(color: AppColors.accentGold, fontWeight: FontWeight.w700)),
+                          TextSpan(
+                            text: 'Noor ',
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          TextSpan(
+                            text: 'Al-Quran',
+                            style: TextStyle(
+                              color: AppColors.accentGold,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ],
                       ),
                     ),

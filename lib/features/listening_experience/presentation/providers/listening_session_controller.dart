@@ -46,14 +46,20 @@ class ListeningSessionController extends Notifier<ListeningSessionState> {
 
   bool _stale(int gen) => gen != _generation;
 
+  /// Always the live value — never cache/thread this by value across an
+  /// `await`, or a mode change made mid-playback (e.g. in Settings while a
+  /// session is already running) would silently keep using the mode that
+  /// was active when the session started.
+  ListeningSettings get _settings => ref.read(listeningSettingsProvider);
+
   Future<void> _run(int gen) async {
-    final settings = ref.read(listeningSettingsProvider);
     for (var i = state.currentIndex; i < state.queue.length; i++) {
       if (_stale(gen)) return;
       state = state.copyWith(currentIndex: i);
-      await _playAyah(state.queue[i], settings, gen);
+      await _playAyah(state.queue[i], gen);
       if (_stale(gen)) return;
 
+      final settings = _settings;
       if (settings.mode != ListeningMode.reflection && settings.pauseBetweenAyahsSeconds > 0) {
         state = state.copyWith(phase: ListeningStepPhase.pausing);
         await Future.delayed(Duration(seconds: settings.pauseBetweenAyahsSeconds));
@@ -63,63 +69,70 @@ class ListeningSessionController extends Notifier<ListeningSessionState> {
     if (!_stale(gen)) state = state.copyWith(isActive: false, phase: ListeningStepPhase.idle);
   }
 
-  Future<void> _playAyah(AudioTrack track, ListeningSettings settings, int gen) async {
-    switch (settings.mode) {
-      case ListeningMode.quranOnly:
-        await _playArabic(track, gen);
-      case ListeningMode.translationOnly:
-        await _playTranslation(track, settings, gen);
-      case ListeningMode.quranToTranslation:
-        await _playArabic(track, gen);
-        if (_stale(gen)) return;
-        await _pauseBetweenSteps(settings, gen);
-        if (_stale(gen)) return;
-        await _playTranslation(track, settings, gen);
-      case ListeningMode.translationToQuran:
-        await _playTranslation(track, settings, gen);
-        if (_stale(gen)) return;
-        await _pauseBetweenSteps(settings, gen);
-        if (_stale(gen)) return;
-        await _playArabic(track, gen);
-      case ListeningMode.learning:
-        await _playArabic(track, gen);
-        if (_stale(gen)) return;
-        await _pauseBetweenSteps(settings, gen);
-        if (_stale(gen)) return;
-        await _playTranslation(track, settings, gen);
-      case ListeningMode.repeatLearning:
+  /// Plays a single ayah, re-checking [_settings] at every step boundary so a
+  /// mode change made mid-ayah (e.g. switching Quran + Translation ->
+  /// Translation Only right after the Arabic finishes) is honored at the
+  /// next appropriate transition instead of only on the *next* ayah.
+  Future<void> _playAyah(AudioTrack track, int gen) async {
+    final initialMode = _settings.mode;
+
+    if (initialMode == ListeningMode.translationToQuran) {
+      await _playTranslation(track, _settings, gen);
+      if (_stale(gen)) return;
+      if (!_settings.mode.playsArabic) return;
+      await _pauseBetweenSteps(_settings, gen);
+      if (_stale(gen)) return;
+      await _playArabic(track, gen);
+      return;
+    }
+
+    if (_settings.mode.playsArabic) {
+      await _playArabic(track, gen);
+      if (_stale(gen)) return;
+
+      if (initialMode == ListeningMode.repeatLearning && _settings.mode == ListeningMode.repeatLearning) {
         await _playArabic(track, gen);
         if (_stale(gen)) return;
-        await _playArabic(track, gen);
-        if (_stale(gen)) return;
-        await _pauseBetweenSteps(settings, gen);
-        if (_stale(gen)) return;
-        await _playTranslation(track, settings, gen);
-      case ListeningMode.reflection:
-        await _playArabic(track, gen);
-        if (_stale(gen)) return;
-        await _pauseBetweenSteps(settings, gen);
-        if (_stale(gen)) return;
-        await _playTranslation(track, settings, gen);
-        if (_stale(gen)) return;
-        await _reflect(settings, gen);
+      }
+
+      if (!_settings.mode.playsTranslation) return;
+      await _pauseBetweenSteps(_settings, gen);
+      if (_stale(gen)) return;
+    } else if (!_settings.mode.playsTranslation) {
+      return;
+    }
+
+    await _playTranslation(track, _settings, gen);
+    if (_stale(gen)) return;
+
+    if (_settings.mode == ListeningMode.reflection) {
+      await _reflect(_settings, gen);
     }
   }
 
   Future<void> _playArabic(AudioTrack track, int gen) async {
     state = state.copyWith(phase: ListeningStepPhase.playingArabic);
-    await ref.read(audioPlayerControllerProvider.notifier).playSingleAndWaitCompletion(track);
+    try {
+      await ref.read(audioPlayerControllerProvider.notifier).playSingleAndWaitCompletion(track);
+    } catch (_) {
+      // Recitation failed to load/play (e.g. network hiccup) — move on
+      // rather than aborting the whole session.
+    }
   }
 
   Future<void> _playTranslation(AudioTrack track, ListeningSettings settings, int gen) async {
     if (track.translationText.isEmpty) return;
     state = state.copyWith(phase: ListeningStepPhase.playingTranslation);
     final language = translationByIdentifier(settings.translationEdition).ttsLanguageCode;
-    await ref.read(translationSpeechDataSourceProvider).speak(
-          track.translationText,
-          languageCode: language,
-          preferredVoiceId: settings.preferredNarratorVoiceId,
-        );
+    try {
+      await ref.read(translationSpeechDataSourceProvider).speak(
+            track.translationText,
+            languageCode: language,
+          );
+    } catch (_) {
+      // Translation speech unavailable for this ayah — skip it only, the
+      // session continues with the next step/ayah.
+    }
   }
 
   Future<void> _pauseBetweenSteps(ListeningSettings settings, int gen) async {

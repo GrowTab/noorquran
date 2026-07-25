@@ -9,7 +9,8 @@ abstract class DownloadsRepository {
 
   Future<Either<Failure, Unit>> downloadEntireQuran({
     required String translationEdition,
-    required void Function(int completed, int total) onProgress,
+    required DownloadProgressCallback onProgress,
+    required void Function(bool waiting) onWaitingForNetwork,
   });
 
   Future<void> clearDownloadStatus();

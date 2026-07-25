@@ -21,6 +21,7 @@ final downloadsRepositoryProvider = Provider<DownloadsRepository>((ref) {
     remoteDataSource: ref.watch(downloadsRemoteDataSourceProvider),
     localDataSource: ref.watch(downloadsLocalDataSourceProvider),
     cacheStore: ref.watch(httpCacheStoreProvider),
+    networkInfo: ref.watch(networkInfoProvider),
   );
 });
 

@@ -16,7 +16,14 @@ class AppTheme {
           error: AppColors.error,
         );
 
-    return _build(scheme, AppColors.backgroundLight, AppColors.surfaceLight, AppColors.textPrimaryLight, AppColors.primaryDark);
+    return _build(
+      scheme,
+      AppColors.backgroundLight,
+      AppColors.surfaceLight,
+      AppColors.textPrimaryLight,
+      AppColors.primaryDark,
+      transparentScaffold: true,
+    );
   }
 
   static ThemeData dark([ColorScheme? dynamicScheme]) {
@@ -35,19 +42,21 @@ class AppTheme {
     Color background,
     Color surface,
     Color textPrimary,
-    Color iconColor,
-  ) {
+    Color iconColor, {
+    bool transparentScaffold = false,
+  }) {
     final textTheme = AppTextStyles.textTheme(textPrimary);
+    final scaffoldColor = transparentScaffold ? Colors.transparent : background;
 
     return ThemeData(
       useMaterial3: true,
       brightness: scheme.brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: background,
+      scaffoldBackgroundColor: scaffoldColor,
       textTheme: textTheme,
       splashFactory: InkSparkle.splashFactory,
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
+        backgroundColor: scaffoldColor,
         foregroundColor: textPrimary,
         elevation: 0,
         centerTitle: false,

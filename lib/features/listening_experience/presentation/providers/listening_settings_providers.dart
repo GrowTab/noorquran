@@ -22,15 +22,6 @@ class ListeningSettingsNotifier extends Notifier<ListeningSettings> {
   Future<void> setPauseBetweenAyahs(int seconds) => _update((s) => s.copyWith(pauseBetweenAyahsSeconds: seconds));
   Future<void> setReflectionDuration(ReflectionDuration duration) =>
       _update((s) => s.copyWith(reflectionDuration: duration));
-  Future<void> setPreferredNarratorVoiceId(String? voiceId) =>
-      _update((s) => ListeningSettings(
-            mode: s.mode,
-            translationEdition: s.translationEdition,
-            pauseBetweenArabicAndTranslationSeconds: s.pauseBetweenArabicAndTranslationSeconds,
-            pauseBetweenAyahsSeconds: s.pauseBetweenAyahsSeconds,
-            reflectionDuration: s.reflectionDuration,
-            preferredNarratorVoiceId: voiceId,
-          ));
 }
 
 final listeningSettingsProvider = NotifierProvider<ListeningSettingsNotifier, ListeningSettings>(

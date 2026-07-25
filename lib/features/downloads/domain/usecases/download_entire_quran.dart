@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/error/failures.dart';
+import '../entities/download_status.dart';
 import '../repositories/downloads_repository.dart';
 
 class DownloadEntireQuran {
@@ -10,7 +11,12 @@ class DownloadEntireQuran {
 
   Future<Either<Failure, Unit>> call({
     required String translationEdition,
-    required void Function(int completed, int total) onProgress,
+    required DownloadProgressCallback onProgress,
+    required void Function(bool waiting) onWaitingForNetwork,
   }) =>
-      repository.downloadEntireQuran(translationEdition: translationEdition, onProgress: onProgress);
+      repository.downloadEntireQuran(
+        translationEdition: translationEdition,
+        onProgress: onProgress,
+        onWaitingForNetwork: onWaitingForNetwork,
+      );
 }

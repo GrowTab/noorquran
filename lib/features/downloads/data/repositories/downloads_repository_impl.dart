@@ -3,6 +3,7 @@ import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/network/network_info.dart';
 import '../../domain/entities/download_status.dart';
 import '../../domain/repositories/downloads_repository.dart';
 import '../datasources/downloads_local_datasource.dart';
@@ -12,11 +13,13 @@ class DownloadsRepositoryImpl implements DownloadsRepository {
   final DownloadsRemoteDataSource remoteDataSource;
   final DownloadsLocalDataSource localDataSource;
   final CacheStore cacheStore;
+  final NetworkInfo networkInfo;
 
   const DownloadsRepositoryImpl({
     required this.remoteDataSource,
     required this.localDataSource,
     required this.cacheStore,
+    required this.networkInfo,
   });
 
   @override
@@ -25,15 +28,50 @@ class DownloadsRepositoryImpl implements DownloadsRepository {
   @override
   Future<Either<Failure, Unit>> downloadEntireQuran({
     required String translationEdition,
-    required void Function(int completed, int total) onProgress,
+    required DownloadProgressCallback onProgress,
+    required void Function(bool waiting) onWaitingForNetwork,
   }) async {
-    await localDataSource.saveStatus(const DownloadStatus(isDownloading: true));
+    final existing = localDataSource.getStatus();
+    if (existing.isComplete && existing.downloadedTranslationEdition == translationEdition) {
+      return const Right(unit);
+    }
+
+    final resumeFromSurah = existing.completedSurahs > 0 ? existing.completedSurahs + 1 : 1;
+    var lastDownloadedBytes = existing.downloadedBytes;
+    var lastTotalBytes = existing.totalBytes;
+
+    await localDataSource.saveStatus(existing.copyWith(isDownloading: true));
     try {
       await remoteDataSource.fetchAllSurahs(
         translationEdition: translationEdition,
-        onProgress: (completed, total) async {
-          onProgress(completed, total);
-          await localDataSource.saveStatus(DownloadStatus(isDownloading: true, completedSurahs: completed, totalSurahs: total));
+        resumeFromSurah: resumeFromSurah,
+        initialDownloadedBytes: existing.downloadedBytes,
+        networkInfo: networkInfo,
+        onWaitingForNetwork: onWaitingForNetwork,
+        onProgress: ({
+          required completed,
+          required total,
+          required downloadedBytes,
+          required totalBytes,
+          required currentSurahName,
+        }) {
+          lastDownloadedBytes = downloadedBytes;
+          lastTotalBytes = totalBytes;
+          onProgress(
+            completed: completed,
+            total: total,
+            downloadedBytes: downloadedBytes,
+            totalBytes: totalBytes,
+            currentSurahName: currentSurahName,
+          );
+          localDataSource.saveStatus(DownloadStatus(
+            isDownloading: true,
+            completedSurahs: completed,
+            totalSurahs: total,
+            downloadedBytes: downloadedBytes,
+            totalBytes: totalBytes,
+            currentSurahName: currentSurahName,
+          ));
         },
       );
 
@@ -44,6 +82,8 @@ class DownloadsRepositoryImpl implements DownloadsRepository {
         totalSurahs: 114,
         downloadedTranslationEdition: translationEdition,
         completedAt: DateTime.now(),
+        downloadedBytes: lastDownloadedBytes,
+        totalBytes: lastTotalBytes,
       ));
       return const Right(unit);
     } on ServerException catch (e) {

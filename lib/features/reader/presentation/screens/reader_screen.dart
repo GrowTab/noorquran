@@ -15,6 +15,7 @@ import '../../../audio/presentation/providers/audio_player_state.dart';
 import '../../../audio/presentation/providers/reciter_providers.dart';
 import '../../../audio/presentation/utils/audio_track_builder.dart';
 import '../../../listening_experience/presentation/providers/listening_session_controller.dart';
+import '../../../listening_experience/presentation/providers/listening_session_state.dart';
 import '../../../bookmark/domain/entities/bookmarked_ayah.dart';
 import '../../../bookmark/presentation/providers/bookmark_providers.dart';
 import '../../../collections/domain/entities/collection.dart';
@@ -260,6 +261,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           },
           child: Column(
             children: [
+              const _ListeningStatusBanner(),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                 child: Text(
@@ -359,6 +361,46 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           message: 'Could not load this Surah. Check your connection.',
           onRetry: () => ref.invalidate(surahDetailProvider(widget.surahNumber)),
         ),
+      ),
+    );
+  }
+}
+
+/// Shows what the Listening Experience session is currently playing
+/// (Arabic recitation vs. spoken translation) so the UI always reflects the
+/// live playback phase, not just which mode was selected.
+class _ListeningStatusBanner extends ConsumerWidget {
+  const _ListeningStatusBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(listeningSessionControllerProvider);
+    final track = session.currentTrack;
+    if (!session.isActive || track == null) return const SizedBox.shrink();
+
+    final (icon, label) = switch (session.phase) {
+      ListeningStepPhase.playingArabic => ('🎙', 'Quran Recitation'),
+      ListeningStepPhase.playingTranslation => ('🌍', 'Translation'),
+      ListeningStepPhase.pausing => ('⏸', 'Pausing'),
+      ListeningStepPhase.reflecting => ('🤲', 'Reflecting'),
+      ListeningStepPhase.idle => ('▶', 'Listening'),
+    };
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+      color: AppColors.primary.withValues(alpha: 0.08),
+      child: Row(
+        children: [
+          Text('$icon ', style: const TextStyle(fontSize: 16)),
+          Expanded(
+            child: Text(
+              '$label · ${track.surahNameEnglish} · Ayah ${track.ayahNumberInSurah}',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
   }

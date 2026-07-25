@@ -23,4 +23,12 @@ extension TranslationEditionSpeech on TranslationEdition {
         'Arabic' => 'ar-SA',
         _ => 'en-US',
       };
+
+  String get flagEmoji => switch (language) {
+        'Urdu' => '🇵🇰',
+        'Arabic' => '🇸🇦',
+        'French' => '🇫🇷',
+        'Turkish' => '🇹🇷',
+        _ => '🇬🇧',
+      };
 }

@@ -11,6 +11,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
 import '../../../home/presentation/providers/home_providers.dart';
+import '../../../reader/data/reader_di.dart';
 import '../../../reader/presentation/providers/reader_providers.dart';
 import '../../domain/entities/audio_track.dart';
 import '../../domain/entities/repeat_mode.dart';
@@ -313,6 +314,32 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
 
   void clearAbRepeat() {
     state = state.copyWith(clearAbRepeat: true);
+  }
+
+  Future<void> setTranslationEdition(String translationEdition) async {
+    if (state.queue.isEmpty) return;
+
+    final surahNumbers = state.queue.map((track) => track.surahNumber).toSet();
+    final translationByGlobalAyah = <int, String>{};
+
+    for (final surahNumber in surahNumbers) {
+      final result = await ref.read(getSurahDetailProvider).call(
+            surahNumber: surahNumber,
+            translationEdition: translationEdition,
+          );
+      result.fold((_) {}, (detail) {
+        for (final ayah in detail.ayahs) {
+          translationByGlobalAyah[ayah.globalNumber] = ayah.translationText;
+        }
+      });
+    }
+
+    state = state.copyWith(
+      queue: [
+        for (final track in state.queue)
+          track.copyWith(translationText: translationByGlobalAyah[track.globalAyahNumber] ?? track.translationText),
+      ],
+    );
   }
 
   void setSleepTimer(Duration? duration) {

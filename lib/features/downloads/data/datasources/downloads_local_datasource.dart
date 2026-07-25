@@ -26,6 +26,9 @@ class DownloadsLocalDataSourceImpl implements DownloadsLocalDataSource {
       totalSurahs: raw['totalSurahs'] as int? ?? 114,
       downloadedTranslationEdition: raw['downloadedTranslationEdition'] as String?,
       completedAt: raw['completedAt'] == null ? null : DateTime.parse(raw['completedAt'] as String),
+      downloadedBytes: raw['downloadedBytes'] as int? ?? 0,
+      totalBytes: raw['totalBytes'] as int? ?? 0,
+      currentSurahName: raw['currentSurahName'] as String?,
     );
   }
 
@@ -37,6 +40,9 @@ class DownloadsLocalDataSourceImpl implements DownloadsLocalDataSource {
       'totalSurahs': status.totalSurahs,
       'downloadedTranslationEdition': status.downloadedTranslationEdition,
       'completedAt': status.completedAt?.toIso8601String(),
+      'downloadedBytes': status.downloadedBytes,
+      'totalBytes': status.totalBytes,
+      'currentSurahName': status.currentSurahName,
     });
   }
 

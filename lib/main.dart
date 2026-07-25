@@ -125,6 +125,16 @@ class NoorQuranApp extends ConsumerWidget {
         AppThemeMode.dark => ThemeMode.dark,
         AppThemeMode.system => ThemeMode.system,
       },
+      builder: (context, child) {
+        if (child == null || Theme.of(context).brightness == Brightness.dark) return child ?? const SizedBox.shrink();
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned.fill(child: Image.asset('assets/images/background.png', fit: BoxFit.cover)),
+            child,
+          ],
+        );
+      },
       routerConfig: router,
     );
   }

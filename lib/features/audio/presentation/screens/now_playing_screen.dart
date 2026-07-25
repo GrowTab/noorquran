@@ -8,13 +8,15 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../bookmark/domain/entities/bookmarked_ayah.dart';
 import '../../../bookmark/presentation/providers/bookmark_providers.dart';
+import '../../../reader/presentation/providers/reader_providers.dart';
+import '../../../settings/presentation/providers/settings_providers.dart';
+import '../../../translations/presentation/widgets/premium_translation_language_selector.dart';
 import '../../domain/entities/repeat_mode.dart';
 import '../providers/audio_player_controller.dart';
 import '../providers/reciter_providers.dart';
 import '../widgets/cast_button.dart';
-import '../widgets/islamic_pattern_art.dart';
 
-enum _NowPlayingTab { quranOnly, translation, learning }
+enum _NowPlayingTab { quran, translation }
 
 int? _juzForAyah(int surahNumber, int ayahNumberInSurah) {
   for (var i = kJuzStarts.length - 1; i >= 0; i--) {
@@ -34,7 +36,7 @@ class NowPlayingScreen extends ConsumerStatefulWidget {
 }
 
 class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
-  _NowPlayingTab _tab = _NowPlayingTab.quranOnly;
+  _NowPlayingTab _tab = _NowPlayingTab.quran;
 
   String _formatDuration(Duration d) {
     final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
@@ -61,6 +63,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     final reciter = ref.watch(selectedReciterProvider);
     final juzNumber = _juzForAyah(track.surahNumber, track.ayahNumberInSurah);
     final isFavorite = ref.watch(isBookmarkedProvider(track.globalAyahNumber));
+    final readerTranslationEdition = ref.watch(readerTranslationEditionProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -190,27 +193,33 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                       ),
                     ],
                   ),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
                   child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IslamicPatternArt(size: 160, color: AppColors.accentGold),
-                        const SizedBox(height: AppSpacing.lg),
-                        if (playerState.isCasting) ...[
-                          const SizedBox(height: AppSpacing.sm),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.cast_connected_rounded, size: 16, color: AppColors.accentGold),
-                              const SizedBox(width: AppSpacing.xs),
-                              Text(
-                                'Casting to ${playerState.castDeviceName ?? 'device'}',
-                                style: theme.textTheme.bodySmall?.copyWith(color: AppColors.accentGold),
-                              ),
-                            ],
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            track.arabicText.isEmpty ? track.surahNameArabic : track.arabicText,
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.arabicAyah(fontSize: 28, color: theme.colorScheme.onSurface),
                           ),
+                          if (playerState.isCasting) ...[
+                            const SizedBox(height: AppSpacing.lg),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.cast_connected_rounded, size: 16, color: AppColors.accentGold),
+                                const SizedBox(width: AppSpacing.xs),
+                                Text(
+                                  'Casting to ${playerState.castDeviceName ?? 'device'}',
+                                  style: theme.textTheme.bodySmall?.copyWith(color: AppColors.accentGold),
+                                ),
+                              ],
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -223,45 +232,30 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                 style: theme.textTheme.labelMedium,
               ),
               const SizedBox(height: AppSpacing.lg),
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  children: [
-                    for (final entry in const [
-                      (_NowPlayingTab.quranOnly, 'Quran Only'),
-                      (_NowPlayingTab.translation, 'Translation'),
-                      (_NowPlayingTab.learning, 'Learning'),
-                    ])
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => setState(() => _tab = entry.$1),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                            decoration: BoxDecoration(
-                              color: _tab == entry.$1 ? theme.colorScheme.surface : Colors.transparent,
-                              borderRadius: BorderRadius.circular(999),
-                              boxShadow: _tab == entry.$1
-                                  ? [BoxShadow(color: theme.colorScheme.shadow.withValues(alpha: 0.08), blurRadius: 8)]
-                                  : null,
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              entry.$2,
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                fontWeight: _tab == entry.$1 ? FontWeight.w700 : FontWeight.w500,
-                                color: _tab == entry.$1 ? AppColors.primary : theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+              Row(
+                children: [
+                  Expanded(
+                    child: _DropdownPill<_NowPlayingTab>(
+                      value: _tab,
+                      items: const [
+                        (_NowPlayingTab.quran, 'Quran Only'),
+                        (_NowPlayingTab.translation, 'Translation'),
+                      ],
+                      onChanged: (value) => setState(() => _tab = value),
+                    ),
+                  ),
+                  if (_tab == _NowPlayingTab.translation) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    PremiumTranslationLanguageSelector(
+                      selectedIdentifier: readerTranslationEdition,
+                      onChanged: (identifier) {
+                        ref.read(settingsNotifierProvider.notifier).setTranslationEdition(identifier);
+                        ref.read(readerTranslationEditionProvider.notifier).state = identifier;
+                        controller.setTranslationEdition(identifier);
+                      },
+                    ),
                   ],
-                ),
+                ],
               ),
               if (_tab == _NowPlayingTab.translation) ...[
                 const SizedBox(height: AppSpacing.md),
@@ -269,13 +263,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                   track.translationText.isEmpty ? 'Translation not available for this ayah.' : track.translationText,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium,
-                ),
-              ] else if (_tab == _NowPlayingTab.learning) ...[
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  'Learning notes for this ayah are coming soon.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
               ],
               const SizedBox(height: AppSpacing.lg),
@@ -455,6 +442,49 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DropdownPill<T> extends StatelessWidget {
+  const _DropdownPill({
+    required this.value,
+    required this.items,
+    required this.onChanged,
+    super.key,
+  });
+
+  final T value;
+  final List<(T, String)> items;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<T>(
+          value: value,
+          isExpanded: true,
+          borderRadius: BorderRadius.circular(16),
+          icon: const Icon(Icons.expand_more_rounded, size: 18),
+          style: theme.textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary,
+          ),
+          items: [
+            for (final entry in items) DropdownMenuItem(value: entry.$1, child: Text(entry.$2)),
+          ],
+          onChanged: (newValue) {
+            if (newValue != null) onChanged(newValue);
+          },
         ),
       ),
     );
