@@ -8,15 +8,18 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../bookmark/domain/entities/bookmarked_ayah.dart';
 import '../../../bookmark/presentation/providers/bookmark_providers.dart';
+import '../../../listening_experience/domain/entities/listening_mode.dart';
+import '../../../listening_experience/presentation/providers/listening_session_controller.dart';
+import '../../../listening_experience/presentation/providers/listening_session_state.dart';
+import '../../../listening_experience/presentation/providers/listening_settings_providers.dart';
 import '../../../reader/presentation/providers/reader_providers.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
+import '../../../translations/presentation/providers/translation_providers.dart';
 import '../../../translations/presentation/widgets/premium_translation_language_selector.dart';
 import '../../domain/entities/repeat_mode.dart';
 import '../providers/audio_player_controller.dart';
 import '../providers/reciter_providers.dart';
 import '../widgets/cast_button.dart';
-
-enum _NowPlayingTab { quran, translation }
 
 int? _juzForAyah(int surahNumber, int ayahNumberInSurah) {
   for (var i = kJuzStarts.length - 1; i >= 0; i--) {
@@ -36,19 +39,48 @@ class NowPlayingScreen extends ConsumerStatefulWidget {
 }
 
 class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
-  _NowPlayingTab _tab = _NowPlayingTab.quran;
-
   String _formatDuration(Duration d) {
     final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
     final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
     return '$minutes:$seconds';
   }
 
+  /// Switches between plain Arabic playback and the Listening Experience
+  /// session (Arabic then translation audio per ayah), sharing the same
+  /// persisted [listeningSettingsProvider] mode used by Listening Experience
+  /// Settings so the two stay in sync.
+  Future<void> _setPlaybackMode(ListeningMode mode) async {
+    final playerState = ref.read(audioPlayerControllerProvider);
+    final playerNotifier = ref.read(audioPlayerControllerProvider.notifier);
+    final session = ref.read(listeningSessionControllerProvider);
+    final sessionNotifier = ref.read(listeningSessionControllerProvider.notifier);
+    final settingsNotifier = ref.read(listeningSettingsProvider.notifier);
+
+    if (mode == ListeningMode.quranToTranslation) {
+      await settingsNotifier.setMode(ListeningMode.quranToTranslation);
+      // A non-`none` just_audio loop mode never emits `completed`, which
+      // the session waits on for every ayah — force it off first or the
+      // session hangs on the very first ayah.
+      await playerNotifier.setRepeatMode(RepeatMode.none);
+      playerNotifier.clearAbRepeat();
+      await sessionNotifier.start(playerState.queue, startIndex: playerState.currentIndex);
+    } else {
+      await settingsNotifier.setMode(ListeningMode.quranOnly);
+      final queue = session.queue.isNotEmpty ? session.queue : playerState.queue;
+      final index = session.isActive ? session.currentIndex : playerState.currentIndex;
+      await sessionNotifier.stop();
+      await playerNotifier.playQueue(queue, startIndex: index);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final playerState = ref.watch(audioPlayerControllerProvider);
     final controller = ref.read(audioPlayerControllerProvider.notifier);
-    final track = playerState.currentTrack;
+    final session = ref.watch(listeningSessionControllerProvider);
+    final sessionNotifier = ref.read(listeningSessionControllerProvider.notifier);
+    final isTranslationMode = session.isActive;
+    final track = isTranslationMode ? (session.currentTrack ?? playerState.currentTrack) : playerState.currentTrack;
     final theme = Theme.of(context);
 
     if (track == null) {
@@ -64,6 +96,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     final juzNumber = _juzForAyah(track.surahNumber, track.ayahNumberInSurah);
     final isFavorite = ref.watch(isBookmarkedProvider(track.globalAyahNumber));
     final readerTranslationEdition = ref.watch(readerTranslationEditionProvider);
+    final listeningSettings = ref.watch(listeningSettingsProvider);
+    final queueLength = isTranslationMode ? session.queue.length : playerState.queue.length;
+    final queueItems = isTranslationMode ? session.queue : playerState.queue;
+    final currentQueueIndex = isTranslationMode ? session.currentIndex : playerState.currentIndex;
 
     return Scaffold(
       body: SafeArea(
@@ -228,23 +264,23 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               Text(track.surahNameArabic, style: AppTextStyles.arabicAyah(fontSize: 32, color: AppColors.accentGold)),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Ayah ${track.ayahNumberInSurah} of ${playerState.queue.length}',
+                'Ayah ${track.ayahNumberInSurah} of $queueLength',
                 style: theme.textTheme.labelMedium,
               ),
               const SizedBox(height: AppSpacing.lg),
               Row(
                 children: [
                   Expanded(
-                    child: _DropdownPill<_NowPlayingTab>(
-                      value: _tab,
-                      items: const [
-                        (_NowPlayingTab.quran, 'Quran Only'),
-                        (_NowPlayingTab.translation, 'Translation'),
+                    child: _DropdownPill<ListeningMode>(
+                      value: isTranslationMode ? ListeningMode.quranToTranslation : ListeningMode.quranOnly,
+                      items: [
+                        (ListeningMode.quranOnly, ListeningMode.quranOnly.title),
+                        (ListeningMode.quranToTranslation, ListeningMode.quranToTranslation.title),
                       ],
-                      onChanged: (value) => setState(() => _tab = value),
+                      onChanged: _setPlaybackMode,
                     ),
                   ),
-                  if (_tab == _NowPlayingTab.translation) ...[
+                  if (isTranslationMode) ...[
                     const SizedBox(width: AppSpacing.sm),
                     PremiumTranslationLanguageSelector(
                       selectedIdentifier: readerTranslationEdition,
@@ -252,13 +288,27 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                         ref.read(settingsNotifierProvider.notifier).setTranslationEdition(identifier);
                         ref.read(readerTranslationEditionProvider.notifier).state = identifier;
                         controller.setTranslationEdition(identifier);
+                        ref.read(listeningSettingsProvider.notifier).setTranslationEdition(identifier);
                       },
                     ),
                   ],
                 ],
               ),
-              if (_tab == _NowPlayingTab.translation) ...[
+              if (isTranslationMode) ...[
                 const SizedBox(height: AppSpacing.md),
+                Text(
+                  switch (session.phase) {
+                    ListeningStepPhase.playingArabic => '🎙 Quran Recitation',
+                    ListeningStepPhase.playingTranslation =>
+                      '🌍 ${translationByIdentifier(listeningSettings.translationEdition).language} Translation',
+                    ListeningStepPhase.pausing => '⏸ Pausing',
+                    ListeningStepPhase.reflecting => '🤲 Reflecting',
+                    ListeningStepPhase.idle => '▶ Listening',
+                  },
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelMedium?.copyWith(color: AppColors.accentGold, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   track.translationText.isEmpty ? 'Translation not available for this ayah.' : track.translationText,
                   textAlign: TextAlign.center,
@@ -299,7 +349,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                   ),
                   IconButton(
                     iconSize: 34,
-                    onPressed: controller.seekToPrevious,
+                    onPressed: isTranslationMode ? sessionNotifier.skipToPrevious : controller.seekToPrevious,
                     icon: const Icon(Icons.skip_previous_rounded),
                   ),
                   Container(
@@ -316,7 +366,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                   ),
                   IconButton(
                     iconSize: 34,
-                    onPressed: controller.seekToNext,
+                    onPressed: isTranslationMode ? sessionNotifier.skipToNext : controller.seekToNext,
                     icon: const Icon(Icons.skip_next_rounded),
                   ),
                   IconButton(
@@ -338,14 +388,18 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                     },
                     label: 'Repeat',
                     active: playerState.repeatMode != RepeatMode.none,
-                    onTap: () {
-                      final next = switch (playerState.repeatMode) {
-                        RepeatMode.none => RepeatMode.repeatAyah,
-                        RepeatMode.repeatAyah => RepeatMode.repeatSurah,
-                        RepeatMode.repeatSurah => RepeatMode.none,
-                      };
-                      controller.setRepeatMode(next);
-                    },
+                    onTap: isTranslationMode
+                        ? () => ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Repeat is not available while playing with translation.')),
+                            )
+                        : () {
+                            final next = switch (playerState.repeatMode) {
+                              RepeatMode.none => RepeatMode.repeatAyah,
+                              RepeatMode.repeatAyah => RepeatMode.repeatSurah,
+                              RepeatMode.repeatSurah => RepeatMode.none,
+                            };
+                            controller.setRepeatMode(next);
+                          },
                   ),
                   _BottomAction(
                     icon: playerState.hasSleepTimer ? Icons.bedtime_rounded : Icons.bedtime_outlined,
@@ -413,16 +467,20 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                         expand: false,
                         builder: (context, scrollController) => ListView.builder(
                           controller: scrollController,
-                          itemCount: playerState.queue.length,
+                          itemCount: queueItems.length,
                           itemBuilder: (context, index) {
-                            final item = playerState.queue[index];
-                            final isCurrent = index == playerState.currentIndex;
+                            final item = queueItems[index];
+                            final isCurrent = index == currentQueueIndex;
                             return ListTile(
                               selected: isCurrent,
                               title: Text('${item.surahNameEnglish} : ${item.ayahNumberInSurah}'),
                               trailing: isCurrent ? const Icon(Icons.equalizer_rounded, color: AppColors.accentGold) : null,
                               onTap: () {
-                                controller.playQueue(playerState.queue, startIndex: index);
+                                if (isTranslationMode) {
+                                  sessionNotifier.jumpTo(index);
+                                } else {
+                                  controller.playQueue(queueItems, startIndex: index);
+                                }
                                 Navigator.of(context).pop();
                               },
                             );
