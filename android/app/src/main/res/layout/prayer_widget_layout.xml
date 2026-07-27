@@ -49,11 +49,12 @@
         android:textStyle="bold"
         android:text="Next: Asr • --:--" />
 
-    <View
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginVertical="10dp"
-        android:background="#33FFFFFF" />
+        android:background="#33FFFFFF"
+        android:orientation="horizontal" />
 
     <LinearLayout
         android:layout_width="match_parent"
