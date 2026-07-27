@@ -105,8 +105,13 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl, vertical: AppSpacing.md),
-          child: Column(
-            children: [
+          // Scrollable so extra content (e.g. the translation block that only
+          // appears in Quran -> Translation mode) can never overflow the
+          // screen on smaller devices or larger text scales — it just
+          // scrolls instead of clipping/crashing with a RenderFlex overflow.
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -215,48 +220,45 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(
-                        color: theme.colorScheme.shadow.withValues(alpha: 0.06),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8),
+              Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(minHeight: 160),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: [
+                    BoxShadow(
+                      color: theme.colorScheme.shadow.withValues(alpha: 0.06),
+                      blurRadius: 24,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        track.arabicText.isEmpty ? track.surahNameArabic : track.arabicText,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.arabicAyah(fontSize: 28, color: theme.colorScheme.onSurface),
                       ),
-                    ],
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
-                  child: Center(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            track.arabicText.isEmpty ? track.surahNameArabic : track.arabicText,
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.arabicAyah(fontSize: 28, color: theme.colorScheme.onSurface),
-                          ),
-                          if (playerState.isCasting) ...[
-                            const SizedBox(height: AppSpacing.lg),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.cast_connected_rounded, size: 16, color: AppColors.accentGold),
-                                const SizedBox(width: AppSpacing.xs),
-                                Text(
-                                  'Casting to ${playerState.castDeviceName ?? 'device'}',
-                                  style: theme.textTheme.bodySmall?.copyWith(color: AppColors.accentGold),
-                                ),
-                              ],
+                      if (playerState.isCasting) ...[
+                        const SizedBox(height: AppSpacing.lg),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.cast_connected_rounded, size: 16, color: AppColors.accentGold),
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(
+                              'Casting to ${playerState.castDeviceName ?? 'device'}',
+                              style: theme.textTheme.bodySmall?.copyWith(color: AppColors.accentGold),
                             ),
                           ],
-                        ],
-                      ),
-                    ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),
@@ -264,7 +266,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               Text(track.surahNameArabic, style: AppTextStyles.arabicAyah(fontSize: 32, color: AppColors.accentGold)),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Ayah ${track.ayahNumberInSurah} of $queueLength',
+                'Ayah ${currentQueueIndex + 1} of $queueLength',
                 style: theme.textTheme.labelMedium,
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -499,6 +501,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                 ),
               ],
             ],
+            ),
           ),
         ),
       ),

@@ -25,14 +25,24 @@ class AppTextStyles {
     );
   }
 
+  /// Text style for rendering Quranic (Uthmani script) Arabic text.
+  ///
+  /// Full ayah text from the Quran API includes Uthmani-specific annotation
+  /// marks (small high marks, sukun/madda variants, etc.) beyond plain
+  /// Modern Standard Arabic. Plain `GoogleFonts.amiri()` doesn't carry glyphs
+  /// for several of those marks, which renders as overlapping/disconnected
+  /// glyphs for full ayah text (short strings like a surah name usually
+  /// don't hit those codepoints, so they looked fine while ayahs didn't).
+  /// `amiriQuran` is the Mushaf-typesetting variant of Amiri built
+  /// specifically to place Uthmani harakat/annotation marks correctly.
   static TextStyle arabicAyah({double fontSize = 26, Color? color, double height = 2.0}) {
-    final base = GoogleFonts.amiri(
+    final base = GoogleFonts.amiriQuran(
       fontSize: fontSize,
       height: height,
       fontWeight: FontWeight.w400,
       color: color,
     );
-    final fallback = GoogleFonts.lateef().fontFamily;
+    final fallback = GoogleFonts.scheherazadeNew().fontFamily;
     return fallback == null ? base : base.copyWith(fontFamilyFallback: [fallback]);
   }
 }

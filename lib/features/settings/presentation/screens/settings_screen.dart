@@ -13,6 +13,7 @@ import '../../../translations/domain/entities/translation_edition.dart';
 import '../../../translations/presentation/widgets/translation_picker.dart';
 import '../../domain/entities/app_theme_mode.dart';
 import '../providers/settings_providers.dart';
+import '../widgets/donation_dialog.dart';
 import '../widgets/profile_avatar_picker.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -124,10 +125,14 @@ class SettingsScreen extends ConsumerWidget {
             SizedBox(height: AppSpacing.xs),
             DropdownButtonFormField<String>(
               initialValue: settings.reciterEdition,
+              isExpanded: true,
               decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
               items: [
                 for (final reciter in reciters)
-                  DropdownMenuItem(value: reciter.edition, child: Text(reciter.name)),
+                  DropdownMenuItem(
+                    value: reciter.edition,
+                    child: Text(reciter.name, overflow: TextOverflow.ellipsis),
+                  ),
               ],
               onChanged: (value) {
                 if (value != null) notifier.setReciterEdition(value);
@@ -150,6 +155,17 @@ class SettingsScreen extends ConsumerWidget {
         child: _OfflineResourcesSection(
           selectedTranslation: selectedTranslation,
           onTap: context.pushDownloads,
+        ),
+      ),
+      _SettingsSection(
+        title: 'Support',
+        icon: Icons.favorite_outline_rounded,
+        child: _SettingsRow(
+          icon: Icons.volunteer_activism_outlined,
+          title: '❤️ Support Development',
+          subtitle: 'Help keep this app free for everyone.',
+          trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: () => showDonationDialog(context),
         ),
       ),
     ];

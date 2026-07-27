@@ -114,8 +114,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: AppSpacing.xxl),
               QuickActionsGrid(
                 actions: [
-                  QuickAction(icon: Icons.record_voice_over_outlined, label: 'Hadith', onTap: () => context.go(AppRoutes.hadithCollections)),
-                  QuickAction(icon: Icons.school_outlined, label: 'Learn', onTap: () => context.pushLearnQuranHome()),
+                  //QuickAction(icon: Icons.record_voice_over_outlined, label: 'Hadith', onTap: () => context.go(AppRoutes.hadithCollections)),
+                 // QuickAction(icon: Icons.school_outlined, label: 'Learn', onTap: () => context.pushLearnQuranHome()),
                   QuickAction(icon: Icons.explore_outlined, label: 'Qibla', onTap: () => context.pushQibla()),
                   QuickAction(icon: Icons.fingerprint, label: 'Tasbeeh', onTap: () => context.pushTasbih()),
                   QuickAction(icon: Icons.download_rounded, label: 'Offline', onTap: () => context.pushDownloads()),

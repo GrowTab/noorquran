@@ -10,8 +10,9 @@ import '../../data/onboarding_prefs.dart';
 import '../widgets/feature_showcase_step.dart';
 import '../widgets/onboarding_preferences_step.dart';
 import '../widgets/premium_download_experience.dart';
+import '../widgets/widget_spotlight_step.dart';
 
-enum _OnboardingStep { features, preferences, downloading }
+enum _OnboardingStep { features, preferences, downloading, widgetSpotlight }
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -32,6 +33,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     ref.read(downloadsNotifierProvider.notifier).ensureQuranDownloaded();
   }
 
+  void _goToWidgetSpotlight() => setState(() => _step = _OnboardingStep.widgetSpotlight);
+
   Future<void> _finish() async {
     final settingsBox = ref.read(settingsBoxProvider);
     await settingsBox.put(OnboardingPrefs.hasCompletedOnboardingKey, true);
@@ -46,7 +49,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       body: switch (_step) {
         _OnboardingStep.features => FeatureShowcaseStep(onNext: _goToPreferences),
         _OnboardingStep.preferences => OnboardingPreferencesStep(onContinue: _startDownload),
-        _OnboardingStep.downloading => PremiumDownloadExperience(onComplete: _finish),
+        _OnboardingStep.downloading => PremiumDownloadExperience(onComplete: _goToWidgetSpotlight),
+        _OnboardingStep.widgetSpotlight => WidgetSpotlightStep(onFinish: _finish),
       },
     );
   }

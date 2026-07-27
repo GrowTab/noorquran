@@ -34,4 +34,9 @@ const List<OnboardingFeature> kOnboardingFeatures = [
     title: 'Offline Reading',
     description: 'Download and read anywhere without internet.',
   ),
+  OnboardingFeature(
+    icon: Icons.widgets_rounded,
+    title: 'Home Screen Widget',
+    description: 'Add the widget to see prayer times and resume your last Ayah at a glance.',
+  ),
 ];

@@ -7,6 +7,12 @@ import 'package:hive_flutter/hive_flutter.dart';
 import '../constants/quran_com_api_constants.dart';
 import '../network/dio_client.dart';
 import '../network/network_info.dart';
+import '../services/home_widget_service.dart';
+import '../services/notification_service.dart';
+
+final notificationServiceProvider = Provider<NotificationService>((ref) => NotificationService());
+
+final homeWidgetServiceProvider = Provider<HomeWidgetService>((ref) => const HomeWidgetService());
 
 final connectivityProvider = Provider<Connectivity>((ref) => Connectivity());
 

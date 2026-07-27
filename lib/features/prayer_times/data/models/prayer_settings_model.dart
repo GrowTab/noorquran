@@ -9,6 +9,8 @@ class PrayerSettingsModel extends PrayerSettings {
     required super.madhab,
     required super.notifications,
     required super.tuneOffsetsMinutes,
+    super.azanEnabled,
+    super.azanVolume,
   });
 
   factory PrayerSettingsModel.fromEntity(PrayerSettings settings) => PrayerSettingsModel(
@@ -16,6 +18,8 @@ class PrayerSettingsModel extends PrayerSettings {
         madhab: settings.madhab,
         notifications: settings.notifications,
         tuneOffsetsMinutes: settings.tuneOffsetsMinutes,
+        azanEnabled: settings.azanEnabled,
+        azanVolume: settings.azanVolume,
       );
 
   factory PrayerSettingsModel.fromJson(Map<String, dynamic> json) {
@@ -38,6 +42,8 @@ class PrayerSettingsModel extends PrayerSettings {
       tuneOffsetsMinutes: {
         for (final entry in tuneJson.entries) PrayerName.values.byName(entry.key): entry.value as int,
       },
+      azanEnabled: json['azanEnabled'] as bool? ?? true,
+      azanVolume: (json['azanVolume'] as num?)?.toDouble() ?? 1.0,
     );
   }
 
@@ -53,5 +59,7 @@ class PrayerSettingsModel extends PrayerSettings {
             },
         },
         'tuneOffsetsMinutes': {for (final entry in tuneOffsetsMinutes.entries) entry.key.name: entry.value},
+        'azanEnabled': azanEnabled,
+        'azanVolume': azanVolume,
       };
 }

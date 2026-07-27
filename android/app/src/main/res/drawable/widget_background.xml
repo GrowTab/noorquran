@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Light-theme widget background: the same starry background used behind
+     the in-app light theme (assets/images/background.png), darkened with a
+     translucent brand-green gradient scrim so white/gold text stays legible
+     at small widget sizes. See drawable-night/widget_background.xml for the
+     dark-theme counterpart (no source image needed there, since the app
+     itself skips the image in dark mode). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/widget_bg_image" android:gravity="fill" />
+    <item android:drawable="@drawable/widget_scrim" />
+</layer-list>

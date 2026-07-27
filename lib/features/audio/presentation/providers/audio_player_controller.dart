@@ -74,14 +74,25 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
 
     _player.processingStateStream.listen((processingState) {
       if (processingState != ProcessingState.completed || state.isCasting) return;
-      if (!_isSurahSession || state.queue.isEmpty) return;
 
-      final finishedSurah = state.queue.first.surahNumber;
-      _isSurahSession = false;
-      final nextSurah = finishedSurah + 1;
-      if (nextSurah <= _kLastSurahNumber) {
-        unawaited(playSurah(nextSurah));
+      if (_isSurahSession && state.queue.isNotEmpty) {
+        final finishedSurah = state.queue.first.surahNumber;
+        _isSurahSession = false;
+        final nextSurah = finishedSurah + 1;
+        if (nextSurah <= _kLastSurahNumber) {
+          unawaited(playSurah(nextSurah));
+          return;
+        }
       }
+
+      // Nothing more queued after this (single-ayah preview, end of Quran,
+      // etc). `just_audio`'s `playing` flag reflects user intent, not
+      // whether audio is actually still coming out of the speaker, so it
+      // stays true after natural completion unless we pause explicitly —
+      // without this the transport UI (play/pause icon, mini player, Now
+      // Playing screen) is stuck showing "playing" forever.
+      unawaited(_player.pause());
+      state = state.copyWith(isPlaying: false);
     });
 
     _castSessionSub = GoogleCastSessionManager.instance.currentSessionStream.listen((session) {

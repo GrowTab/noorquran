@@ -49,10 +49,6 @@ class HomeTopBar extends ConsumerWidget {
           onPressed: onSearch,
           icon: Icon(Icons.search_rounded, color: theme.colorScheme.onSurface),
         ),
-        IconButton(
-          onPressed: onNotifications,
-          icon: Icon(Icons.notifications_none_rounded, color: theme.colorScheme.onSurface),
-        ),
       ],
     ).animate().fadeIn(duration: 250.ms);
   }

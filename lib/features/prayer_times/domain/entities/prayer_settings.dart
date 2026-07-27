@@ -27,6 +27,16 @@ class PrayerSettings extends Equatable {
   final Map<PrayerName, PrayerNotificationSetting> notifications;
   final Map<PrayerName, int> tuneOffsetsMinutes;
 
+  /// Master switch for playing the Azan sound with prayer notifications.
+  /// When false, notifications (if enabled) fire silently regardless of
+  /// each prayer's [PrayerNotificationSetting.silent] flag.
+  final bool azanEnabled;
+
+  /// Preview volume (0.0-1.0) used only for the in-app "Test Azan" playback.
+  /// The actual scheduled Azan notification sound follows the device's
+  /// notification/alarm volume, which apps cannot override on Android.
+  final double azanVolume;
+
   const PrayerSettings({
     this.calculationMethod = CalculationMethod.mwl,
     this.madhab = Madhab.shafi,
@@ -38,6 +48,8 @@ class PrayerSettings extends Equatable {
       PrayerName.isha: PrayerNotificationSetting(),
     },
     this.tuneOffsetsMinutes = const {},
+    this.azanEnabled = true,
+    this.azanVolume = 1.0,
   });
 
   PrayerSettings copyWith({
@@ -45,14 +57,19 @@ class PrayerSettings extends Equatable {
     Madhab? madhab,
     Map<PrayerName, PrayerNotificationSetting>? notifications,
     Map<PrayerName, int>? tuneOffsetsMinutes,
+    bool? azanEnabled,
+    double? azanVolume,
   }) =>
       PrayerSettings(
         calculationMethod: calculationMethod ?? this.calculationMethod,
         madhab: madhab ?? this.madhab,
         notifications: notifications ?? this.notifications,
         tuneOffsetsMinutes: tuneOffsetsMinutes ?? this.tuneOffsetsMinutes,
+        azanEnabled: azanEnabled ?? this.azanEnabled,
+        azanVolume: azanVolume ?? this.azanVolume,
       );
 
   @override
-  List<Object?> get props => [calculationMethod, madhab, notifications, tuneOffsetsMinutes];
+  List<Object?> get props =>
+      [calculationMethod, madhab, notifications, tuneOffsetsMinutes, azanEnabled, azanVolume];
 }

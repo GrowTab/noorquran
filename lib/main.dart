@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_chrome_cast/cast_context.dart';
@@ -14,9 +15,17 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'core/database/hive_boxes.dart';
 import 'core/di/core_providers.dart';
 import 'core/router/app_router.dart';
+import 'core/services/notification_service.dart';
+import 'core/services/prayer_alarm_background.dart';
 import 'core/theme/app_theme.dart';
+import 'features/prayer_times/presentation/providers/prayer_alarm_providers.dart';
 import 'features/settings/domain/entities/app_theme_mode.dart';
 import 'features/settings/presentation/providers/settings_providers.dart';
+
+/// Unique id for the daily background reschedule alarm registered with
+/// android_alarm_manager_plus. Kept stable across app versions so
+/// re-registering it (e.g. every app start) replaces rather than duplicates.
+const int _dailyPrayerAlarmId = 990001;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,6 +46,23 @@ Future<void> main() async {
   );
 
   tz.initializeTimeZones();
+
+  final notificationService = NotificationService();
+  await notificationService.init();
+
+  await AndroidAlarmManager.initialize();
+  // Re-registering this periodic alarm on every app start is idempotent
+  // (same id replaces the previous registration) and is what makes the
+  // daily reschedule survive a device reboot: android_alarm_manager_plus
+  // installs its own boot receiver that re-arms all registered alarms.
+  await AndroidAlarmManager.periodic(
+    const Duration(hours: 24),
+    _dailyPrayerAlarmId,
+    prayerAlarmDailyCallback,
+    exact: true,
+    wakeup: true,
+    rescheduleOnReboot: true,
+  );
 
   await Hive.initFlutter();
   final settingsBox = await Hive.openBox(HiveBoxes.settings);
@@ -72,6 +98,7 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [
+        notificationServiceProvider.overrideWithValue(notificationService),
         settingsBoxProvider.overrideWithValue(settingsBox),
         lastReadBoxProvider.overrideWithValue(lastReadBox),
         recentlyPlayedBoxProvider.overrideWithValue(recentlyPlayedBox),
@@ -114,6 +141,13 @@ class NoorQuranApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final appThemeMode = ref.watch(settingsNotifierProvider).themeMode;
+
+    // Keeps scheduled prayer alarms in sync for the lifetime of the app;
+    // see prayerAlarmSyncProvider for what triggers a reschedule.
+    ref.watch(prayerAlarmSyncProvider);
+    // Pushes today's prayer timings to the home-screen widget; without this
+    // being watched, HomeWidgetService.updateWidgetData is never called.
+    ref.watch(prayerHomeWidgetSyncProvider);
 
     return MaterialApp.router(
       title: 'Noor Al-Quran',

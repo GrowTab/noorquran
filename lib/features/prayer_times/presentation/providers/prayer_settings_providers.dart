@@ -20,6 +20,8 @@ class PrayerSettingsNotifier extends Notifier<PrayerSettings> {
   Future<void> setMadhab(Madhab madhab) => _update((s) => s.copyWith(madhab: madhab));
   Future<void> setNotifications(Map<PrayerName, PrayerNotificationSetting> notifications) =>
       _update((s) => s.copyWith(notifications: notifications));
+  Future<void> setAzanEnabled(bool enabled) => _update((s) => s.copyWith(azanEnabled: enabled));
+  Future<void> setAzanVolume(double volume) => _update((s) => s.copyWith(azanVolume: volume));
 }
 
 final prayerSettingsNotifierProvider = NotifierProvider<PrayerSettingsNotifier, PrayerSettings>(

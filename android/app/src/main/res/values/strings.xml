@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="prayer_widget_description">Prayer times, current/next prayer, and where you left off reading.</string>
+</resources>

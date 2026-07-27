@@ -3,14 +3,15 @@ package com.noorquran.noor_quran
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetPlugin
 
 /**
- * Minimal Android home-screen widget showing the next prayer name/time and
- * today's five prayer times. Data is written by [HomeWidgetService] (Dart
- * side) via the `home_widget` plugin's shared-preferences bridge and read
- * here on every widget update.
+ * Android home-screen widget showing the current time, current/next prayer,
+ * today's five prayer times, and where the user last left off reading. Data
+ * is written by [HomeWidgetService] (Dart side) via the `home_widget`
+ * plugin's shared-preferences bridge and read here on every widget update.
  */
 class PrayerWidgetProvider : AppWidgetProvider() {
 
@@ -20,34 +21,48 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.prayer_widget_layout)
 
+            val currentPrayer = prefs.getString("current_prayer_name", null)
             views.setTextViewText(
-                R.id.widget_next_prayer_name,
-                prefs.getString("next_prayer_name", "--") ?: "--"
+                R.id.widget_current_prayer_badge,
+                if (currentPrayer.isNullOrEmpty()) "Before Fajr" else "Now: $currentPrayer"
             )
-            views.setTextViewText(
-                R.id.widget_next_prayer_time,
-                prefs.getString("next_prayer_time", "--:--") ?: "--:--"
-            )
+
+            val nextPrayerName = prefs.getString("next_prayer_name", "--") ?: "--"
+            val nextPrayerTime = prefs.getString("next_prayer_time", "--:--") ?: "--:--"
+            views.setTextViewText(R.id.widget_next_prayer_line, "Next: $nextPrayerName • $nextPrayerTime")
+
             views.setTextViewText(
                 R.id.widget_fajr_time,
-                "Fajr " + (prefs.getString("fajr_time", "--:--") ?: "--:--")
+                "Fajr\n" + (prefs.getString("fajr_time", "--:--") ?: "--:--")
             )
             views.setTextViewText(
                 R.id.widget_dhuhr_time,
-                "Dhuhr " + (prefs.getString("dhuhr_time", "--:--") ?: "--:--")
+                "Dhuhr\n" + (prefs.getString("dhuhr_time", "--:--") ?: "--:--")
             )
             views.setTextViewText(
                 R.id.widget_asr_time,
-                "Asr " + (prefs.getString("asr_time", "--:--") ?: "--:--")
+                "Asr\n" + (prefs.getString("asr_time", "--:--") ?: "--:--")
             )
             views.setTextViewText(
                 R.id.widget_maghrib_time,
-                "Maghrib " + (prefs.getString("maghrib_time", "--:--") ?: "--:--")
+                "Maghrib\n" + (prefs.getString("maghrib_time", "--:--") ?: "--:--")
             )
             views.setTextViewText(
                 R.id.widget_isha_time,
-                "Isha " + (prefs.getString("isha_time", "--:--") ?: "--:--")
+                "Isha\n" + (prefs.getString("isha_time", "--:--") ?: "--:--")
             )
+
+            val lastReadSurah = prefs.getString("last_read_surah_name", null)
+            val lastReadAyah = prefs.getString("last_read_ayah", null)
+            if (!lastReadSurah.isNullOrEmpty() && !lastReadAyah.isNullOrEmpty()) {
+                views.setTextViewText(
+                    R.id.widget_continue_reading,
+                    "Continue: $lastReadSurah • Ayah $lastReadAyah"
+                )
+                views.setViewVisibility(R.id.widget_continue_reading_row, View.VISIBLE)
+            } else {
+                views.setViewVisibility(R.id.widget_continue_reading_row, View.GONE)
+            }
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
