@@ -43,6 +43,7 @@ class HomeWidgetService {
 
   Future<void> updateLastRead(LastRead? lastRead) async {
     await HomeWidget.saveWidgetData<String>('last_read_surah_name', lastRead?.surahNameEnglish);
+    await HomeWidget.saveWidgetData<String>('last_read_surah_number', lastRead?.surahNumber.toString());
     await HomeWidget.saveWidgetData<String>('last_read_ayah', lastRead?.ayahNumber.toString());
     await HomeWidget.updateWidget(androidName: _androidWidgetProviderName);
   }

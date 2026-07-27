@@ -15,6 +15,7 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'core/database/hive_boxes.dart';
 import 'core/di/core_providers.dart';
 import 'core/router/app_router.dart';
+import 'core/services/home_widget_deep_link_handler.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/prayer_alarm_background.dart';
 import 'core/theme/app_theme.dart';
@@ -160,14 +161,17 @@ class NoorQuranApp extends ConsumerWidget {
         AppThemeMode.system => ThemeMode.system,
       },
       builder: (context, child) {
-        if (child == null || Theme.of(context).brightness == Brightness.dark) return child ?? const SizedBox.shrink();
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            Positioned.fill(child: Image.asset('assets/images/background.png', fit: BoxFit.cover)),
-            child,
-          ],
-        );
+        if (child == null) return const SizedBox.shrink();
+        final withBackground = Theme.of(context).brightness == Brightness.dark
+            ? child
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned.fill(child: Image.asset('assets/images/background.png', fit: BoxFit.cover)),
+                  child,
+                ],
+              );
+        return HomeWidgetDeepLinkHandler(child: withBackground);
       },
       routerConfig: router,
     );

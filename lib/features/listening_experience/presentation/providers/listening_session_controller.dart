@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../audio/domain/entities/audio_track.dart';
 import '../../../audio/presentation/providers/audio_player_controller.dart';
+import '../../../home/presentation/providers/home_providers.dart';
 import '../../../reader/data/reader_di.dart';
 import '../../../translations/presentation/providers/translation_providers.dart';
 import '../../data/listening_experience_di.dart';
@@ -80,6 +81,7 @@ class ListeningSessionController extends Notifier<ListeningSessionState> {
     for (var i = state.currentIndex; i < state.queue.length; i++) {
       if (_stale(gen)) return;
       state = state.copyWith(currentIndex: i);
+      unawaited(_trackPosition(state.queue[i]));
       await _playAyah(state.queue[i], gen);
       if (_stale(gen)) return;
 
@@ -91,6 +93,32 @@ class ListeningSessionController extends Notifier<ListeningSessionState> {
       }
     }
     if (!_stale(gen)) state = state.copyWith(isActive: false, phase: ListeningStepPhase.idle);
+  }
+
+  /// Persists [track] as the resume point (see [LastReadNotifier]), which is
+  /// what the Home "Continue Reading" card and the prayer home-screen widget
+  /// read from. `AudioPlayerController` only does this for full-surah audio
+  /// sessions (`playSurah`); a Listening Experience session drives its own
+  /// per-ayah queue via `playSingleAndWaitCompletion` instead, so without
+  /// this call the resume point would silently stop advancing the moment the
+  /// user switches to Listening Mode, leaving Home/the widget stuck on
+  /// wherever they last were in the Reader.
+  Future<void> _trackPosition(AudioTrack track) async {
+    final detail = await ref.read(getSurahDetailProvider).call(
+          surahNumber: track.surahNumber,
+          translationEdition: _settings.translationEdition,
+        );
+    final page = detail.fold(
+      (_) => ref.read(lastReadNotifierProvider).valueOrNull?.page ?? 1,
+      (detail) => detail.ayahs.firstWhere((a) => a.globalNumber == track.globalAyahNumber, orElse: () => detail.ayahs.first).page,
+    );
+    await ref.read(lastReadNotifierProvider.notifier).updatePosition(
+          surahNumber: track.surahNumber,
+          surahNameArabic: track.surahNameArabic,
+          surahNameEnglish: track.surahNameEnglish,
+          ayahNumber: track.ayahNumberInSurah,
+          page: page,
+        );
   }
 
   /// Plays a single ayah, re-checking [_settings] at every step boundary so a

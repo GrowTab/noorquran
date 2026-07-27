@@ -3,8 +3,10 @@ package com.noorquran.noor_quran
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
+import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetPlugin
 
 /**
@@ -53,13 +55,26 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             )
 
             val lastReadSurah = prefs.getString("last_read_surah_name", null)
+            val lastReadSurahNumber = prefs.getString("last_read_surah_number", null)
             val lastReadAyah = prefs.getString("last_read_ayah", null)
-            if (!lastReadSurah.isNullOrEmpty() && !lastReadAyah.isNullOrEmpty()) {
+            if (!lastReadSurah.isNullOrEmpty() && !lastReadSurahNumber.isNullOrEmpty() && !lastReadAyah.isNullOrEmpty()) {
                 views.setTextViewText(
                     R.id.widget_continue_reading,
                     "Continue: $lastReadSurah • Ayah $lastReadAyah"
                 )
                 views.setViewVisibility(R.id.widget_continue_reading_row, View.VISIBLE)
+
+                // Tapping this row should resume playback at the exact ayah
+                // shown here, not just open the app to Home — see
+                // HomeWidgetDeepLinkHandler (Dart side) for where this URI
+                // is consumed.
+                val deepLinkUri = Uri.parse(
+                    "noorquran://continue-reading?surah=$lastReadSurahNumber&ayah=$lastReadAyah"
+                )
+                views.setOnClickPendingIntent(
+                    R.id.widget_continue_reading_row,
+                    HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, deepLinkUri)
+                )
             } else {
                 views.setViewVisibility(R.id.widget_continue_reading_row, View.GONE)
             }
