@@ -211,14 +211,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         actions: [
           IconButton(
             tooltip: 'Decrease font size',
-            onPressed: () => ref.read(readerFontSizeProvider.notifier).state =
-                (fontSize - 2).clamp(16, 40),
+            // readerFontSizeProvider re-derives from settingsNotifierProvider
+            // (see reader_providers.dart), so persisting here is what makes
+            // this stick across restarts and stay in sync with the Settings
+            // screen and the Juz/Tafsir readers, instead of drifting into
+            // three independent, unsaved font sizes.
+            onPressed: () =>
+                ref.read(settingsNotifierProvider.notifier).setArabicFontSize((fontSize - 2).clamp(16, 40)),
             icon: const Icon(Icons.text_decrease),
           ),
           IconButton(
             tooltip: 'Increase font size',
-            onPressed: () => ref.read(readerFontSizeProvider.notifier).state =
-                (fontSize + 2).clamp(16, 40),
+            onPressed: () =>
+                ref.read(settingsNotifierProvider.notifier).setArabicFontSize((fontSize + 2).clamp(16, 40)),
             icon: const Icon(Icons.text_increase),
           ),
           IconButton(

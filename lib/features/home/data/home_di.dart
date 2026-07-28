@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/di/core_providers.dart';
 import '../domain/repositories/home_repository.dart';
+import '../domain/usecases/add_recently_played.dart';
 import '../domain/usecases/get_daily_verse.dart';
 import '../domain/usecases/get_last_read.dart';
 import '../domain/usecases/get_recently_played.dart';
@@ -36,3 +37,4 @@ final getDailyVerseProvider = Provider((ref) => GetDailyVerse(ref.watch(homeRepo
 final getLastReadProvider = Provider((ref) => GetLastRead(ref.watch(homeRepositoryProvider)));
 final saveLastReadProvider = Provider((ref) => SaveLastRead(ref.watch(homeRepositoryProvider)));
 final getRecentlyPlayedProvider = Provider((ref) => GetRecentlyPlayed(ref.watch(homeRepositoryProvider)));
+final addRecentlyPlayedProvider = Provider((ref) => AddRecentlyPlayed(ref.watch(homeRepositoryProvider)));

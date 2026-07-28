@@ -37,12 +37,17 @@ class JuzReaderScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Decrease font size',
-            onPressed: () => ref.read(juzReaderFontSizeProvider.notifier).state = (fontSize - 2).clamp(16, 40),
+            // juzReaderFontSizeProvider re-derives from settingsNotifierProvider,
+            // so persisting here keeps it in sync with Settings and the
+            // Surah/Tafsir readers instead of drifting independently.
+            onPressed: () =>
+                ref.read(settingsNotifierProvider.notifier).setArabicFontSize((fontSize - 2).clamp(16, 40)),
             icon: const Icon(Icons.text_decrease),
           ),
           IconButton(
             tooltip: 'Increase font size',
-            onPressed: () => ref.read(juzReaderFontSizeProvider.notifier).state = (fontSize + 2).clamp(16, 40),
+            onPressed: () =>
+                ref.read(settingsNotifierProvider.notifier).setArabicFontSize((fontSize + 2).clamp(16, 40)),
             icon: const Icon(Icons.text_increase),
           ),
           IconButton(

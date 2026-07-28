@@ -11,6 +11,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
 import '../../../../core/constants/audio_constants.dart';
+import '../../../home/domain/entities/surah_summary.dart';
 import '../../../home/presentation/providers/home_providers.dart';
 import '../../../reader/data/reader_di.dart';
 import '../../../reader/presentation/providers/reader_providers.dart';
@@ -203,6 +204,18 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
     _pageByGlobalAyah = {for (final ayah in detail.ayahs) ayah.globalNumber: ayah.page};
     _isSurahSession = true;
     _externallySequenced = false;
+
+    unawaited(logRecentlyPlayed(
+      ref,
+      SurahSummary(
+        number: detail.number,
+        nameArabic: detail.nameArabic,
+        nameEnglish: detail.nameEnglish,
+        nameTranslation: detail.nameTranslation,
+        revelationType: detail.revelationType,
+        numberOfAyahs: detail.ayahs.length,
+      ),
+    ));
 
     final startIndex = (startAyahNumber - 1).clamp(0, tracks.length - 1);
     await playQueue(tracks, startIndex: startIndex);

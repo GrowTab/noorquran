@@ -74,3 +74,12 @@ final recentlyPlayedProvider = FutureProvider<List<SurahSummary>>((ref) async {
   final result = await ref.watch(getRecentlyPlayedProvider).call();
   return result.fold((failure) => throw failure, (surahs) => surahs);
 });
+
+/// Records [surah] as played and refreshes Home's "Recently Played" list.
+/// `addRecentlyPlayedProvider` writes straight to Hive without going through
+/// a watched Riverpod state, so `recentlyPlayedProvider` (a plain
+/// `FutureProvider`) would never notice a new entry on its own.
+Future<void> logRecentlyPlayed(Ref ref, SurahSummary surah) async {
+  await ref.read(addRecentlyPlayedProvider).call(surah);
+  ref.invalidate(recentlyPlayedProvider);
+}

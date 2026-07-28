@@ -15,4 +15,6 @@ abstract class HomeRepository {
   Future<Either<Failure, Unit>> saveLastRead(LastRead lastRead);
 
   Future<Either<Failure, List<SurahSummary>>> getRecentlyPlayed();
+
+  Future<Either<Failure, Unit>> addRecentlyPlayed(SurahSummary surah);
 }

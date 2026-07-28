@@ -20,6 +20,7 @@ import '../../../bookmark/domain/entities/bookmarked_ayah.dart';
 import '../../../bookmark/presentation/providers/bookmark_providers.dart';
 import '../../../notes/presentation/screens/note_editor_sheet.dart';
 import '../../../reader/presentation/providers/reader_providers.dart';
+import '../../../settings/presentation/providers/settings_providers.dart';
 import '../providers/tafsir_providers.dart';
 import '../widgets/tafsir_source_dropdown.dart';
 import '../widgets/word_by_word_view.dart';
@@ -44,14 +45,17 @@ class TafsirScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Decrease font size',
+            // tafsirFontSizeProvider re-derives from settingsNotifierProvider,
+            // so persisting here keeps it in sync with Settings and the
+            // Surah/Juz readers instead of drifting independently.
             onPressed: () =>
-                ref.read(tafsirFontSizeProvider.notifier).state = (fontSize - 2).clamp(16, 40),
+                ref.read(settingsNotifierProvider.notifier).setArabicFontSize((fontSize - 2).clamp(16, 40)),
             icon: const Icon(Icons.text_decrease),
           ),
           IconButton(
             tooltip: 'Increase font size',
             onPressed: () =>
-                ref.read(tafsirFontSizeProvider.notifier).state = (fontSize + 2).clamp(16, 40),
+                ref.read(settingsNotifierProvider.notifier).setArabicFontSize((fontSize + 2).clamp(16, 40)),
             icon: const Icon(Icons.text_increase),
           ),
           IconButton(

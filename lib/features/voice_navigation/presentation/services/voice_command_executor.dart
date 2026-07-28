@@ -371,6 +371,6 @@ class VoiceCommandExecutor {
 
   void _adjustFont(WidgetRef ref, double delta) {
     final current = ref.read(readerFontSizeProvider);
-    ref.read(readerFontSizeProvider.notifier).state = (current + delta).clamp(16, 40);
+    ref.read(settingsNotifierProvider.notifier).setArabicFontSize((current + delta).clamp(16, 40));
   }
 }

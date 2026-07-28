@@ -7,6 +7,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../audio/presentation/providers/audio_player_controller.dart';
 import '../../../audio/presentation/providers/audio_player_state.dart';
+import '../../../audio/presentation/screens/now_playing_screen.dart';
 import '../../../home/domain/entities/last_read.dart';
 import '../../../home/presentation/providers/home_providers.dart';
 
@@ -48,7 +49,9 @@ class _ContinueListeningCard extends StatelessWidget {
       borderRadius: AppRadius.lgRadius,
       child: InkWell(
         borderRadius: AppRadius.lgRadius,
-        onTap: track == null ? () => context.goQuran() : null,
+        onTap: track == null
+            ? () => context.goQuran()
+            : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NowPlayingScreen())),
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(

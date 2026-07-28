@@ -11,6 +11,7 @@ import '../../domain/entities/surah_summary.dart';
 import '../../domain/repositories/home_repository.dart';
 import '../datasources/home_local_datasource.dart';
 import '../datasources/home_remote_datasource.dart';
+import '../models/surah_summary_model.dart';
 
 const int _totalAyahCount = 6236;
 
@@ -92,6 +93,23 @@ class HomeRepositoryImpl implements HomeRepository {
       return Right(localDataSource.getRecentlyPlayed());
     } catch (_) {
       return const Right([]);
+    }
+  }
+
+  @override
+  Future<Either<Failure, Unit>> addRecentlyPlayed(SurahSummary surah) async {
+    try {
+      await localDataSource.addRecentlyPlayed(SurahSummaryModel(
+        number: surah.number,
+        nameArabic: surah.nameArabic,
+        nameEnglish: surah.nameEnglish,
+        nameTranslation: surah.nameTranslation,
+        revelationType: surah.revelationType,
+        numberOfAyahs: surah.numberOfAyahs,
+      ));
+      return const Right(unit);
+    } catch (_) {
+      return const Left(CacheFailure('Failed to record recently played surah.'));
     }
   }
 }
