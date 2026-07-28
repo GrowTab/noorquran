@@ -32,7 +32,13 @@ int? _juzForAyah(int surahNumber, int ayahNumberInSurah) {
 }
 
 class NowPlayingScreen extends ConsumerStatefulWidget {
-  const NowPlayingScreen({super.key});
+  const NowPlayingScreen({super.key, this.showBackButton = true});
+
+  /// Whether to show the back button in the header.
+  ///
+  /// False when opened from the home-screen widget deep link, since that
+  /// entry point has no prior in-app screen to return to.
+  final bool showBackButton;
 
   @override
   ConsumerState<NowPlayingScreen> createState() => _NowPlayingScreenState();
@@ -115,10 +121,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_rounded),
-                  ),
+                  if (widget.showBackButton)
+                    IconButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: const Icon(Icons.arrow_back_rounded),
+                    ),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.sm),

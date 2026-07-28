@@ -22,13 +22,13 @@ class AudioTrack extends Equatable {
     this.translationText = '',
   });
 
-  AudioTrack copyWith({String? arabicText, String? translationText}) => AudioTrack(
+  AudioTrack copyWith({String? audioUrl, String? arabicText, String? translationText}) => AudioTrack(
         globalAyahNumber: globalAyahNumber,
         surahNumber: surahNumber,
         surahNameEnglish: surahNameEnglish,
         surahNameArabic: surahNameArabic,
         ayahNumberInSurah: ayahNumberInSurah,
-        audioUrl: audioUrl,
+        audioUrl: audioUrl ?? this.audioUrl,
         arabicText: arabicText ?? this.arabicText,
         translationText: translationText ?? this.translationText,
       );

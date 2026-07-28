@@ -92,7 +92,14 @@ class ListeningSessionController extends Notifier<ListeningSessionState> {
         if (_stale(gen)) return;
       }
     }
-    if (!_stale(gen)) state = state.copyWith(isActive: false, phase: ListeningStepPhase.idle);
+    if (!_stale(gen)) {
+      // The last ayah's completion is deliberately not auto-paused by
+      // AudioPlayerController while a session is driving playback (see
+      // `_externallySequenced` there) — since nothing will call playQueue
+      // again, this session has to settle the transport UI itself now.
+      await ref.read(audioPlayerControllerProvider.notifier).stop();
+      state = state.copyWith(isActive: false, phase: ListeningStepPhase.idle);
+    }
   }
 
   /// Persists [track] as the resume point (see [LastReadNotifier]), which is
@@ -176,11 +183,27 @@ class ListeningSessionController extends Notifier<ListeningSessionState> {
     if (_stale(gen)) return;
     state = state.copyWith(phase: ListeningStepPhase.playingTranslation);
     final language = translationByIdentifier(settings.translationEdition).language;
+
+    // Resolve the text up front (rather than only inside textProvider) so we
+    // can also push it onto the queue below — otherwise the Now Playing UI
+    // keeps showing whatever translation was baked into the queue when it
+    // was built, even after the user switches languages mid-session.
+    final resolvedText = await _translationTextFor(track, settings.translationEdition);
+    if (_stale(gen)) return;
+    if (resolvedText != track.translationText) {
+      state = state.copyWith(
+        queue: [
+          for (final t in state.queue)
+            t.globalAyahNumber == track.globalAyahNumber ? t.copyWith(translationText: resolvedText) : t,
+        ],
+      );
+    }
+
     try {
       await ref.read(translationPlaybackServiceProvider).play(
             track: track,
             language: language,
-            textProvider: () => _translationTextFor(track, settings.translationEdition),
+            textProvider: () => Future.value(resolvedText),
           );
     } catch (_) {
       // Translation audio unavailable for this ayah (and TTS fallback also

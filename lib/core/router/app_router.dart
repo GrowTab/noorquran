@@ -14,6 +14,7 @@ import '../../features/juz/presentation/screens/juz_list_screen.dart';
 import '../../features/juz/presentation/screens/juz_reader_screen.dart';
 import '../../features/notes/presentation/screens/notes_screen.dart';
 import '../../features/collections/presentation/screens/collections_screen.dart';
+import '../../features/library/presentation/screens/all_favorites_screen.dart';
 import '../../features/collections/presentation/screens/collection_detail_screen.dart';
 import '../../features/downloads/presentation/screens/downloads_screen.dart';
 import '../../features/reading_progress/presentation/screens/reading_progress_screen.dart';
@@ -114,6 +115,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.notes,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const NotesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.allFavorites,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AllFavoritesScreen(),
       ),
       GoRoute(
         path: AppRoutes.collections,

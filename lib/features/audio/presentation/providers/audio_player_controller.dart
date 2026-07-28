@@ -10,10 +10,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
+import '../../../../core/constants/audio_constants.dart';
 import '../../../home/presentation/providers/home_providers.dart';
 import '../../../reader/data/reader_di.dart';
 import '../../../reader/presentation/providers/reader_providers.dart';
+import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/entities/audio_track.dart';
+import '../../domain/entities/reciter.dart';
 import '../../domain/entities/repeat_mode.dart';
 import '../utils/audio_track_builder.dart';
 import 'audio_player_state.dart';
@@ -31,11 +34,43 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
 
   bool _isSurahSession = false;
 
+  // True while a caller (the Listening Experience session) is driving
+  // playback ayah-by-ayah via [playSingleAndWaitCompletion] and will decide
+  // what happens next itself. Without this, the natural-completion handler
+  // below races the caller's next [playQueue] call: it fires `_player
+  // .pause()` for every single ayah completion, and that pause can land on
+  // the platform side after the *next* ayah has already started, silently
+  // killing auto-advance.
+  bool _externallySequenced = false;
+
   Map<int, int> _pageByGlobalAyah = const {};
 
   @override
   AudioPlayerState build() {
     _player = AudioPlayer();
+
+    // The queue's translation text is baked in at build-time; without this,
+    // changing the translation language from the main Settings screen (as
+    // opposed to the selector inside Now Playing) never reaches the already
+    // built queue, so playback keeps showing the old language until restart.
+    ref.listen<String>(
+      settingsNotifierProvider.select((settings) => settings.translationEdition),
+      (previous, next) {
+        if (previous != null && previous != next) {
+          setTranslationEdition(next);
+        }
+      },
+    );
+
+    // The queue's audio URLs are baked in at build-time (one per reciter);
+    // without this, picking a new reciter in Settings only takes effect the
+    // next time a fresh queue is built (e.g. the next surah), leaving
+    // whatever is already loaded/playing on the old reciter indefinitely.
+    ref.listen<Reciter>(selectedReciterProvider, (previous, next) {
+      if (previous != null && previous.edition != next.edition) {
+        unawaited(_rebuildQueueForReciter(next.edition));
+      }
+    });
 
     _player.playerStateStream.listen((playerState) {
       if (state.isCasting) return;
@@ -85,6 +120,12 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
         }
       }
 
+      // A Listening Experience session drives its own ayah-by-ayah sequence
+      // and will either call playQueue again for the next ayah or stop()
+      // when it's done — pausing here would race whichever of those happens
+      // next.
+      if (_externallySequenced) return;
+
       // Nothing more queued after this (single-ayah preview, end of Quran,
       // etc). `just_audio`'s `playing` flag reflects user intent, not
       // whether audio is actually still coming out of the speaker, so it
@@ -116,6 +157,20 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
     return const AudioPlayerState();
   }
 
+  ConcatenatingAudioSource _buildSource(List<AudioTrack> queue) => ConcatenatingAudioSource(
+        children: [
+          for (final track in queue)
+            AudioSource.uri(
+              Uri.parse(track.audioUrl),
+              tag: MediaItem(
+                id: track.globalAyahNumber.toString(),
+                title: 'Ayah ${track.ayahNumberInSurah}',
+                album: track.surahNameEnglish,
+              ),
+            ),
+        ],
+      );
+
   Future<void> playQueue(List<AudioTrack> queue, {int startIndex = 0}) async {
     state = state.copyWith(queue: queue, currentIndex: startIndex, position: Duration.zero);
 
@@ -124,19 +179,7 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
       return;
     }
 
-    final source = ConcatenatingAudioSource(
-      children: [
-        for (final track in queue)
-          AudioSource.uri(
-            Uri.parse(track.audioUrl),
-            tag: MediaItem(
-              id: track.globalAyahNumber.toString(),
-              title: 'Ayah ${track.ayahNumberInSurah}',
-              album: track.surahNameEnglish,
-            ),
-          ),
-      ],
-    );
+    final source = _buildSource(queue);
 
     await _player.setAudioSource(source, initialIndex: startIndex);
     await _player.setVolume(0);
@@ -146,6 +189,7 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
 
   Future<void> playSingleAndWaitCompletion(AudioTrack track) async {
     _isSurahSession = false;
+    _externallySequenced = true;
     await playQueue([track], startIndex: 0);
     await _player.processingStateStream.firstWhere((s) => s == ProcessingState.completed);
   }
@@ -158,6 +202,7 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
 
     _pageByGlobalAyah = {for (final ayah in detail.ayahs) ayah.globalNumber: ayah.page};
     _isSurahSession = true;
+    _externallySequenced = false;
 
     final startIndex = (startAyahNumber - 1).clamp(0, tracks.length - 1);
     await playQueue(tracks, startIndex: startIndex);
@@ -186,6 +231,7 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
 
   Future<void> stop() async {
     _isSurahSession = false;
+    _externallySequenced = false;
     if (state.isCasting) {
       await GoogleCastRemoteMediaClient.instance.stop();
     } else {
@@ -351,6 +397,26 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
           track.copyWith(translationText: translationByGlobalAyah[track.globalAyahNumber] ?? track.translationText),
       ],
     );
+  }
+
+  /// Rebuilds the currently loaded queue's audio URLs for [reciterEdition]
+  /// and reloads the player at the same track/position, so a mid-session
+  /// reciter change (Settings, or anywhere else) takes effect immediately
+  /// instead of only on the next fresh queue. Casting is skipped — the cast
+  /// receiver has its own separate load path and isn't wired for a live URL
+  /// swap here.
+  Future<void> _rebuildQueueForReciter(String reciterEdition) async {
+    if (state.queue.isEmpty || state.isCasting) return;
+
+    final position = _player.position;
+    final wasPlaying = _player.playing;
+    final newQueue = [
+      for (final track in state.queue) track.copyWith(audioUrl: AudioConstants.ayahAudioUrl(track.globalAyahNumber, reciterEdition)),
+    ];
+    state = state.copyWith(queue: newQueue);
+
+    await _player.setAudioSource(_buildSource(newQueue), initialIndex: state.currentIndex, initialPosition: position);
+    if (wasPlaying) unawaited(_player.play().catchError((_) {}));
   }
 
   void setSleepTimer(Duration? duration) {

@@ -20,6 +20,7 @@ class AppRoutes {
   static String juzReader(int juzNumber) => '/juz-reader/$juzNumber';
 
   static const String notes = '/notes';
+  static const String allFavorites = '/favorites';
   static const String collections = '/collections';
   static const String collectionDetailPattern = '/collections/:collectionId';
   static String collectionDetail(String collectionId) => '/collections/$collectionId';
@@ -116,6 +117,8 @@ extension AppRoutesNavigation on BuildContext {
 
   void goBookmarksTab() => GoRouter.of(this).go(AppRoutes.bookmarks);
 
+  void pushBookmarks() => GoRouter.of(this).push(AppRoutes.bookmarks);
+
   void goSettingsTab() => GoRouter.of(this).go(AppRoutes.settings);
 
   void pushSurah(int surahNumber, {int? ayahNumber}) =>
@@ -128,6 +131,8 @@ extension AppRoutesNavigation on BuildContext {
   void pushJuz(int juzNumber) => GoRouter.of(this).push(AppRoutes.juzReader(juzNumber));
 
   void pushNotes() => GoRouter.of(this).push(AppRoutes.notes);
+
+  void pushAllFavorites() => GoRouter.of(this).push(AppRoutes.allFavorites);
 
   void pushCollections() => GoRouter.of(this).push(AppRoutes.collections);
 

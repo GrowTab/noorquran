@@ -123,7 +123,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ],
               ),
               const SizedBox(height: AppSpacing.xxl),
-              const DailyGoalCard(),
+             // const DailyGoalCard(),
               const SizedBox(height: AppSpacing.xxl),
               //const CourseCard(),
               const SizedBox(height: AppSpacing.xxxl),

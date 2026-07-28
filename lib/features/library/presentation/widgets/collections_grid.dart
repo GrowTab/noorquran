@@ -79,7 +79,15 @@ class CollectionsGrid extends ConsumerWidget {
       return 0;
     }
 
-    final favoritesCount = countFor((c) => c.id == favoritesCollectionId);
+    // Matches favorites_section.dart's merge of the two ways an ayah can be
+    // favorited (bookmark heart icon vs. "Add to Collection -> Favorites"),
+    // deduplicated by ayah, so this tile's count agrees with what that
+    // section actually lists.
+    final favoritesCollectionAyahs = collections.where((c) => c.id == favoritesCollectionId).expand((c) => c.ayahs);
+    final favoritesCount = {
+      ...bookmarks.map((b) => b.globalAyahNumber),
+      ...favoritesCollectionAyahs.map((a) => a.globalAyahNumber),
+    }.length;
     final ramadanCount = countFor((c) => c.name.toLowerCase() == 'ramadan');
     final totalTracked = bookmarks.length + collections.fold<int>(0, (sum, c) => sum + c.ayahs.length);
 
@@ -94,7 +102,7 @@ class CollectionsGrid extends ConsumerWidget {
                 label: 'Favorites',
                 count: favoritesCount,
                 color: AppColors.accentGold,
-                onTap: () => context.pushCollection(favoritesCollectionId),
+                onTap: () => context.pushBookmarks(),
               ),
             ),
             const SizedBox(width: AppSpacing.md),

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -20,6 +21,7 @@ class LibraryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notes = ref.watch(notesNotifierProvider);
+    final hadithNotes = ref.watch(hadithNoteEntriesProvider);
     final recentActivity = ref.watch(recentActivityProvider);
     final theme = Theme.of(context);
     final sortedNotes = [...notes]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
@@ -82,19 +84,19 @@ class LibraryScreen extends ConsumerWidget {
             const QuickAccessCards(),
             const SizedBox(height: AppSpacing.xxl),
 
-            const HadithCollectionsCard(),
+            //const HadithCollectionsCard(),
             const SizedBox(height: AppSpacing.xxl),
 
-            SectionHeader(title: 'Collections', onSeeAll: () => context.pushCollections()),
-            const CollectionsGrid(),
+            //SectionHeader(title: 'Collections', onSeeAll: () => context.pushCollections()),
+            //const CollectionsGrid(),
             const SizedBox(height: AppSpacing.xxl),
 
-            SectionHeader(title: 'Your Favorites'),
-            const FavoritesSection(),
+            SectionHeader(title: 'Your Favorites', onSeeAll: () => context.pushAllFavorites()),
+            const FavoritesSection(limit: 3),
             const SizedBox(height: AppSpacing.xxl),
 
             SectionHeader(title: 'Reading Notes'),
-            if (sortedNotes.isEmpty)
+            if (sortedNotes.isEmpty && hadithNotes.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.md),
                 child: Text(
@@ -102,7 +104,7 @@ class LibraryScreen extends ConsumerWidget {
                   style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
                 ),
               )
-            else
+            else ...[
               for (final note in sortedNotes.take(2))
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -139,6 +141,43 @@ class LibraryScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              for (final entry in hadithNotes.take(2))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Material(
+                    color: theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => context.pushHadithDetail(entry.collectionId, entry.hadithNumber),
+                      child: Container(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: theme.colorScheme.onSurface.withValues(alpha: 0.08)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Hadith ${entry.hadithNumber} • ${entry.collectionId}',
+                              style: theme.textTheme.labelSmall
+                                  ?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              entry.note,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
             const SizedBox(height: AppSpacing.sm),
             PremiumButton(label: 'Create New Note', onPressed: () => context.pushNotes()),
             const SizedBox(height: AppSpacing.xxl),

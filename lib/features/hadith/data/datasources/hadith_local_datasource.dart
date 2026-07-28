@@ -96,6 +96,28 @@ class HadithLocalDataSource {
   String? getNote(String collectionId, int hadithNumber) =>
       notesBox.get(_entryId(collectionId, hadithNumber)) as String?;
 
+  /// All saved hadith notes, for surfacing them in Library/Home — unlike
+  /// [getNote] this has to reverse-parse the `collectionId_hadithNumber`
+  /// key, splitting on the *last* underscore since a collection id can
+  /// itself contain one (e.g. "sahih_bukhari").
+  List<Map<String, dynamic>> getAllNotes() {
+    final result = <Map<String, dynamic>>[];
+    for (final key in notesBox.keys) {
+      if (key is! String) continue;
+      final separator = key.lastIndexOf('_');
+      if (separator == -1) continue;
+      final hadithNumber = int.tryParse(key.substring(separator + 1));
+      final note = notesBox.get(key) as String?;
+      if (hadithNumber == null || note == null || note.isEmpty) continue;
+      result.add({
+        'collectionId': key.substring(0, separator),
+        'hadithNumber': hadithNumber,
+        'note': note,
+      });
+    }
+    return result;
+  }
+
   Future<void> setNote(String collectionId, int hadithNumber, String note) async {
     final id = _entryId(collectionId, hadithNumber);
     if (note.trim().isEmpty) {

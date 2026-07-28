@@ -51,19 +51,21 @@ Future<void> main() async {
   final notificationService = NotificationService();
   await notificationService.init();
 
-  await AndroidAlarmManager.initialize();
-  // Re-registering this periodic alarm on every app start is idempotent
-  // (same id replaces the previous registration) and is what makes the
-  // daily reschedule survive a device reboot: android_alarm_manager_plus
-  // installs its own boot receiver that re-arms all registered alarms.
-  await AndroidAlarmManager.periodic(
-    const Duration(hours: 24),
-    _dailyPrayerAlarmId,
-    prayerAlarmDailyCallback,
-    exact: true,
-    wakeup: true,
-    rescheduleOnReboot: true,
-  );
+  if (Platform.isAndroid) {
+    await AndroidAlarmManager.initialize();
+    // Re-registering this periodic alarm on every app start is idempotent
+    // (same id replaces the previous registration) and is what makes the
+    // daily reschedule survive a device reboot: android_alarm_manager_plus
+    // installs its own boot receiver that re-arms all registered alarms.
+    await AndroidAlarmManager.periodic(
+      const Duration(hours: 24),
+      _dailyPrayerAlarmId,
+      prayerAlarmDailyCallback,
+      exact: true,
+      wakeup: true,
+      rescheduleOnReboot: true,
+    );
+  }
 
   await Hive.initFlutter();
   final settingsBox = await Hive.openBox(HiveBoxes.settings);

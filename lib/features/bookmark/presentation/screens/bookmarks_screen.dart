@@ -161,42 +161,42 @@ class _QuickActionsGrid extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _QuickActionTile(
-                icon: Icons.folder_outlined,
-                label: 'Collections',
-                onTap: () => context.pushCollections(),
-              ),
-            ),
+            // Expanded(
+            //   child: _QuickActionTile(
+            //     icon: Icons.folder_outlined,
+            //     label: 'Collections',
+            //     onTap: () => context.pushCollections(),
+            //   ),
+            // ),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        Row(
-          children: [
-            Expanded(
-              child: _QuickActionTile(
-                icon: Icons.local_fire_department_outlined,
-                label: 'Progress',
-                onTap: () => context.pushReadingProgress(),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: _QuickActionTile(
-                icon: Icons.school_outlined,
-                label: 'Hifz',
-                onTap: () => context.pushHifz(),
-              ),
-            ),
-          ],
-        ),
+        // Row(
+        //   children: [
+        //     Expanded(
+        //       child: _QuickActionTile(
+        //         icon: Icons.local_fire_department_outlined,
+        //         label: 'Progress',
+        //         onTap: () => context.pushReadingProgress(),
+        //       ),
+        //     ),
+        //     const SizedBox(width: AppSpacing.md),
+        //     Expanded(
+        //       child: _QuickActionTile(
+        //         icon: Icons.school_outlined,
+        //         label: 'Hifz',
+        //         onTap: () => context.pushHifz(),
+        //       ),
+        //     ),
+        //   ],
+        // ),
         const SizedBox(height: AppSpacing.md),
-        _QuickActionTile(
-          icon: Icons.emoji_events_outlined,
-          label: 'Achievements',
-          onTap: () => context.pushAchievements(),
-          expand: true,
-        ),
+        // _QuickActionTile(
+        //   icon: Icons.emoji_events_outlined,
+        //   label: 'Achievements',
+        //   onTap: () => context.pushAchievements(),
+        //   expand: true,
+        // ),
       ],
     ).animate().fadeIn(duration: 300.ms);
   }

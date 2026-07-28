@@ -52,7 +52,7 @@ String formatBytes(int bytes) {
   return '${(mb / 1024).toStringAsFixed(2)} GB';
 }
 
-typedef FavoriteHadithEntry = ({String collectionId, int hadithNumber, Hadith? hadith});
+typedef FavoriteHadithEntry = ({String collectionId, int hadithNumber, Hadith? hadith, DateTime savedAt});
 
 final favoriteHadithEntriesProvider = FutureProvider<List<FavoriteHadithEntry>>((ref) async {
   final raw = ref.watch(hadithLocalDataSourceProvider).getFavorites();
@@ -60,15 +60,31 @@ final favoriteHadithEntriesProvider = FutureProvider<List<FavoriteHadithEntry>>(
   for (final entry in raw) {
     final collectionId = entry['collectionId'] as String;
     final hadithNumber = entry['hadithNumber'] as int;
+    final savedAt = DateTime.tryParse(entry['savedAt'] as String? ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0);
     Hadith? hadith;
     try {
       hadith = await ref.read(hadithByIdProvider((collectionId: collectionId, hadithNumber: hadithNumber)).future);
     } catch (_) {
       hadith = null;
     }
-    result.add((collectionId: collectionId, hadithNumber: hadithNumber, hadith: hadith));
+    result.add((collectionId: collectionId, hadithNumber: hadithNumber, hadith: hadith, savedAt: savedAt));
   }
+  result.sort((a, b) => b.savedAt.compareTo(a.savedAt));
   return result;
 });
 
 const String favoritesCollectionId = 'preset_favorites';
+
+typedef HadithNoteEntry = ({String collectionId, int hadithNumber, String note});
+
+final hadithNoteEntriesProvider = Provider<List<HadithNoteEntry>>((ref) {
+  final raw = ref.watch(hadithLocalDataSourceProvider).getAllNotes();
+  return [
+    for (final entry in raw)
+      (
+        collectionId: entry['collectionId'] as String,
+        hadithNumber: entry['hadithNumber'] as int,
+        note: entry['note'] as String,
+      ),
+  ];
+});

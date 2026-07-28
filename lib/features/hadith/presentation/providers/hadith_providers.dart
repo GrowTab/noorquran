@@ -91,6 +91,10 @@ class HadithInteractionNotifier extends FamilyNotifier<HadithInteractionState, (
     await local.toggleFavorite(arg.collectionId, arg.hadithNumber);
     final isFavorite = local.isFavorite(arg.collectionId, arg.hadithNumber);
     state = state.copyWith(isFavorite: isFavorite);
+    // favoriteHadithEntriesProvider does a one-shot read of the box at
+    // build-time and has nothing reactive to watch, so without this it
+    // never notices a favorite added/removed anywhere else in the app.
+    ref.invalidate(favoriteHadithEntriesProvider);
     if (isFavorite) {
       await ref.read(recentActivityProvider.notifier).log(RecentActivityEntry(
             type: RecentActivityType.favorited,
@@ -105,6 +109,7 @@ class HadithInteractionNotifier extends FamilyNotifier<HadithInteractionState, (
     final local = ref.read(hadithLocalDataSourceProvider);
     await local.setNote(arg.collectionId, arg.hadithNumber, note);
     state = state.copyWith(note: note);
+    ref.invalidate(hadithNoteEntriesProvider);
   }
 }
 

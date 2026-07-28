@@ -54,7 +54,9 @@ class _HomeWidgetDeepLinkHandlerState extends ConsumerState<HomeWidgetDeepLinkHa
     if (surahNumber == null) return;
 
     ref.read(audioPlayerControllerProvider.notifier).playSurah(surahNumber, startAyahNumber: ayahNumber ?? 1);
-    rootNavigatorKey.currentState?.push(MaterialPageRoute(builder: (_) => const NowPlayingScreen()));
+    rootNavigatorKey.currentState?.push(
+      MaterialPageRoute(builder: (_) => const NowPlayingScreen(showBackButton: false)),
+    );
   }
 
   @override

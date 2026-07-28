@@ -5,6 +5,8 @@ import '../../../../common/widgets/premium_card.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../bookmark/domain/entities/bookmarked_ayah.dart';
+import '../../../bookmark/presentation/providers/bookmark_providers.dart';
 import '../../../collections/presentation/providers/collection_providers.dart';
 import '../../../hadith/presentation/providers/hadith_providers.dart';
 import '../providers/library_providers.dart';
@@ -14,17 +16,45 @@ enum _FavoritesFilter { all, hadith, quran }
 final _favoritesFilterProvider = StateProvider.autoDispose<_FavoritesFilter>((ref) => _FavoritesFilter.all);
 
 class FavoritesSection extends ConsumerWidget {
-  const FavoritesSection({super.key});
+  /// Caps each list (Quran ayahs, Hadith) to the most recent [limit]
+  /// entries — used for the Library home preview. Pass null (the default,
+  /// used on the "All Favorites" screen) to show everything; the underlying
+  /// data itself is never capped or purged, only this display.
+  final int? limit;
+
+  const FavoritesSection({super.key, this.limit});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = ref.watch(_favoritesFilterProvider);
+    final bookmarks = ref.watch(bookmarksNotifierProvider);
     final collections = ref.watch(collectionsNotifierProvider);
-    final favoriteAyahs = collections
-        .where((c) => c.id == favoritesCollectionId)
-        .expand((c) => c.ayahs)
-        .toList();
-    final hadithFavorites = ref.watch(favoriteHadithEntriesProvider);
+    // Ayahs can be favorited two ways — the heart icon in Now Playing/Reader
+    // (bookmarksNotifierProvider) or "Add to Collection -> Favorites" from
+    // the picker sheet (collectionsNotifierProvider) — so both are merged
+    // here, deduplicated by ayah, or favoriting from one place silently
+    // wouldn't show up in this list.
+    final collectionFavorites = collections.where((c) => c.id == favoritesCollectionId).expand((c) => c.ayahs);
+    final allFavoriteAyahs = <int, BookmarkedAyah>{
+      for (final ayah in collectionFavorites)
+        ayah.globalAyahNumber: BookmarkedAyah(
+          globalAyahNumber: ayah.globalAyahNumber,
+          surahNumber: ayah.surahNumber,
+          surahNameEnglish: ayah.surahNameEnglish,
+          surahNameArabic: ayah.surahNameArabic,
+          ayahNumberInSurah: ayah.ayahNumberInSurah,
+          arabicText: ayah.arabicText,
+          translationText: ayah.translationText,
+          createdAt: ayah.addedAt,
+        ),
+      for (final ayah in bookmarks) ayah.globalAyahNumber: ayah,
+    }.values.toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final favoriteAyahs = limit == null ? allFavoriteAyahs : allFavoriteAyahs.take(limit!).toList();
+    final allHadithFavorites = ref.watch(favoriteHadithEntriesProvider);
+    final hadithFavorites = limit == null
+        ? allHadithFavorites
+        : allHadithFavorites.whenData((entries) => entries.take(limit!).toList());
 
     final showQuran = filter != _FavoritesFilter.hadith;
     final showHadith = filter != _FavoritesFilter.quran;
@@ -90,9 +120,14 @@ class FavoritesSection extends ConsumerWidget {
                     ),
                     IconButton(
                       icon: const Icon(Icons.favorite, color: AppColors.accentGold, size: 20),
-                      onPressed: () => ref
-                          .read(collectionsNotifierProvider.notifier)
-                          .removeAyah(favoritesCollectionId, ayah.globalAyahNumber),
+                      onPressed: () {
+                        if (bookmarks.any((b) => b.globalAyahNumber == ayah.globalAyahNumber)) {
+                          ref.read(bookmarksNotifierProvider.notifier).toggle(ayah);
+                        }
+                        if (collectionFavorites.any((a) => a.globalAyahNumber == ayah.globalAyahNumber)) {
+                          ref.read(collectionsNotifierProvider.notifier).removeAyah(favoritesCollectionId, ayah.globalAyahNumber);
+                        }
+                      },
                     ),
                   ],
                 ),
