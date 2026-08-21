@@ -1,4 +1,4 @@
-package com.noorquran.noor_quran
+package com.noorquran.nooralquran
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
