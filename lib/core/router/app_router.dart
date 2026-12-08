@@ -20,6 +20,13 @@ import '../../features/downloads/presentation/screens/downloads_screen.dart';
 import '../../features/reading_progress/presentation/screens/reading_progress_screen.dart';
 import '../../features/hifz/presentation/screens/hifz_dashboard_screen.dart';
 import '../../features/hifz/presentation/screens/hifz_plan_route.dart';
+import '../../features/dua_moments/presentation/screens/dua_moments_screen.dart';
+import '../../features/islamic_calendar/presentation/screens/islamic_calendar_screen.dart';
+import '../../features/jumuah/presentation/screens/jumuah_screen.dart';
+import '../../features/qibla/presentation/screens/ar_qibla_screen.dart';
+import '../../features/qibla/presentation/screens/nearby_mosques_screen.dart';
+import '../../features/recitation_checker/presentation/screens/recitation_checker_screen.dart';
+import '../../features/zakat/presentation/screens/zakat_screen.dart';
 import '../../features/islamic_tools/domain/entities/azkar_item.dart';
 import '../../features/islamic_tools/presentation/screens/azkar_list_screen.dart';
 import '../../features/islamic_tools/presentation/screens/divine_names_screen.dart';
@@ -162,6 +169,41 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.islamicTools,
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const IslamicToolsHubScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.jumuah,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const JumuahScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.zakat,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const ZakatScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.duaMoments,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const DuaMomentsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.recitationChecker,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const RecitationCheckerScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.arQibla,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const ArQiblaScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.nearbyMosques,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const NearbyMosquesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.islamicCalendar,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const IslamicCalendarScreen(),
       ),
       GoRoute(
         path: AppRoutes.divineNames,

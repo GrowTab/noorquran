@@ -8,6 +8,7 @@ import 'package:flutter_chrome_cast/cast_context.dart';
 import 'package:flutter_chrome_cast/entities/discovery_criteria.dart';
 import 'package:flutter_chrome_cast/models/android/android_cast_options.dart';
 import 'package:flutter_chrome_cast/models/ios/ios_cast_options.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -15,12 +16,15 @@ import 'package:timezone/data/latest.dart' as tz;
 
 import 'core/database/hive_boxes.dart';
 import 'core/di/core_providers.dart';
+import 'core/localization/app_language.dart';
+import 'core/localization/urdu_defaults.dart';
 import 'core/router/app_router.dart';
 import 'core/services/home_widget_deep_link_handler.dart';
 import 'core/services/notification_service.dart';
 import 'core/services/prayer_alarm_background.dart';
 import 'core/theme/app_theme.dart';
 import 'features/prayer_times/presentation/providers/prayer_alarm_providers.dart';
+import 'features/reminders/presentation/providers/reminder_providers.dart';
 import 'features/settings/domain/entities/app_theme_mode.dart';
 import 'features/settings/presentation/providers/settings_providers.dart';
 
@@ -87,6 +91,11 @@ Future<void> main() async {
 
   await Hive.initFlutter();
   final settingsBox = await Hive.openBox(HiveBoxes.settings);
+  try {
+    await applyFirstRunUrduDefaults(settingsBox);
+  } catch (e) {
+    debugPrint('Urdu defaults skipped: $e');
+  }
   final lastReadBox = await Hive.openBox(HiveBoxes.lastRead);
   final recentlyPlayedBox = await Hive.openBox(HiveBoxes.recentlyPlayed);
   final surahCacheBox = await Hive.openBox(HiveBoxes.surahCache);
@@ -169,10 +178,20 @@ class NoorQuranApp extends ConsumerWidget {
     // Pushes today's prayer timings to the home-screen widget; without this
     // being watched, HomeWidgetService.updateWidgetData is never called.
     ref.watch(prayerHomeWidgetSyncProvider);
+    // Keeps the verse of the day and Islamic event reminders scheduled.
+    ref.watch(reminderSyncProvider);
+    final appLanguage = ref.watch(appLanguageProvider);
 
     return MaterialApp.router(
       title: 'Noor Al-Quran',
       debugShowCheckedModeBanner: false,
+      locale: appLanguage.locale,
+      supportedLocales: const [Locale('en'), Locale('ur')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: switch (appThemeMode) {

@@ -29,6 +29,7 @@ import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../../sharing/presentation/screens/verse_share_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../word_audio/presentation/widgets/word_aware_arabic_text.dart';
 import '../../domain/entities/ayah.dart';
 import '../../domain/entities/surah_detail.dart';
 import '../providers/reader_providers.dart';
@@ -296,6 +297,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                         showVerseNumber: settings.showVerseNumbers,
                         isBookmarked: isBookmarked,
                         isPlaying: isPlaying,
+                        arabicWidget: WordAwareArabicText(
+                          key: ValueKey('words_${ayah.globalNumber}'),
+                          ayah: ayah,
+                          surahNumber: d.number,
+                          fontSize: fontSize,
+                          lineHeight: settings.lineHeight,
+                          isActive: isPlaying,
+                        ),
                         onPlay: () {
                           if (isPlaying) {
                             ref.read(audioPlayerControllerProvider.notifier).togglePlayPause();

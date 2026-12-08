@@ -1,3 +1,4 @@
+import '../../../../core/localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -239,7 +240,11 @@ class TafsirScreen extends ConsumerWidget {
                         style: theme.textTheme.bodyMedium,
                       );
                     }
-                    final selectedId = preferredSourceId ?? sources.first.id;
+                    // With no saved choice, Urdu users get an Urdu tafsir first.
+                    final urduSource = ref.watch(appLanguageProvider) == AppLanguage.ur
+                        ? sources.where((s) => s.languageName.toLowerCase() == 'urdu').firstOrNull
+                        : null;
+                    final selectedId = preferredSourceId ?? urduSource?.id ?? sources.first.id;
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

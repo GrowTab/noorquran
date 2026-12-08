@@ -2,6 +2,7 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../features/islamic_calendar/domain/hijri_calendar.dart';
 import '../../features/prayer_times/domain/entities/prayer_name.dart';
 import '../../features/prayer_times/domain/entities/prayer_settings.dart';
 import '../../features/prayer_times/domain/entities/prayer_timings.dart';
@@ -23,6 +24,9 @@ import '../../features/prayer_times/domain/entities/prayer_timings.dart';
 class NotificationService {
   static const String _adhanChannelId = 'prayer_adhan_channel_v2';
   static const String _silentChannelId = 'prayer_silent_channel';
+  static const String _remindersChannelId = 'noor_reminders_channel';
+  static const int verseReminderIdBase = 7000;
+  static const int verseReminderDays = 14;
 
   /// Base file name (no extension) of the Azan raw resource under
   /// android/app/src/main/res/raw/. Must be added by the project owner.
@@ -55,6 +59,14 @@ class NotificationService {
         description: 'Silent notifications for each prayer time.',
         importance: Importance.defaultImportance,
         playSound: false,
+      ),
+    );
+    await androidPlugin?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        _remindersChannelId,
+        'Daily verse and Islamic events',
+        description: 'Gentle reminders: verse of the day, Eid, Laylat al Qadr and white days.',
+        importance: Importance.defaultImportance,
       ),
     );
     if (!requestPermissions) return;
@@ -144,6 +156,123 @@ class NotificationService {
     for (var dayIndex = 0; dayIndex < _maxDays; dayIndex++) {
       for (final prayer in PrayerName.values.where((n) => n.isObligatory)) {
         await _plugin.cancel(_idFor(dayIndex, prayer));
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------
+  // Gentle reminders (verse of the day, Islamic events)
+  // ---------------------------------------------------------------------
+
+  /// Asks for notification permission (call when the user turns a reminder on).
+  Future<void> requestReminderPermission() async {
+    final androidPlugin = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    await androidPlugin?.requestNotificationsPermission();
+    final iosPlugin = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+    await iosPlugin?.requestPermissions(alert: true, badge: true, sound: true);
+  }
+
+  // The device time zone is not configured for the timezone package, so an
+  // absolute instant is scheduled (as UTC) from the local wall clock time.
+  Future<void> _scheduleAbsolute(int id, DateTime localTime, String title, String body) {
+    return _plugin.zonedSchedule(
+      id,
+      title,
+      body,
+      tz.TZDateTime.from(localTime, tz.UTC),
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _remindersChannelId,
+          'Daily verse and Islamic events',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+    );
+  }
+
+  Future<void> cancelVerseReminders() async {
+    for (var i = 0; i < verseReminderDays; i++) {
+      await _plugin.cancel(verseReminderIdBase + i);
+    }
+  }
+
+  Future<void> cancelCalendarReminders() async {
+    for (var i = 0; i < 100; i++) {
+      await _plugin.cancel(kEventReminderIdBase + i);
+    }
+  }
+
+  /// Schedules one "verse of the day" notification per day for the next
+  /// [verseReminderDays] days at [hour]:[minute]. [verseFor] returns the
+  /// title and body for a given date.
+  Future<void> scheduleVerseReminders({
+    required int hour,
+    required int minute,
+    required ({String title, String body}) Function(DateTime date) verseFor,
+  }) async {
+    await cancelVerseReminders();
+    final now = DateTime.now();
+    for (var i = 0; i < verseReminderDays; i++) {
+      final date = DateTime(now.year, now.month, now.day + i);
+      final at = DateTime(date.year, date.month, date.day, hour, minute);
+      if (!at.isAfter(now)) continue;
+      final v = verseFor(date);
+      await _scheduleAbsolute(verseReminderIdBase + i, at, v.title, v.body);
+    }
+  }
+
+  Future<void> scheduleCalendarReminders(List<PlannedReminder> plan) async {
+    await cancelCalendarReminders();
+    for (final r in plan) {
+      await _scheduleAbsolute(r.id, r.at, r.title, r.body);
+    }
+  }
+
+  static const int fridayReminderWeeks = 4;
+  static const int kahfReminderIdBase = 7200;
+  static const int jumuahReminderIdBase = 7210;
+  static const int zakatReminderId = 7300;
+
+  /// Schedules a single reminder at an absolute local time.
+  Future<void> scheduleReminderAt(int id, DateTime localTime, String title, String body) =>
+      _scheduleAbsolute(id, localTime, title, body);
+
+  Future<void> cancelReminder(int id) => _plugin.cancel(id);
+
+  /// Friday reminders for the next [fridayReminderWeeks] Fridays: Surah Al Kahf
+  /// in the morning and a Jumuah reminder at [jumuahHour]:[jumuahMinute].
+  Future<void> scheduleFridayReminders({
+    required bool kahf,
+    required bool jumuah,
+    required int jumuahHour,
+    required int jumuahMinute,
+    required String kahfTitle,
+    required String kahfBody,
+    required String jumuahTitle,
+    required String jumuahBody,
+  }) async {
+    for (var i = 0; i < fridayReminderWeeks; i++) {
+      await _plugin.cancel(kahfReminderIdBase + i);
+      await _plugin.cancel(jumuahReminderIdBase + i);
+    }
+    final now = DateTime.now();
+    var day = DateTime(now.year, now.month, now.day);
+    while (day.weekday != DateTime.friday) {
+      day = DateTime(day.year, day.month, day.day + 1);
+    }
+    for (var i = 0; i < fridayReminderWeeks; i++) {
+      final friday = DateTime(day.year, day.month, day.day + 7 * i);
+      if (kahf) {
+        final at = DateTime(friday.year, friday.month, friday.day, 8);
+        if (at.isAfter(now)) await _scheduleAbsolute(kahfReminderIdBase + i, at, kahfTitle, kahfBody);
+      }
+      if (jumuah) {
+        final at = DateTime(friday.year, friday.month, friday.day, jumuahHour, jumuahMinute);
+        if (at.isAfter(now)) await _scheduleAbsolute(jumuahReminderIdBase + i, at, jumuahTitle, jumuahBody);
       }
     }
   }

@@ -21,6 +21,9 @@ import '../widgets/daily_goal_card.dart';
 import '../widgets/daily_hadith_card.dart';
 import '../widgets/daily_reflection_card.dart';
 import '../widgets/daily_verse_card.dart';
+import '../../../../core/localization/app_strings.dart';
+import '../../../jumuah/presentation/widgets/jumuah_home_banner.dart';
+import '../../../reminders/presentation/widgets/streak_card.dart';
 import '../widgets/home_greeting_header.dart';
 import '../widgets/quick_actions_grid.dart';
 import '../widgets/surah_tile_card.dart';
@@ -112,14 +115,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.xxl),
+              const JumuahHomeBanner(),
+              const StreakCard(),
+              const SizedBox(height: AppSpacing.xxl),
               QuickActionsGrid(
                 actions: [
                   //QuickAction(icon: Icons.record_voice_over_outlined, label: 'Hadith', onTap: () => context.go(AppRoutes.hadithCollections)),
                  // QuickAction(icon: Icons.school_outlined, label: 'Learn', onTap: () => context.pushLearnQuranHome()),
-                  QuickAction(icon: Icons.explore_outlined, label: 'Qibla', onTap: () => context.pushQibla()),
-                  QuickAction(icon: Icons.fingerprint, label: 'Tasbeeh', onTap: () => context.pushTasbih()),
-                  QuickAction(icon: Icons.download_rounded, label: 'Offline', onTap: () => context.pushDownloads()),
-                  QuickAction(icon: Icons.bookmark_rounded, label: 'Saves', onTap: () => context.go(AppRoutes.bookmarks)),
+                  QuickAction(icon: Icons.explore_outlined, label: context.tr('Qibla'), onTap: () => context.pushQibla()),
+                  QuickAction(icon: Icons.fingerprint, label: context.tr('Tasbeeh'), onTap: () => context.pushTasbih()),
+                  QuickAction(icon: Icons.download_rounded, label: context.tr('Offline'), onTap: () => context.pushDownloads()),
+                  QuickAction(icon: Icons.bookmark_rounded, label: context.tr('Saves'), onTap: () => context.go(AppRoutes.bookmarks)),
                 ],
               ),
               const SizedBox(height: AppSpacing.xxl),
@@ -133,7 +139,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const SectionHeader(title: 'Recently Played'),
+                          SectionHeader(title: context.tr('Recently Played')),
                           const SizedBox(height: AppSpacing.sm),
                           _HorizontalSurahList(surahs: surahs),
                           const SizedBox(height: AppSpacing.xxxl),

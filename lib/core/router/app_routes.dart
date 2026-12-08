@@ -33,6 +33,13 @@ class AppRoutes {
   static String hifzPlan(String planId) => '/hifz/$planId';
 
   static const String islamicTools = '/islamic-tools';
+  static const String islamicCalendar = '/islamic-tools/calendar';
+  static const String jumuah = '/islamic-tools/jumuah';
+  static const String zakat = '/islamic-tools/zakat';
+  static const String duaMoments = '/islamic-tools/dua-moments';
+  static const String recitationChecker = '/islamic-tools/recitation-checker';
+  static const String arQibla = '/qibla/ar';
+  static const String nearbyMosques = '/qibla/mosques';
   static const String divineNames = '/islamic-tools/names';
   static const String tasbih = '/islamic-tools/tasbih';
   static const String azkarPattern = '/islamic-tools/azkar/:category';
@@ -147,6 +154,20 @@ extension AppRoutesNavigation on BuildContext {
   void pushHifzPlan(String planId) => GoRouter.of(this).push(AppRoutes.hifzPlan(planId));
 
   void pushIslamicTools() => GoRouter.of(this).push(AppRoutes.islamicTools);
+
+  void pushIslamicCalendar() => GoRouter.of(this).push(AppRoutes.islamicCalendar);
+
+  void pushJumuah() => GoRouter.of(this).push(AppRoutes.jumuah);
+
+  void pushZakat() => GoRouter.of(this).push(AppRoutes.zakat);
+
+  void pushDuaMoments() => GoRouter.of(this).push(AppRoutes.duaMoments);
+
+  void pushRecitationChecker() => GoRouter.of(this).push(AppRoutes.recitationChecker);
+
+  void pushArQibla() => GoRouter.of(this).push(AppRoutes.arQibla);
+
+  void pushNearbyMosques() => GoRouter.of(this).push(AppRoutes.nearbyMosques);
 
   void pushDivineNames() => GoRouter.of(this).push(AppRoutes.divineNames);
 

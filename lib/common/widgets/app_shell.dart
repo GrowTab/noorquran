@@ -1,3 +1,4 @@
+import '../../core/localization/app_strings.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -96,7 +97,7 @@ class _NavItem extends StatelessWidget {
               child: Icon(selected ? entry.icon : entry.outline, key: ValueKey(selected), color: color, size: 24),
             ),
             const SizedBox(height: 3),
-            Text(entry.label),
+            Text(context.tr(entry.label)),
           ],
         ),
       ),

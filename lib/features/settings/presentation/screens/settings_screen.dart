@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../common/widgets/premium_card.dart';
+import '../../../../core/localization/app_strings.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -13,7 +14,10 @@ import '../../../translations/domain/entities/translation_edition.dart';
 import '../../../translations/presentation/widgets/translation_picker.dart';
 import '../../domain/entities/app_theme_mode.dart';
 import '../providers/settings_providers.dart';
+import '../../../reminders/presentation/widgets/reminders_settings_section.dart';
+import '../../../word_audio/presentation/providers/word_audio_providers.dart';
 import '../widgets/donation_dialog.dart';
+import '../widgets/language_settings_section.dart';
 import '../widgets/profile_avatar_picker.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -35,6 +39,16 @@ class SettingsScreen extends ConsumerWidget {
         title: 'Profile',
         icon: Icons.person_outline_rounded,
         child: _ProfileSection(),
+      ),
+      const _SettingsSection(
+        title: 'Language',
+        icon: Icons.translate_rounded,
+        child: LanguageSettingsSection(),
+      ),
+      const _SettingsSection(
+        title: 'Reminders',
+        icon: Icons.notifications_active_outlined,
+        child: RemindersSettingsSection(),
       ),
       _SettingsSection(
         title: 'Appearance',
@@ -93,6 +107,12 @@ class SettingsScreen extends ConsumerWidget {
               title: 'Show Verse Numbers',
               value: settings.showVerseNumbers,
               onChanged: notifier.setShowVerseNumbers,
+            ),
+            _SettingsSwitchRow(
+              icon: Icons.highlight_alt_outlined,
+              title: 'Highlight Words While Reciting',
+              value: ref.watch(wordHighlightEnabledProvider),
+              onChanged: (v) => ref.read(wordHighlightEnabledProvider.notifier).set(v),
             ),
             _SettingsSwitchRow(
               icon: Icons.spellcheck_outlined,
@@ -477,7 +497,7 @@ class _SettingsSection extends StatelessWidget {
               Icon(icon, size: 20, color: theme.colorScheme.primary),
               SizedBox(width: AppSpacing.sm),
               Text(
-                title,
+                context.tr(title),
                 style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
             ],

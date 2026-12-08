@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../common/widgets/error_retry_view.dart';
 import '../../../../common/widgets/premium_card.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../providers/qibla_providers.dart';
@@ -22,6 +23,16 @@ class QiblaScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Qibla Direction'),
         actions: [
+          IconButton(
+            tooltip: 'AR view',
+            icon: const Icon(Icons.view_in_ar_rounded),
+            onPressed: () => context.pushArQibla(),
+          ),
+          IconButton(
+            tooltip: 'Nearby mosques',
+            icon: const Icon(Icons.place_outlined),
+            onPressed: () => context.pushNearbyMosques(),
+          ),
           IconButton(
             icon: const Icon(Icons.info_outline_rounded),
             onPressed: () => CalibrationSheet.show(context),

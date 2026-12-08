@@ -24,6 +24,9 @@ class AyahCard extends StatelessWidget {
   final VoidCallback? onAddToCollection;
   final VoidCallback? onShareAsImage;
 
+  /// Replaces the plain Arabic text, e.g. with a word by word interactive one.
+  final Widget? arabicWidget;
+
   const AyahCard({
     super.key,
     required this.ayah,
@@ -40,6 +43,7 @@ class AyahCard extends StatelessWidget {
     this.onAddNote,
     this.onAddToCollection,
     this.onShareAsImage,
+    this.arabicWidget,
   });
 
   String get _shareText => '${ayah.arabicText}\n\n${ayah.translationText}\n\n— $surahNameEnglish : ${ayah.numberInSurah}';
@@ -160,11 +164,15 @@ class AyahCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Text(
-            ayah.arabicText,
-            textAlign: TextAlign.right,
-            textDirection: TextDirection.rtl,
-            style: AppTextStyles.arabicAyah(fontSize: arabicFontSize, height: lineHeight),
+          SizedBox(
+            width: double.infinity,
+            child: arabicWidget ??
+                Text(
+                  ayah.arabicText,
+                  textAlign: TextAlign.right,
+                  textDirection: TextDirection.rtl,
+                  style: AppTextStyles.arabicAyah(fontSize: arabicFontSize, height: lineHeight),
+                ),
           ),
           if (showTranslation) ...[
             const SizedBox(height: AppSpacing.md),
