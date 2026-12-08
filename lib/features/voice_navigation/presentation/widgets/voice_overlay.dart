@@ -50,10 +50,12 @@ class _VoiceOverlayState extends ConsumerState<VoiceOverlay> {
     if (command == null || _handledCurrentCommand) return;
     _handledCurrentCommand = true;
 
+    final history = ref.read(voiceCommandHistoryProvider.notifier);
+    final controller = ref.read(voiceNavigationControllerProvider.notifier);
     final result = await _executor.execute(command, context: context, ref: ref);
-    ref.read(voiceCommandHistoryProvider.notifier).record(rawText: command.rawText, type: command.type);
+    history.record(rawText: command.rawText, type: command.type);
     if (!mounted) return;
-    await ref.read(voiceNavigationControllerProvider.notifier).completeExecution(result);
+    await controller.completeExecution(result);
   }
 
   @override

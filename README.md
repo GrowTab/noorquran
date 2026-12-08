@@ -1,17 +1,24 @@
-# noor_quran
+# Noor Al-Quran
 
-A new Flutter project.
+A complete Holy Quran app built with Flutter: reader, audio recitation with casting, translations and tafsir,
+prayer times with Azan notifications, Qibla, hifz tools, hadith, voice navigation and a Learn Quran section.
 
-## Getting Started
+## Setup
 
-This project is a starting point for a Flutter application.
+    flutter pub get
+    flutter run
 
-A few resources to get you started if this is your first Flutter project:
+## Release signing (Android)
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Create `android/key.properties` (git-ignored) with `keyAlias`, `keyPassword`, `storeFile` and `storePassword`.
+Without it, release builds are signed with the debug key.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Azan sound
+
+Add your own licensed Azan recording at `android/app/src/main/res/raw/azan.mp3`
+(lowercase file name, no spaces). If you add or replace it after the app has already run on a device,
+change `_adhanChannelId` in `lib/core/services/notification_service.dart` (e.g. `_v2`) so Android creates a new channel.
+
+## Arabic fonts
+
+Optionally bundle Uthmanic Hafs and Amiri under `assets/fonts/` and enable the `fonts:` block in `pubspec.yaml`.

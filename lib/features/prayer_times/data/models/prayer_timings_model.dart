@@ -58,7 +58,7 @@ class PrayerTimingsModel extends PrayerTimings {
         maghrib: DateTime.parse(json['maghrib'] as String),
         isha: DateTime.parse(json['isha'] as String),
         midnight: DateTime.parse(json['midnight'] as String),
-        hijriDate: HijriDateModel.fromJson(json['hijriDate'] as Map<String, dynamic>),
+        hijriDate: HijriDateModel.fromJson(Map<String, dynamic>.from(json['hijriDate'] as Map)),
       );
 
   Map<String, dynamic> toJson() => {

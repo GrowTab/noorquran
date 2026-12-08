@@ -87,16 +87,26 @@ Future<bool?> _showGuidelineGate(BuildContext context) {
 Future<String> _copyToAppStorage(XFile picked) async {
   final dir = await getApplicationDocumentsDirectory();
   final extension = picked.name.contains('.') ? picked.name.split('.').last : 'jpg';
-  final destination = '${dir.path}/profile_picture.$extension';
-
-  for (final ext in ['jpg', 'jpeg', 'png', 'heic']) {
-    final f = File('${dir.path}/profile_picture.$ext');
-    if (await f.exists() && f.path != destination) await f.delete();
-  }
+  // Unique file name per upload: Flutter's image cache is keyed by path, so
+  // re-using one name would keep showing the previous photo (and the settings
+  // state would not change, so nothing would rebuild).
+  final destination = '${dir.path}/profile_picture_${DateTime.now().millisecondsSinceEpoch}.$extension';
 
   final bytes = await picked.readAsBytes();
   final file = File(destination);
   await file.writeAsBytes(bytes, flush: true);
+
+  await for (final entity in dir.list()) {
+    if (entity is File) {
+      final name = entity.uri.pathSegments.last;
+      if (name.startsWith('profile_picture') && entity.path != destination) {
+        try {
+          await entity.delete();
+        } catch (_) {}
+      }
+    }
+  }
+
   return destination;
 }
 

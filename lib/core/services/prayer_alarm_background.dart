@@ -56,7 +56,7 @@ Future<void> prayerAlarmDailyCallback() async {
     }
 
     final notificationService = NotificationService();
-    await notificationService.init();
+    await notificationService.init(requestPermissions: false);
     await notificationService.scheduleForDays(
       timingsByDay: [today, if (tomorrow != null) tomorrow],
       settings: settings,

@@ -44,10 +44,10 @@ android {
     signingConfigs {
         create("release") {
             if (keystorePropertiesFile.exists()) {
-                keyAlias = keystoreProperties["keyAlias"] as String
-                keyPassword = keystoreProperties["keyPassword"] as String
-                storeFile = rootProject.file(keystoreProperties["storeFile"] as String)
-                storePassword = keystoreProperties["storePassword"] as String
+                keyAlias = keystoreProperties["keyAlias"] as? String ?: error("key.properties: keyAlias missing")
+                keyPassword = keystoreProperties["keyPassword"] as? String ?: error("key.properties: keyPassword missing")
+                storeFile = rootProject.file(keystoreProperties["storeFile"] as? String ?: error("key.properties: storeFile missing"))
+                storePassword = keystoreProperties["storePassword"] as? String ?: error("key.properties: storePassword missing")
             }
         }
     }

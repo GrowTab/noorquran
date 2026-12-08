@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/widgets.dart' hide RepeatMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -303,7 +304,10 @@ class VoiceCommandExecutor {
     }
 
     final detail = await ref.read(surahDetailProvider(currentTrack.surahNumber).future);
-    final ayah = detail.ayahs.firstWhere((a) => a.numberInSurah == currentTrack.ayahNumberInSurah);
+    final ayah = detail.ayahs.firstWhereOrNull((a) => a.numberInSurah == currentTrack.ayahNumberInSurah);
+    if (ayah == null) {
+      return const RecognizedCommandResult.unsupported('Could not find the current Ayah.');
+    }
 
     await ref.read(bookmarksNotifierProvider.notifier).toggle(
           BookmarkedAyah(
@@ -330,7 +334,10 @@ class VoiceCommandExecutor {
     }
 
     final detail = await ref.read(surahDetailProvider(currentTrack.surahNumber).future);
-    final ayah = detail.ayahs.firstWhere((a) => a.numberInSurah == currentTrack.ayahNumberInSurah);
+    final ayah = detail.ayahs.firstWhereOrNull((a) => a.numberInSurah == currentTrack.ayahNumberInSurah);
+    if (ayah == null) {
+      return const RecognizedCommandResult.unsupported('Could not find the current Ayah.');
+    }
 
     await ref.read(bookmarksNotifierProvider.notifier).toggle(
           BookmarkedAyah(

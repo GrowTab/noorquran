@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -20,7 +21,7 @@ import '../../features/prayer_times/domain/entities/prayer_timings.dart';
 /// once on a device, bump [_adhanChannelId] (e.g. `_v2`) so Android creates
 /// a fresh channel with the new sound instead of keeping the old cached one.
 class NotificationService {
-  static const String _adhanChannelId = 'prayer_adhan_channel_v1';
+  static const String _adhanChannelId = 'prayer_adhan_channel_v2';
   static const String _silentChannelId = 'prayer_silent_channel';
 
   /// Base file name (no extension) of the Azan raw resource under
@@ -29,7 +30,9 @@ class NotificationService {
 
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
 
-  Future<void> init() async {
+  /// [requestPermissions] must be false when called from a background isolate
+  /// (no Activity is available there to show permission prompts).
+  Future<void> init({bool requestPermissions = true}) async {
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const iosInit = DarwinInitializationSettings();
     await _plugin.initialize(const InitializationSettings(android: androidInit, iOS: iosInit));
@@ -54,8 +57,15 @@ class NotificationService {
         playSound: false,
       ),
     );
+    if (!requestPermissions) return;
+
     await androidPlugin?.requestNotificationsPermission();
-    await androidPlugin?.requestExactAlarmsPermission();
+    // Only open the system exact-alarm screen when it is actually missing,
+    // instead of on every app launch.
+    final canExact = await androidPlugin?.canScheduleExactNotifications() ?? true;
+    if (!canExact) {
+      await androidPlugin?.requestExactAlarmsPermission();
+    }
 
     final iosPlugin = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
     await iosPlugin?.requestPermissions(alert: true, badge: true, sound: true);
@@ -91,7 +101,7 @@ class NotificationService {
 
         final playAzan = settings.azanEnabled && !config.silent;
 
-        await _plugin.zonedSchedule(
+        Future<void> schedule(AndroidScheduleMode mode) => _plugin.zonedSchedule(
           _idFor(dayIndex, entry.key),
           'Prayer Time',
           config.offsetMinutes == 0
@@ -108,9 +118,18 @@ class NotificationService {
             ),
             iOS: DarwinNotificationDetails(presentSound: playAzan),
           ),
-          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          androidScheduleMode: mode,
           uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
         );
+
+        try {
+          await schedule(AndroidScheduleMode.exactAllowWhileIdle);
+        } on PlatformException catch (e) {
+          if (e.code != 'exact_alarms_not_permitted') rethrow;
+          // Exact alarms were denied by the user/OS: fall back to an inexact
+          // alarm so the reminder still fires (possibly a few minutes late).
+          await schedule(AndroidScheduleMode.inexactAllowWhileIdle);
+        }
       }
     }
   }

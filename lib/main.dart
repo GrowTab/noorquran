@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
@@ -31,6 +32,14 @@ const int _dailyPrayerAlarmId = 990001;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    debugPrint('Uncaught async error: $error\n$stack');
+    return true;
+  };
+
   await JustAudioBackground.init(
     androidNotificationChannelId: 'com.noorquran.audio',
     androidNotificationChannelName: 'Noor Al-Quran Playback',
@@ -49,9 +58,15 @@ Future<void> main() async {
   tz.initializeTimeZones();
 
   final notificationService = NotificationService();
-  await notificationService.init();
+  try {
+    await notificationService.init();
+  } catch (e, st) {
+    // Notifications are optional; never block app launch on them.
+    debugPrint('NotificationService.init failed: $e\n$st');
+  }
 
   if (Platform.isAndroid) {
+    try {
     await AndroidAlarmManager.initialize();
     // Re-registering this periodic alarm on every app start is idempotent
     // (same id replaces the previous registration) and is what makes the
@@ -65,6 +80,9 @@ Future<void> main() async {
       wakeup: true,
       rescheduleOnReboot: true,
     );
+    } catch (e, st) {
+      debugPrint('Prayer alarm registration failed: $e\n$st');
+    }
   }
 
   await Hive.initFlutter();

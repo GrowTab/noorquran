@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,7 +43,10 @@ class CollectionPickerSheet extends ConsumerWidget {
     if (name == null || name.isEmpty) return;
     final notifier = ref.read(collectionsNotifierProvider.notifier);
     await notifier.create(name);
-    final created = ref.read(collectionsNotifierProvider).firstWhere((c) => c.name == name);
+    // Use the most recent match so duplicate names resolve to the new one,
+    // and bail out cleanly if creation failed.
+    final created = ref.read(collectionsNotifierProvider).lastWhereOrNull((c) => c.name == name);
+    if (created == null) return;
     await notifier.addAyah(created.id, ayah);
     if (context.mounted) Navigator.of(context).pop();
   }

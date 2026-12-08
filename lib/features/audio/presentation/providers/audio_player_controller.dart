@@ -192,7 +192,12 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
     _isSurahSession = false;
     _externallySequenced = true;
     await playQueue([track], startIndex: 0);
-    await _player.processingStateStream.firstWhere((s) => s == ProcessingState.completed);
+    // Also stop waiting if the player is stopped/errors (idle) or the stream
+    // closes, so callers are never left hanging on a failed track.
+    await _player.processingStateStream.firstWhere(
+      (s) => s == ProcessingState.completed || s == ProcessingState.idle,
+      orElse: () => ProcessingState.idle,
+    );
   }
 
   Future<void> playSurah(int surahNumber, {int startAyahNumber = 1}) async {
