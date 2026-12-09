@@ -9,5 +9,6 @@ class GetDailyVerse {
 
   const GetDailyVerse(this.repository);
 
-  Future<Either<Failure, DailyVerse>> call() => repository.getDailyVerse();
+  Future<Either<Failure, DailyVerse>> call({required String translationEdition}) =>
+      repository.getDailyVerse(translationEdition: translationEdition);
 }

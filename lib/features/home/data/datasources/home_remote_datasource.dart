@@ -7,7 +7,7 @@ import '../models/surah_summary_model.dart';
 
 abstract class HomeRemoteDataSource {
   Future<List<SurahSummaryModel>> getSurahList();
-  Future<DailyVerseModel> getAyah(int globalAyahNumber);
+  Future<DailyVerseModel> getAyah(int globalAyahNumber, {required String translationEdition});
 }
 
 class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
@@ -29,11 +29,11 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
   }
 
   @override
-  Future<DailyVerseModel> getAyah(int globalAyahNumber) async {
+  Future<DailyVerseModel> getAyah(int globalAyahNumber, {required String translationEdition}) async {
     try {
       final arabicResponse = await dio.get(ApiConstants.ayahByNumber(globalAyahNumber));
       final translationResponse = await dio.get(
-        ApiConstants.ayahByNumber(globalAyahNumber, edition: ApiConstants.defaultTranslationEditionEn),
+        ApiConstants.ayahByNumber(globalAyahNumber, edition: translationEdition),
       );
 
       final arabicJson = arabicResponse.data['data'] as Map<String, dynamic>;

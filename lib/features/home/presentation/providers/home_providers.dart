@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../../surah/presentation/providers/surah_providers.dart';
 import '../../data/home_di.dart';
 import '../../domain/entities/daily_verse.dart';
@@ -23,7 +24,8 @@ final popularSurahsProvider = Provider<AsyncValue<List<SurahSummary>>>((ref) {
 });
 
 final dailyVerseProvider = FutureProvider<DailyVerse>((ref) async {
-  final result = await ref.watch(getDailyVerseProvider).call();
+  final translationEdition = ref.watch(settingsNotifierProvider.select((s) => s.translationEdition));
+  final result = await ref.watch(getDailyVerseProvider).call(translationEdition: translationEdition);
   return result.fold((failure) => throw failure, (verse) => verse);
 });
 

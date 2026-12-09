@@ -76,7 +76,7 @@ class DailyVerseCard extends ConsumerWidget {
               ),
               const Spacer(),
               IconButton(
-                onPressed: () => _share(context),
+                onPressed: () => _share(context, ayah?.translationText ?? verse.translationText),
                 icon: const Icon(Icons.share_outlined, color: Colors.white, size: 20),
                 constraints: const BoxConstraints(),
                 padding: const EdgeInsets.all(6),
@@ -102,7 +102,7 @@ class DailyVerseCard extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
           Text(
-            '"${verse.translationText}"',
+            '"${ayah?.translationText ?? verse.translationText}"',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.92),
@@ -143,12 +143,12 @@ class DailyVerseCard extends ConsumerWidget {
     ).animate().fadeIn(duration: 400.ms, delay: 100.ms).slideY(begin: 0.08, end: 0);
   }
 
-  void _share(BuildContext context) {
+  void _share(BuildContext context, String translationText) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => VerseShareScreen(
           arabicText: verse.arabicText,
-          translationText: verse.translationText,
+          translationText: translationText,
           surahNameEnglish: verse.surahNameEnglish,
           ayahNumberInSurah: verse.ayahNumberInSurah,
         ),

@@ -8,7 +8,7 @@ import '../entities/surah_summary.dart';
 abstract class HomeRepository {
   Future<Either<Failure, List<SurahSummary>>> getSurahList();
 
-  Future<Either<Failure, DailyVerse>> getDailyVerse();
+  Future<Either<Failure, DailyVerse>> getDailyVerse({required String translationEdition});
 
   Future<Either<Failure, LastRead?>> getLastRead();
 

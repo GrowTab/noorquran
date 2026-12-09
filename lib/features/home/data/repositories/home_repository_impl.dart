@@ -51,7 +51,7 @@ class HomeRepositoryImpl implements HomeRepository {
   }
 
   @override
-  Future<Either<Failure, DailyVerse>> getDailyVerse() async {
+  Future<Either<Failure, DailyVerse>> getDailyVerse({required String translationEdition}) async {
     if (!await networkInfo.isConnected) {
       return const Left(NetworkFailure('Daily verse requires an internet connection the first time.'));
     }
@@ -59,7 +59,7 @@ class HomeRepositoryImpl implements HomeRepository {
       final dayOfYear = DateTime.now().difference(DateTime(DateTime.now().year)).inDays;
       final seededRandom = Random(dayOfYear);
       final globalAyahNumber = seededRandom.nextInt(_totalAyahCount) + 1;
-      final verse = await remoteDataSource.getAyah(globalAyahNumber);
+      final verse = await remoteDataSource.getAyah(globalAyahNumber, translationEdition: translationEdition);
       return Right(verse);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
