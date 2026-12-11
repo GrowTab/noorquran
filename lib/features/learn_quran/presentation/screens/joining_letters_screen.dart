@@ -138,7 +138,9 @@ class _MatchingExerciseState extends State<_MatchingExercise> {
         _selectedLeft = null;
       });
       if (_matched.length == widget.examples.length) {
-        Future.delayed(const Duration(milliseconds: 400), widget.onDone);
+        Future.delayed(const Duration(milliseconds: 400), () {
+          if (mounted) widget.onDone();
+        });
       }
     } else {
       setState(() => _selectedLeft = null);

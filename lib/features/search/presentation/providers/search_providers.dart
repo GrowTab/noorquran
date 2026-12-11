@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/api_constants.dart';
+import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../data/search_di.dart';
 import '../../domain/entities/search_result.dart';
 import '../../domain/entities/surah_quick_match.dart';
@@ -22,7 +22,10 @@ final ayahSearchResultsProvider = FutureProvider<List<SearchResult>>((ref) async
   if (query.length < 3) return [];
 
   final mode = ref.watch(searchModeProvider);
-  final edition = mode == SearchMode.arabic ? 'quran-uthmani' : ApiConstants.defaultTranslationEditionEn;
+  // Search the translation the user actually reads (e.g. Urdu), not always
+  // English.
+  final translationEdition = ref.watch(settingsNotifierProvider.select((s) => s.translationEdition));
+  final edition = mode == SearchMode.arabic ? 'quran-uthmani' : translationEdition;
 
   final result = await ref.watch(searchQuranProvider).call(keyword: query, edition: edition);
   return result.fold((failure) => throw failure, (matches) => matches);

@@ -10,6 +10,7 @@ import '../../../audio/presentation/utils/audio_track_builder.dart';
 import '../../../bookmark/domain/entities/bookmarked_ayah.dart';
 import '../../../bookmark/presentation/providers/bookmark_providers.dart';
 import '../../../home/presentation/providers/home_providers.dart';
+import '../../../juz/presentation/providers/juz_providers.dart';
 import '../../../reader/presentation/providers/reader_providers.dart';
 import '../../../search/data/search_di.dart';
 import '../../../search/presentation/providers/search_providers.dart';
@@ -19,6 +20,7 @@ import '../../../surah/presentation/providers/surah_providers.dart';
 import '../../data/voice_navigation_di.dart';
 import '../../domain/entities/recognized_command_result.dart';
 import '../../domain/entities/voice_command.dart';
+import '../../domain/entities/voice_locale.dart';
 
 class VoiceCommandExecutor {
   const VoiceCommandExecutor();
@@ -65,6 +67,12 @@ class VoiceCommandExecutor {
         return _openPage(command, context, ref);
       case VoiceCommandType.openAyah:
         return _openAyah(command, context, ref);
+      case VoiceCommandType.openFeature:
+        return _openFeature(command.featureId, context, ref);
+      case VoiceCommandType.playJuz:
+        return _playJuz(command, ref);
+      case VoiceCommandType.freeText:
+        return _freeText(command, context, ref);
 
       case VoiceCommandType.play:
         return _play(command, context, ref);
@@ -140,6 +148,97 @@ class VoiceCommandExecutor {
       case VoiceCommandType.unknown:
         return const RecognizedCommandResult.unsupported("I didn't understand that. Please try again.");
     }
+  }
+
+  Future<RecognizedCommandResult> _playJuz(VoiceCommand command, WidgetRef ref) async {
+    final juzNumber = command.juzNumber;
+    if (juzNumber == null || juzNumber < 1 || juzNumber > 30) {
+      return const RecognizedCommandResult.unsupported('Please say a Juz number between 1 and 30.');
+    }
+    final detail = await ref.read(juzDetailProvider(juzNumber).future);
+    final reciter = ref.read(selectedReciterProvider);
+    final queue = AudioTrackBuilder.fromJuzDetail(detail, reciter.edition);
+    if (queue.isEmpty) return const RecognizedCommandResult.unsupported("I couldn't load that Juz.");
+    await ref.read(audioPlayerControllerProvider.notifier).playQueue(queue);
+    return RecognizedCommandResult(success: true, message: 'Playing Juz $juzNumber.');
+  }
+
+  /// Anything that was not a known command: open it if it names a Surah,
+  /// otherwise search the Quran for what was said.
+  Future<RecognizedCommandResult> _freeText(VoiceCommand command, BuildContext context, WidgetRef ref) async {
+    final query = command.searchQuery;
+    if (query == null || query.isEmpty) {
+      return const RecognizedCommandResult.unsupported("I didn't understand that. Please try again.");
+    }
+    if (query.length >= 3) {
+      final matches = ref.read(getSurahQuickMatchesProvider).call(query);
+      if (matches.isNotEmpty) {
+        if (!context.mounted) return const RecognizedCommandResult.unsupported('Please try again.');
+        context.pushSurah(matches.first.number);
+        return RecognizedCommandResult(success: true, message: 'Opening ${matches.first.nameEnglish}.');
+      }
+    }
+    if (!context.mounted) return const RecognizedCommandResult.unsupported('Please try again.');
+    ref.read(searchQueryProvider.notifier).state = query;
+    ref.read(searchModeProvider.notifier).state =
+        command.locale == VoiceLocale.ar ? SearchMode.arabic : SearchMode.translation;
+    context.goSearch();
+    return RecognizedCommandResult(success: true, message: 'Searching for $query.');
+  }
+
+  RecognizedCommandResult _openFeature(String? id, BuildContext context, WidgetRef ref) {
+    if (id == null) return const RecognizedCommandResult.unsupported("I didn't understand that. Please try again.");
+    if (!context.mounted) return const RecognizedCommandResult.unsupported('Please try again.');
+
+    String? label;
+    switch (id) {
+      case 'continueReading':
+        final lastRead = ref.read(lastReadNotifierProvider).valueOrNull;
+        context.pushSurah(lastRead?.surahNumber ?? 1, ayahNumber: lastRead?.ayahNumber);
+        label = 'Continuing where you left off.';
+      case 'hifz': context.pushHifz(); label = 'Opening Hifz.';
+      case 'tasbih': context.pushTasbih(); label = 'Opening Tasbeeh.';
+      case 'azkarMorning': context.pushAzkar('morning'); label = 'Opening Morning Azkar.';
+      case 'azkarEvening': context.pushAzkar('evening'); label = 'Opening Evening Azkar.';
+      case 'azkarDaily': context.pushAzkar('dailyDua'); label = 'Opening Daily Duas.';
+      case 'duaMoments': context.pushDuaMoments(); label = 'Opening Dua of the Moment.';
+      case 'zakat': context.pushZakat(); label = 'Opening Zakat.';
+      case 'calendar': context.pushIslamicCalendar(); label = 'Opening the Islamic Calendar.';
+      case 'jumuah': context.pushJumuah(); label = 'Opening Jumuah.';
+      case 'recitationChecker': context.pushRecitationChecker(); label = 'Opening the Recitation Checker.';
+      case 'arQibla': context.pushArQibla(); label = 'Opening AR Qibla.';
+      case 'mosques': context.pushNearbyMosques(); label = 'Opening nearby mosques.';
+      case 'names': context.pushDivineNames(); label = 'Opening the Names of Allah.';
+      case 'tools': context.pushIslamicTools(); label = 'Opening Islamic Tools.';
+      case 'achievements': context.pushAchievements(); label = 'Opening Achievements.';
+      case 'topics': context.pushTopics(); label = 'Opening Topics.';
+      case 'prayerSettings': context.pushPrayerSettings(); label = 'Opening Prayer Settings.';
+      case 'prayerCalendar': context.pushPrayerCalendar(); label = 'Opening the Prayer Calendar.';
+      case 'prayerLocation': context.pushPrayerLocation(); label = 'Opening Prayer Location.';
+      case 'quranIndex': context.pushQuranIndex(); label = 'Opening the Quran Index.';
+      case 'rootWords': context.pushRootWords(); label = 'Opening Root Words.';
+      case 'readingProgress': context.pushReadingProgress(); label = 'Opening Reading Progress.';
+      case 'notes': context.pushNotes(); label = 'Opening Notes.';
+      case 'favorites': context.pushAllFavorites(); label = 'Opening Favorites.';
+      case 'collections': context.pushCollections(); label = 'Opening Collections.';
+      case 'juzList': context.pushJuzList(); label = 'Opening the Juz list.';
+      case 'library': context.goLibrary(); label = 'Opening the Library.';
+      case 'hadith': context.pushHadithCollections(); label = 'Opening Hadith.';
+      case 'tajweed': context.pushLearnQuranTajweed(); label = 'Opening Tajweed.';
+      case 'alphabet': context.pushLearnQuranAlphabet(); label = 'Opening the Arabic Alphabet.';
+      case 'harakat': context.pushLearnQuranHarakat(); label = 'Opening Harakat.';
+      case 'letterShapes': context.pushLearnQuranLetterShapes(); label = 'Opening Letter Shapes.';
+      case 'joiningLetters': context.pushLearnQuranJoiningLetters(); label = 'Opening Joining Letters.';
+      case 'pronunciation': context.pushLearnQuranPronunciation(); label = 'Opening Pronunciation.';
+      case 'learnReading': context.pushLearnQuranReading(); label = 'Opening Reading Practice.';
+      case 'learnSurahs': context.pushLearnQuranSurahs(); label = 'Opening Short Surahs.';
+      case 'practice': context.pushLearnQuranPractice(); label = 'Opening Practice.';
+      case 'dailyLessons': context.pushLearnQuranDailyLessons(); label = 'Opening Daily Lessons.';
+      case 'quiz': context.pushLearnQuranQuiz(); label = 'Opening the Quiz.';
+      case 'listeningSettings': context.pushListeningExperienceSettings(); label = 'Opening Listening Settings.';
+    }
+    if (label == null) return const RecognizedCommandResult.unsupported("I can't open that yet.");
+    return RecognizedCommandResult(success: true, message: label);
   }
 
   int? _resolveSurahNumber(VoiceCommand command, WidgetRef ref) {

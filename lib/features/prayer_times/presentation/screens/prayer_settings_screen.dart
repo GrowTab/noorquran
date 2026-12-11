@@ -22,27 +22,38 @@ class _PrayerSettingsScreenState extends ConsumerState<PrayerSettingsScreen> {
 
   @override
   void dispose() {
+    _testSub?.cancel();
     _testPlayer.dispose();
     super.dispose();
+  }
+
+  StreamSubscription<PlayerState>? _testSub;
+
+  @override
+  void initState() {
+    super.initState();
+    // One listener for the screen's lifetime (it used to add a new, never
+    // cancelled listener on every tap).
+    _testSub = _testPlayer.playerStateStream.listen((state) {
+      if (state.processingState == ProcessingState.completed && mounted) {
+        setState(() => _isTestPlaying = false);
+      }
+    });
   }
 
   Future<void> _toggleTestAzan(double volume) async {
     if (_isTestPlaying) {
       await _testPlayer.stop();
-      setState(() => _isTestPlaying = false);
+      if (mounted) setState(() => _isTestPlaying = false);
       return;
     }
 
     try {
       await _testPlayer.setVolume(volume);
       await _testPlayer.setAsset('assets/audio/azan.mp3');
+      if (!mounted) return;
       setState(() => _isTestPlaying = true);
       unawaited(_testPlayer.play());
-      _testPlayer.playerStateStream.listen((state) {
-        if (state.processingState == ProcessingState.completed && mounted) {
-          setState(() => _isTestPlaying = false);
-        }
-      });
     } catch (_) {
       if (!mounted) return;
       setState(() => _isTestPlaying = false);

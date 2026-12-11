@@ -110,6 +110,12 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Lets flutter_tts see the installed text to speech engines and
+             voices on Android 11+; without it the male voice lookup finds
+             nothing and the phone's default (often female) voice is used. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>

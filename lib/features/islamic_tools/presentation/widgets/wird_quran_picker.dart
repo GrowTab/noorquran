@@ -57,12 +57,13 @@ class _SurahPickerScreenState extends ConsumerState<_SurahPickerScreen> {
     try {
       final detail = await ref.read(surahDetailProvider(surah.number).future);
       if (detail.ayahs.isEmpty || !mounted) return;
-      final firstAyah = detail.ayahs.first;
+      // The whole Surah, not just its first ayah (which is only the
+      // Bismillah for most Surahs).
       Navigator.of(context).pop(CustomWirdItem(
         id: 'surah_${surah.number}',
         title: surah.nameEnglish,
-        arabicText: firstAyah.arabicText,
-        meaning: firstAyah.translationText,
+        arabicText: detail.ayahs.map((a) => a.arabicText).join(' '),
+        meaning: detail.ayahs.map((a) => a.translationText).join(' '),
         surahNumber: surah.number,
         defaultTarget: 1,
       ));

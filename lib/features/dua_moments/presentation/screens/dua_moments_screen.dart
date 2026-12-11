@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../../../common/widgets/premium_card.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../listening_experience/data/listening_experience_di.dart';
 import '../../data/dua_moments_data.dart';
 import '../../domain/dua_moment.dart';
 
@@ -33,7 +33,6 @@ IconData _iconFor(String id) => switch (id) {
 class _DuaMomentsScreenState extends ConsumerState<DuaMomentsScreen> {
   late String _selectedId;
   late final List<String> _suggested;
-  FlutterTts? _tts;
 
   @override
   void initState() {
@@ -44,17 +43,15 @@ class _DuaMomentsScreenState extends ConsumerState<DuaMomentsScreen> {
 
   @override
   void dispose() {
-    _tts?.stop();
+    ref.read(translationSpeechDataSourceProvider).stop();
     super.dispose();
   }
 
   Future<void> _speak(String arabic) async {
     try {
-      final tts = _tts ??= FlutterTts();
-      await tts.setLanguage('ar-SA');
-      await tts.setSpeechRate(0.4);
+      final tts = ref.read(translationSpeechDataSourceProvider);
       await tts.stop();
-      await tts.speak(arabic);
+      await tts.speak(arabic, languageCode: 'ar-SA');
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.tr('Audio is not available on this device.'))));

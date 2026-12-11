@@ -1,5 +1,6 @@
 import '../entities/voice_command.dart';
 import '../entities/voice_locale.dart';
+import 'voice_feature_table.dart';
 import 'voice_phrase_tables.dart';
 
 const Map<String, int> _kEnglishOnes = {
@@ -24,9 +25,10 @@ class ParseVoiceCommand {
         _matchReadingToggle(normalized, rawText, locale, table, engineConfidence) ??
         _matchBackHome(normalized, rawText, locale, table, engineConfidence) ??
         _matchDownload(normalized, rawText, locale, table, engineConfidence) ??
+        _matchFeature(normalized, rawText, locale) ??
         _matchEntityNavigation(normalized, rawText, locale, table, engineConfidence) ??
         _matchScreenNavigation(normalized, rawText, locale, table, engineConfidence) ??
-        VoiceCommand(type: VoiceCommandType.unknown, rawText: rawText, locale: locale, confidence: 0);
+        _freeText(normalized, rawText, locale, table);
   }
 
   String _normalize(String text, VoicePhraseTable table) {
@@ -175,6 +177,16 @@ class ParseVoiceCommand {
     }
     if (_containsAny(text, table.playTriggers)) {
       final remainder = _stripAll(text, table.playTriggers);
+      if (_containsAny(remainder, table.juzKeyword)) {
+        final juzNumber = _extractNumber(_stripAll(remainder, table.juzKeyword));
+        return VoiceCommand(
+          type: VoiceCommandType.playJuz,
+          rawText: raw,
+          locale: locale,
+          confidence: (juzNumber != null ? 0.9 : 0.4) * engineConfidence,
+          juzNumber: juzNumber,
+        );
+      }
       final hasAyah = _containsAny(remainder, table.ayahKeyword);
       final hasSurah = _containsAny(remainder, table.surahKeyword);
 
@@ -408,6 +420,56 @@ class ParseVoiceCommand {
       confidence: 0.8 * engineConfidence,
       surahNumber: surahNumber,
       surahNameQuery: surahNumber == null ? nameRemainder : null,
+    );
+  }
+
+  /// Matches a phrase as a whole word for Latin script (so "dua" does not fire
+  /// inside another word) and as a plain substring for Urdu/Arabic.
+  bool _phraseMatches(String text, String phrase) {
+    final isLatin = RegExp(r'^[\x00-\x7F]+$').hasMatch(phrase);
+    if (!isLatin) return text.contains(phrase);
+    return RegExp('(^|[^a-z0-9])${RegExp.escape(phrase)}(\$|[^a-z0-9])').hasMatch(text);
+  }
+
+  VoiceCommand? _matchFeature(String text, String raw, VoiceLocale locale) {
+    VoiceFeature? best;
+    var bestLength = 0;
+    // Check the spoken locale first, then the others, so a user who mixes
+    // languages ("open tasbih" inside an Urdu session) is still understood.
+    final locales = [locale, ...VoiceLocale.values.where((l) => l != locale)];
+    for (final feature in kVoiceFeatures) {
+      for (final l in locales) {
+        for (final phrase in feature.phrases[l] ?? const <String>[]) {
+          if (phrase.length > bestLength && _phraseMatches(text, phrase)) {
+            best = feature;
+            bestLength = phrase.length;
+          }
+        }
+      }
+    }
+    if (best == null) return null;
+    return VoiceCommand(
+      type: VoiceCommandType.openFeature,
+      rawText: raw,
+      locale: locale,
+      confidence: 0.9,
+      featureId: best.id,
+    );
+  }
+
+  /// Anything not recognised as a command: the executor tries it as a Surah
+  /// name first and otherwise searches the Quran for it.
+  VoiceCommand _freeText(String text, String raw, VoiceLocale locale, VoicePhraseTable table) {
+    final query = _stripAll(text, [...table.openTriggers, ...table.surahKeyword]);
+    if (query.length < 2) {
+      return VoiceCommand(type: VoiceCommandType.unknown, rawText: raw, locale: locale, confidence: 0);
+    }
+    return VoiceCommand(
+      type: VoiceCommandType.freeText,
+      rawText: raw,
+      locale: locale,
+      confidence: 0.6,
+      searchQuery: query,
     );
   }
 

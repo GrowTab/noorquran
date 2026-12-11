@@ -18,6 +18,9 @@ enum VoiceCommandType {
   openJuz,
   openPage,
   openAyah,
+  openFeature,
+  playJuz,
+  freeText,
 
   play,
   pause,
@@ -67,6 +70,7 @@ class VoiceCommand extends Equatable {
   final double? playbackSpeed;
   final Duration? sleepDuration;
   final String? searchQuery;
+  final String? featureId;
 
   const VoiceCommand({
     required this.type,
@@ -81,6 +85,7 @@ class VoiceCommand extends Equatable {
     this.playbackSpeed,
     this.sleepDuration,
     this.searchQuery,
+    this.featureId,
   });
 
   static const double confidenceThreshold = 0.55;
@@ -101,5 +106,6 @@ class VoiceCommand extends Equatable {
         playbackSpeed,
         sleepDuration,
         searchQuery,
+        featureId,
       ];
 }

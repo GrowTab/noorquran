@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../audio/domain/entities/audio_track.dart';
+import '../../../audio/presentation/providers/audio_player_controller.dart';
+import '../../../audio/presentation/providers/reciter_providers.dart';
+import '../../../audio/presentation/utils/audio_track_builder.dart';
+import '../../../listening_experience/data/listening_experience_di.dart';
+import '../../../reader/presentation/providers/reader_providers.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -23,8 +28,12 @@ class _WirdItem {
   final String meaning;
   final int defaultTarget;
   final bool isCustom;
+  final int? surahNumber;
+  final int? ayahNumber;
 
   const _WirdItem({
+    this.surahNumber,
+    this.ayahNumber,
     required this.id,
     required this.title,
     required this.arabicText,
@@ -42,75 +51,63 @@ class TasbihCounterScreen extends ConsumerStatefulWidget {
 }
 
 class _TasbihCounterScreenState extends ConsumerState<TasbihCounterScreen> {
-  final FlutterTts _tts = FlutterTts();
   String? _playingItemId;
-
-  static const List<String> _arabicVoiceCandidates = ['ar-SA', 'ar-001', 'ar'];
-
-  @override
-  void initState() {
-    super.initState();
-    _tts.awaitSpeakCompletion(true);
-    _tts.setCompletionHandler(() {
-      if (mounted) setState(() => _playingItemId = null);
-    });
-    _tts.setCancelHandler(() {
-      if (mounted) setState(() => _playingItemId = null);
-    });
-    _tts.setErrorHandler((message) {
-      if (mounted) setState(() => _playingItemId = null);
-    });
-  }
 
   @override
   void dispose() {
-    _tts.stop();
+    // Fire and forget: the providers are still readable during dispose.
+    ref.read(translationSpeechDataSourceProvider).stop();
     super.dispose();
   }
 
-  Future<String?> _firstAvailableArabicVoice() async {
-    for (final candidate in _arabicVoiceCandidates) {
-      try {
-        final available = await _tts.isLanguageAvailable(candidate);
-        if (available == true || available == 1) return candidate;
-      } catch (_) {
-        // Keep checking remaining candidates.
-      }
-    }
-    return null;
+  Future<void> _stopAllAudio() async {
+    await ref.read(translationSpeechDataSourceProvider).stop();
+    await ref.read(audioPlayerControllerProvider.notifier).stop();
   }
 
+  /// Quran items (a whole Surah or one Ayah) play the real recitation by the
+  /// reciter chosen in the app, the same male voice used everywhere else in
+  /// the Quran. Duas and tasbih phrases have no recording, so they use the
+  /// same male text to speech voice as the translation playback.
   Future<void> _togglePlay(BuildContext context, _WirdItem item) async {
     if (_playingItemId == item.id) {
-      await _tts.stop();
+      await _stopAllAudio();
       if (mounted) setState(() => _playingItemId = null);
       return;
     }
 
-    await _tts.stop();
-    final voice = await _firstAvailableArabicVoice();
-    if (!context.mounted) return;
-
-    if (voice == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No Arabic voice is installed on this device.')),
-      );
-      return;
-    }
+    await _stopAllAudio();
+    if (!mounted) return;
+    setState(() => _playingItemId = item.id);
 
     try {
-      await _tts.setLanguage(voice);
-      if (!mounted) return;
-      setState(() => _playingItemId = item.id);
-      await _tts.speak(item.arabicText);
+      final surahNumber = item.surahNumber;
+      if (surahNumber != null) {
+        final audio = ref.read(audioPlayerControllerProvider.notifier);
+        if (item.ayahNumber == null) {
+          await audio.playSurah(surahNumber);
+          // The player-state listener in build() clears the playing flag when
+          // the Surah finishes or is stopped.
+          return;
+        }
+        final detail = await ref.read(surahDetailProvider(surahNumber).future);
+        final reciter = ref.read(selectedReciterProvider);
+        final tracks = AudioTrackBuilder.fromSurahDetail(detail, reciter.edition);
+        final AudioTrack? track =
+            tracks.where((t) => t.ayahNumberInSurah == item.ayahNumber).firstOrNull;
+        if (track == null) throw StateError('Ayah not found');
+        await audio.playSingleAndWaitCompletion(track);
+      } else {
+        await ref.read(translationSpeechDataSourceProvider).speak(item.arabicText, languageCode: 'ar-SA');
+      }
     } catch (_) {
       if (context.mounted) {
-        setState(() => _playingItemId = null);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Could not play this recitation. Please try again.')),
         );
       }
     }
+    if (mounted && _playingItemId == item.id) setState(() => _playingItemId = null);
   }
 
   List<_WirdItem> _wirdItems(WidgetRef ref) {
@@ -135,6 +132,8 @@ class _TasbihCounterScreenState extends ConsumerState<TasbihCounterScreen> {
           meaning: c.meaning,
           defaultTarget: c.defaultTarget,
           isCustom: true,
+          surahNumber: c.surahNumber,
+          ayahNumber: c.ayahNumber,
         ),
     ];
   }
@@ -210,6 +209,11 @@ class _TasbihCounterScreenState extends ConsumerState<TasbihCounterScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    ref.listen(audioPlayerControllerProvider.select((a) => a.isPlaying), (previous, next) {
+      if (previous == true && !next && _playingItemId != null && mounted) {
+        setState(() => _playingItemId = null);
+      }
+    });
     final session = ref.watch(tasbihSessionProvider);
     final notifier = ref.read(tasbihSessionProvider.notifier);
     final profileImagePath = ref.watch(settingsNotifierProvider).profileImagePath;
@@ -477,10 +481,17 @@ class _WirdCard extends StatelessWidget {
                         style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline),
                       ),
                     ),
-                  Text(
-                    item.arabicText,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.arabicAyah(fontSize: 30, color: AppColors.primaryDark, height: 1.6),
+                  // Long text (e.g. a whole Surah) scrolls inside the card
+                  // instead of stretching it down the page.
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 240),
+                    child: SingleChildScrollView(
+                      child: Text(
+                        item.arabicText,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.arabicAyah(fontSize: 30, color: AppColors.primaryDark, height: 1.6),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(

@@ -6,7 +6,12 @@ import '../../domain/entities/download_status.dart';
 
 class DownloadsNotifier extends Notifier<DownloadStatus> {
   @override
-  DownloadStatus build() => ref.watch(downloadsRepositoryProvider).getStatus();
+  DownloadStatus build() {
+    // A saved "downloading" flag survives an app kill; without clearing it the
+    // download could never be resumed because ensureQuranDownloaded() bails
+    // out while isDownloading is true.
+    return ref.watch(downloadsRepositoryProvider).getStatus().copyWith(isDownloading: false, isWaitingForNetwork: false);
+  }
 
   Future<String?> startDownload(String translationEdition) async {
     state = state.copyWith(isDownloading: true, isWaitingForNetwork: false);

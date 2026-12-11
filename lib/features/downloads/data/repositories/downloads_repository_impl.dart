@@ -36,16 +36,28 @@ class DownloadsRepositoryImpl implements DownloadsRepository {
       return const Right(unit);
     }
 
-    final resumeFromSurah = existing.completedSurahs > 0 ? existing.completedSurahs + 1 : 1;
-    var lastDownloadedBytes = existing.downloadedBytes;
-    var lastTotalBytes = existing.totalBytes;
+    // Only resume a partial download of the SAME translation. If the user
+    // switched translation (e.g. English to Urdu) after finishing, or the
+    // partial progress belongs to another edition (or an older app version
+    // that did not record one), start over: otherwise resumeFromSurah would be
+    // 115, nothing would be fetched, and the new translation would be marked
+    // "downloaded" without ever being cached for offline use.
+    final canResume = !existing.isComplete &&
+        existing.completedSurahs > 0 &&
+        existing.downloadedTranslationEdition == translationEdition;
+    final resumeFromSurah = canResume ? existing.completedSurahs + 1 : 1;
+    final startBytes = canResume ? existing.downloadedBytes : 0;
+    var lastDownloadedBytes = startBytes;
+    var lastTotalBytes = canResume ? existing.totalBytes : 0;
 
-    await localDataSource.saveStatus(existing.copyWith(isDownloading: true));
+    await localDataSource.saveStatus(
+      (canResume ? existing : const DownloadStatus()).copyWith(isDownloading: true, downloadedTranslationEdition: translationEdition),
+    );
     try {
       await remoteDataSource.fetchAllSurahs(
         translationEdition: translationEdition,
         resumeFromSurah: resumeFromSurah,
-        initialDownloadedBytes: existing.downloadedBytes,
+        initialDownloadedBytes: startBytes,
         networkInfo: networkInfo,
         onWaitingForNetwork: onWaitingForNetwork,
         onProgress: ({
@@ -71,6 +83,7 @@ class DownloadsRepositoryImpl implements DownloadsRepository {
             downloadedBytes: downloadedBytes,
             totalBytes: totalBytes,
             currentSurahName: currentSurahName,
+            downloadedTranslationEdition: translationEdition,
           ));
         },
       );

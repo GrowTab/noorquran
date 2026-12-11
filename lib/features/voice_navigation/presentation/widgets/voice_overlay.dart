@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../domain/entities/voice_command.dart';
 import '../../domain/entities/voice_locale.dart';
 import '../../domain/entities/voice_recognition_state.dart';
 import '../providers/voice_command_history_providers.dart';
@@ -13,13 +14,18 @@ import 'command_suggestion_chips.dart';
 class VoiceOverlay extends ConsumerStatefulWidget {
   final bool continuous;
 
-  const VoiceOverlay({super.key, required this.continuous});
+  /// The screen that opened the sheet. Navigation commands run against this
+  /// context, not the sheet's own, so a page pushed by a command goes on top of
+  /// the sheet instead of being tied to it.
+  final BuildContext? hostContext;
+
+  const VoiceOverlay({super.key, required this.continuous, this.hostContext});
 
   static Future<void> show(BuildContext context, {bool continuous = false}) {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      builder: (_) => VoiceOverlay(continuous: continuous),
+      builder: (_) => VoiceOverlay(continuous: continuous, hostContext: context),
     );
   }
 
@@ -52,10 +58,27 @@ class _VoiceOverlayState extends ConsumerState<VoiceOverlay> {
 
     final history = ref.read(voiceCommandHistoryProvider.notifier);
     final controller = ref.read(voiceNavigationControllerProvider.notifier);
-    final result = await _executor.execute(command, context: context, ref: ref);
+    // "Go back" must act on the page under this sheet, so close the sheet first.
+    if (command.type == VoiceCommandType.goBack) _dismissSheet();
+    final host = widget.hostContext;
+    final execContext = (host != null && host.mounted) ? host : context;
+    final result = await _executor.execute(command, context: execContext, ref: ref);
     history.record(rawText: command.rawText, type: command.type);
     if (!mounted) return;
     await controller.completeExecution(result);
+  }
+
+  /// Closes only this sheet. A plain pop would close whatever page a voice
+  /// command had just opened on top of it.
+  void _dismissSheet() {
+    final route = ModalRoute.of(context);
+    if (route == null || !route.isActive) return;
+    final navigator = Navigator.of(context);
+    if (route.isCurrent) {
+      navigator.pop();
+    } else {
+      navigator.removeRoute(route);
+    }
   }
 
   @override
@@ -71,7 +94,7 @@ class _VoiceOverlayState extends ConsumerState<VoiceOverlay> {
           !next.continuousMode &&
           next.suggestions.isEmpty) {
         Future.delayed(const Duration(seconds: 2), () {
-          if (mounted) Navigator.of(context).maybePop();
+          if (mounted) _dismissSheet();
         });
       }
     });

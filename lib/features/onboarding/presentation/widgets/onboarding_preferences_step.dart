@@ -39,6 +39,7 @@ class _OnboardingPreferencesStepState
       final status = await Permission.notification.request();
       if (!status.isGranted && !status.isLimited) return;
     }
+    if (!mounted) return;
     setState(() => _notificationsEnabled = next);
   }
 

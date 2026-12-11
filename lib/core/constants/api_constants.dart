@@ -21,7 +21,7 @@ class ApiConstants {
   static String editionsByFormat(String format) => '/edition/format/$format';
   static String editionsByLanguage(String language) => '/edition/language/$language';
   static String search(String keyword, {String surah = 'all', String edition = 'en'}) =>
-      '/search/$keyword/$surah/$edition';
+      '/search/${Uri.encodeComponent(keyword)}/$surah/$edition';
   static String metadata() => '/meta';
 
   static const Duration connectTimeout = Duration(seconds: 15);
